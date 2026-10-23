@@ -8,19 +8,12 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
     <title>@ViewData["Title"] — Smart Personal Finance Tracker</title>
-    <link rel="icon" type="image/x-icon" href="~/favicon1.ico" asp-append-version="true"/>
-    <meta name="theme-color" content="#eef2f8"/>
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" asp-append-version="true"/>
+    <partial name="_PwaHead"/>
+    <meta name="theme-color" content="#F4F8FA"/>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
     <link rel="stylesheet" href="~/css/themes.css" asp-append-version="true"/>
-    <script>
-        (function(){  // mirrors wwwroot/js/themes.js registry — keep in sync
-            var P={daylight:{f:'light',c:'#eef2f8'},midnight:{f:'dark',c:'#0a101d'},parchment:{f:'light',c:'#f6f1e7'},onyx:{f:'dark',c:'#000000'}};
-            var L={dark:'midnight',light:'daylight'};var s=null;try{s=localStorage.getItem('theme');}catch(e){}
-            var id=(s&&(P[s]||L[s]))?(P[s]?s:L[s]):(matchMedia&&matchMedia('(prefers-contrast: more)').matches?'onyx':(matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'midnight':'daylight'));
-            var m=P[id],r=document.documentElement;r.setAttribute('data-theme',id);r.setAttribute('data-bs-theme',m.f);r.classList.add(m.f);
-            var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content',m.c);
-        })();
-    </script>
+    <partial name="_ThemePrePaint"/>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -54,7 +47,8 @@
         .topbar.scrolled{padding:10px 0;background:var(--topbar-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line);box-shadow:0 4px 30px rgba(0,0,0,0.03)}
         .topbar-inner{display:flex;justify-content:space-between;align-items:center;width:100%;padding:0 16px}
         .brand{display:inline-flex;align-items:center;gap:9px;font-family:'Outfit',sans-serif;font-size:1.1rem;font-weight:800;letter-spacing:-0.03em;color:var(--text-primary)}
-        .brand-mark{width:34px;height:34px;border-radius:9px;background:var(--brand-gradient);box-shadow:0 5px 14px rgba(14,165,233,0.25);display:inline-flex;align-items:center;justify-content:center;color:white;transition:transform .3s}
+        .brand-mark{width:34px;height:34px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;transition:transform .3s}
+        .brand-mark img{width:100%;height:100%;object-fit:contain;display:block}
         .brand:hover .brand-mark{transform:scale(1.06) rotate(4deg)}
         .nav-links{display:flex;align-items:center;gap:22px}
         .nav-link{font-size:.85rem;font-weight:600;color:var(--text-muted);transition:color .2s;position:relative}
@@ -65,20 +59,20 @@
         .btn-auth{border-radius:9px;padding:8px 16px;font-weight:700;font-size:.82rem;display:inline-flex;align-items:center;justify-content:center;transition:all .25s;cursor:pointer;border:none}
         .btn-signin{color:var(--text-primary);border:1px solid var(--line);background:var(--card-bg)}
         .btn-signin:hover{background:var(--bg-soft);transform:translateY(-1px)}
-        .btn-signup{color:white;background:var(--brand-gradient);box-shadow:0 5px 16px rgba(14,165,233,0.25)}
-        .btn-signup:hover{background:var(--brand-gradient-hover);box-shadow:0 8px 22px rgba(14,165,233,0.35);transform:translateY(-1px)}
+        .btn-signup{color:white;background:var(--brand-gradient);box-shadow:0 5px 16px rgba(var(--t-accent-rgb),0.25)}
+        .btn-signup:hover{background:var(--brand-gradient-hover);box-shadow:0 8px 22px rgba(var(--t-accent-rgb),0.35);transform:translateY(-1px)}
 
         /* ── Hero ── */
         .hero{position:relative;z-index:10;padding:150px 0 70px;text-align:center}
-        .hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 16px 6px 10px;border-radius:99px;background:rgba(14,165,233,0.08);border:1px solid rgba(14,165,233,0.2);color:var(--brand-a);font-size:.78rem;font-weight:700;margin-bottom:24px;animation:pulse 2.5s infinite}
-        .dark .hero-badge{background:rgba(14,165,233,0.15)}
-        @@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(14,165,233,0.35)}70%{box-shadow:0 0 0 8px rgba(14,165,233,0)}100%{box-shadow:0 0 0 0 rgba(14,165,233,0)}}
+        .hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 16px 6px 10px;border-radius:99px;background:rgba(var(--t-accent-rgb),0.08);border:1px solid rgba(var(--t-accent-rgb),0.2);color:var(--brand-a);font-size:.78rem;font-weight:700;margin-bottom:24px;animation:pulse 2.5s infinite}
+        .dark .hero-badge{background:rgba(var(--t-accent-rgb),0.15)}
+        @@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--t-accent-rgb),0.35)}70%{box-shadow:0 0 0 8px rgba(var(--t-accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--t-accent-rgb),0)}}
         .hero-title{font-size:clamp(2.4rem,5.5vw,4.2rem);font-weight:900;line-height:1.08;letter-spacing:-0.04em;max-width:20ch;margin:0 auto 18px;color:var(--text-primary)}
         .text-grad{background:var(--brand-gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
         .hero-sub{font-size:1.08rem;color:var(--text-muted);max-width:58ch;margin:0 auto 34px;line-height:1.7}
         .hero-btns{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
-        .hero-btn-p{padding:14px 30px;border-radius:13px;font-size:1rem;font-weight:700;color:white;background:var(--brand-gradient);box-shadow:0 8px 28px rgba(14,165,233,0.3);transition:all .3s;display:inline-flex;align-items:center;gap:8px}
-        .hero-btn-p:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(14,165,233,0.45);background:var(--brand-gradient-hover);color:white}
+        .hero-btn-p{padding:14px 30px;border-radius:13px;font-size:1rem;font-weight:700;color:white;background:var(--brand-gradient);box-shadow:0 8px 28px rgba(var(--t-accent-rgb),0.3);transition:all .3s;display:inline-flex;align-items:center;gap:8px}
+        .hero-btn-p:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(var(--t-accent-rgb),0.45);background:var(--brand-gradient-hover);color:white}
         .hero-btn-s{padding:14px 28px;border-radius:13px;font-size:1rem;font-weight:700;color:var(--text-primary);border:1px solid var(--line);background:var(--card-bg);backdrop-filter:blur(8px);transition:all .3s;display:inline-flex;align-items:center;gap:8px}
         .hero-btn-s:hover{transform:translateY(-2px);background:var(--bg-soft);color:var(--text-primary)}
         .hero-note{font-size:.78rem;color:var(--text-muted);margin-top:12px}
@@ -86,11 +80,11 @@
         /* ── Dashboard Preview ── */
         .dash-preview{max-width:960px;margin:48px auto 0;border-radius:20px;overflow:hidden;position:relative;box-shadow:0 25px 60px -12px rgba(0,0,0,0.12);background:var(--bg-soft);border:1px solid var(--line);transition:transform .4s ease,box-shadow .4s ease}
         .dash-preview:hover{transform:translateY(-4px);box-shadow:0 35px 70px -8px rgba(0,0,0,0.18)}
-        .dark .dash-preview{box-shadow:0 25px 70px -12px rgba(0,0,0,0.5);background:#0d1525}
+        .dark .dash-preview{box-shadow:0 25px 70px -12px rgba(0,0,0,0.5);background:var(--t-surface-muted)}
         .dash-head{background:var(--card-bg);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
         .dots{display:flex;gap:4px}
         .dot{width:9px;height:9px;border-radius:50%}
-        .dot-r{background:#ef4444}.dot-y{background:#f59e0b}.dot-g{background:#10b981}
+        .dot-r{background:var(--danger)}.dot-y{background:var(--warning)}.dot-g{background:var(--success)}
         .dash-tabs{display:flex;gap:2px;background:var(--bg-soft);padding:3px;border-radius:8px}
         .dash-tab{padding:6px 14px;border-radius:6px;font-size:.74rem;font-weight:700;color:var(--text-muted);border:none;background:transparent;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:all .2s;white-space:nowrap}
         .dash-tab.active{background:var(--card-bg);color:var(--text-primary);box-shadow:0 2px 6px rgba(0,0,0,0.05)}
@@ -103,13 +97,13 @@
         .ov-card p{font-size:.66rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
         .ov-card h4{font-size:1.1rem;font-family:'Outfit',sans-serif;font-weight:800;margin-top:2px;color:var(--text-primary)}
         .ov-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-        .ov-icon.sky{background:rgba(14,165,233,0.1);color:var(--brand-a)}
-        .ov-icon.grn{background:rgba(16,185,129,0.1);color:var(--brand-b)}
+        .ov-icon.sky{background:rgba(var(--t-accent-rgb),0.1);color:var(--brand-a)}
+        .ov-icon.grn{background:rgba(var(--t-accent-alt-rgb),0.1);color:var(--brand-b)}
         .ov-icon.red{background:rgba(239,68,68,0.1);color:var(--danger)}
         .ov-main{background:var(--card-bg);border:1px solid var(--line);border-radius:14px;padding:14px}
         .ov-main-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap}
         .ov-main-header h5{font-size:.84rem;font-weight:800}
-        .badge-up{font-size:.66rem;background:rgba(16,185,129,0.1);color:var(--brand-b);padding:3px 7px;border-radius:99px;font-weight:700;white-space:nowrap}
+        .badge-up{font-size:.66rem;background:rgba(var(--t-accent-alt-rgb),0.1);color:var(--brand-b);padding:3px 7px;border-radius:99px;font-weight:700;white-space:nowrap}
 
         .bud-list{display:flex;flex-direction:column;gap:10px}
         .bud-row{background:var(--card-bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1.5fr 2fr 1fr;align-items:center;gap:12px}
@@ -142,12 +136,12 @@
         /* ── Bento Features ── */
         .bento{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
         .bento-card{padding:28px;transition:all .3s;position:relative;overflow:hidden}
-        .bento-card:hover{transform:translateY(-4px);border-color:rgba(14,165,233,0.3);box-shadow:0 18px 40px -8px rgba(0,0,0,0.08)}
+        .bento-card:hover{transform:translateY(-4px);border-color:rgba(var(--t-accent-rgb),0.3);box-shadow:0 18px 40px -8px rgba(0,0,0,0.08)}
         .dark .bento-card:hover{box-shadow:0 18px 40px -8px rgba(0,0,0,0.3)}
         .bento-card.span{grid-column:1 / -1}
         .bento-card .icon{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
-        .bento-card .icon.sky{background:rgba(14,165,233,0.1);color:var(--brand-a)}
-        .bento-card .icon.grn{background:rgba(16,185,129,0.1);color:var(--brand-b)}
+        .bento-card .icon.sky{background:rgba(var(--t-accent-rgb),0.1);color:var(--brand-a)}
+        .bento-card .icon.grn{background:rgba(var(--t-accent-alt-rgb),0.1);color:var(--brand-b)}
         .bento-card .icon.vio{background:rgba(5,150,105,0.1);color:var(--brand-c)}
         .bento-card .icon.amb{background:rgba(245,158,11,0.1);color:var(--warning)}
         .bento-card .icon.red{background:rgba(239,68,68,0.1);color:var(--danger)}
@@ -162,15 +156,15 @@
         /* ── Steps ── */
         .steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
         .step-card{text-align:center;padding:32px 24px;transition:all .3s}
-        .step-card:hover{transform:translateY(-3px);border-color:rgba(14,165,233,0.25)}
-        .step-num{width:52px;height:52px;border-radius:50%;background:var(--brand-gradient);color:white;font-family:'Outfit',sans-serif;font-weight:800;font-size:1.2rem;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;border:5px solid var(--bg-main);box-shadow:0 4px 16px rgba(14,165,233,0.2);transition:all .3s}
-        .step-card:hover .step-num{transform:scale(1.08);box-shadow:0 6px 20px rgba(14,165,233,0.35)}
+        .step-card:hover{transform:translateY(-3px);border-color:rgba(var(--t-accent-rgb),0.25)}
+        .step-num{width:52px;height:52px;border-radius:50%;background:var(--brand-gradient);color:white;font-family:'Outfit',sans-serif;font-weight:800;font-size:1.2rem;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;border:5px solid var(--bg-main);box-shadow:0 4px 16px rgba(var(--t-accent-rgb),0.2);transition:all .3s}
+        .step-card:hover .step-num{transform:scale(1.08);box-shadow:0 6px 20px rgba(var(--t-accent-rgb),0.35)}
         .step-card h4{font-size:1rem;font-weight:800;margin-bottom:6px;color:var(--text-primary)}
         .step-card p{font-size:.84rem;color:var(--text-muted);max-width:30ch;margin:0 auto;line-height:1.6}
 
         /* ── CTA ── */
-        .cta-box{text-align:center;padding:64px 36px;border-radius:28px;background:linear-gradient(135deg,rgba(14,165,233,0.06),rgba(16,185,129,0.04));border:1px solid var(--line);position:relative;overflow:hidden}
-        .dark .cta-box{background:linear-gradient(135deg,rgba(14,165,233,0.12),rgba(16,185,129,0.08))}
+        .cta-box{text-align:center;padding:64px 36px;border-radius:28px;background:linear-gradient(135deg,rgba(var(--t-accent-rgb),0.06),rgba(var(--t-accent-alt-rgb),0.04));border:1px solid var(--line);position:relative;overflow:hidden}
+        .dark .cta-box{background:linear-gradient(135deg,rgba(var(--t-accent-rgb),0.12),rgba(var(--t-accent-alt-rgb),0.08))}
         .cta-box h2{font-size:clamp(1.7rem,3.8vw,2.6rem);font-weight:900;letter-spacing:-0.035em;margin-bottom:10px;color:var(--text-primary)}
         .cta-box p{font-size:1rem;color:var(--text-muted);max-width:52ch;margin:0 auto 28px}
 
@@ -267,11 +261,15 @@
     <header id="mainHeader" class="topbar">
         <div class="wrap topbar-inner">
             <a class="brand" href="@Url.Action("Index","Home")">
-                <span class="brand-mark"><i data-lucide="wallet" style="width:17px;height:17px"></i></span>
+                <span class="brand-mark"><img src="~/logo/expense-tracker-logo.png" alt="" /></span>
                 ExpenseTracker
             </a>
             <div class="top-actions">
                 <div class="theme-swatches" data-theme-swatches></div>
+                <button type="button" class="pwa-install" data-pwa-install hidden
+                        aria-label="Install ExpenseTracker" title="Install app">
+                    <i data-lucide="download"></i>
+                </button>
             </div>
         </div>
     </header>
@@ -306,12 +304,12 @@
                 <div class="ov-main">
                     <div class="ov-main-header"><h5>Recent Activity</h5><span class="badge-up">+12.4% vs Last Month</span></div>
                     <svg viewBox="0 0 700 110" style="width:100%;height:auto;overflow:visible">
-                        <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.25"/><stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/></linearGradient></defs>
+                        <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" style="stop-color:var(--brand-a);stop-opacity:0.25"/><stop offset="100%" style="stop-color:var(--brand-a);stop-opacity:0"/></linearGradient></defs>
                         <path d="M0 100 L0 70 Q70 30 140 50 T280 15 T420 70 T560 25 L700 8 L700 110 Z" fill="url(#cg)"/>
-                        <path d="M0 70 Q70 30 140 50 T280 15 T420 70 T560 25 L700 8" fill="none" stroke="#0ea5e9" stroke-width="3.5" stroke-linecap="round"/>
-                        <circle cx="280" cy="15" r="5" fill="#10b981" stroke="#fff" stroke-width="2"/>
-                        <circle cx="560" cy="25" r="5" fill="#0ea5e9" stroke="#fff" stroke-width="2"/>
-                        <circle cx="700" cy="8" r="5" fill="#0ea5e9" stroke="#fff" stroke-width="2"/>
+                        <path d="M0 70 Q70 30 140 50 T280 15 T420 70 T560 25 L700 8" fill="none" style="stroke:var(--brand-a)" stroke-width="3.5" stroke-linecap="round"/>
+                        <circle cx="280" cy="15" r="5" style="fill:var(--brand-b);stroke:var(--card-bg)" stroke-width="2"/>
+                        <circle cx="560" cy="25" r="5" style="fill:var(--brand-a);stroke:var(--card-bg)" stroke-width="2"/>
+                        <circle cx="700" cy="8" r="5" style="fill:var(--brand-a);stroke:var(--card-bg)" stroke-width="2"/>
                     </svg>
                 </div>
             </div>
@@ -424,7 +422,7 @@
         <div class="wrap">
             <div class="foot-grid">
                 <div class="foot-brand">
-                    <a class="brand" href="#" style="font-size:1.1rem"><span class="brand-mark"><i data-lucide="wallet" style="width:15px;height:15px"></i></span>ExpenseTracker</a>
+                    <a class="brand" href="#" style="font-size:1.1rem"><span class="brand-mark"><img src="~/logo/expense-tracker-logo.png" alt="" /></span>ExpenseTracker</a>
                     <p>Your companion for secure, interactive personal finance tracking.</p>
                 </div>
                 <div class="foot-col"><h5>Features</h5><ul><li><a href="#demo">Dashboard</a></li><li><a href="#features">Budgets</a></li><li><a href="#how">How It Works</a></li></ul></div>

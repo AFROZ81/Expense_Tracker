@@ -14,8 +14,8 @@
     .bud-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; gap:16px; flex-wrap:wrap; }
     .bud-header h1 { font-size:1.35rem; font-weight:800; color:var(--text-main); margin:0; }
     .bud-header p { font-size:0.84rem; color:var(--muted); margin:4px 0 0; }
-    .btn-add { display:inline-flex; align-items:center; gap:8px; background:var(--accent); color:white; border:none; padding:11px 24px; border-radius:12px; font-weight:700; font-size:0.88rem; text-decoration:none; transition:all 0.22s; box-shadow:0 4px 16px rgba(14,165,233,0.2); }
-    .btn-add:hover { background:var(--accent-hover); transform:translateY(-1px); box-shadow:0 8px 24px rgba(14,165,233,0.3); color:white; }
+    .btn-add { display:inline-flex; align-items:center; gap:8px; background:var(--accent); color:white; border:none; padding:11px 24px; border-radius:12px; font-weight:700; font-size:0.88rem; text-decoration:none; transition:all 0.22s; box-shadow:0 4px 16px rgba(var(--t-accent-rgb),0.2); }
+    .btn-add:hover { background:var(--accent-hover); transform:translateY(-1px); box-shadow:0 8px 24px rgba(var(--t-accent-rgb),0.3); color:white; }
 
     .bud-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:16px; }
 
@@ -53,7 +53,7 @@
     .bud-actions { display:flex; gap:8px; }
     .bud-act-btn { flex:1; padding:9px 12px; border-radius:10px; font-size:0.78rem; font-weight:700; text-align:center; text-decoration:none; transition:all 0.2s; display:inline-flex; align-items:center; justify-content:center; gap:5px; }
     .bud-act-btn.edit { background:var(--bg); color:var(--muted); border:1px solid var(--border); }
-    .bud-act-btn.edit:hover { background:var(--accent-soft); color:var(--accent); border-color:rgba(14,165,233,0.25); }
+    .bud-act-btn.edit:hover { background:var(--accent-soft); color:var(--accent); border-color:rgba(var(--t-accent-rgb),0.25); }
     .bud-act-btn.delete { background:var(--danger-soft); color:var(--danger); border:1px solid transparent; }
     .bud-act-btn.delete:hover { background:var(--danger); color:white; }
 

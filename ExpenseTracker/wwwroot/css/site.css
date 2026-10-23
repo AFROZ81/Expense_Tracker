@@ -318,7 +318,7 @@ select option {
 }
 
 .mobile-nav-item i { width: 22px; height: 22px; margin-bottom: 4px; }
-.mobile-nav-item.active, .mobile-nav-item:hover { color: var(--t-accent); }
+.mobile-nav-item.active, .mobile-nav-item:hover { color: var(--t-accent-ink); }
 
 .fab-container { position: relative; top: -20px; }
 

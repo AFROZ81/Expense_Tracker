@@ -55,14 +55,11 @@ html.sidebar-expanded #sidebar { width: 264px; min-width: 264px; }
 }
 .brand-logo-container {
     width: 40px; height: 40px;
-    background: var(--brand-gradient);
-    border-radius: 11px;
     display: flex; align-items: center; justify-content: center;
-    color: #fff;
-    box-shadow: 0 4px 14px var(--glow-a);
     flex-shrink: 0;
     transition: transform 0.3s ease;
 }
+.brand-logo-container img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .brand-name-text {
     font-size: 1.15rem; font-weight: 800;
     color: var(--t-sidebar-ink);
@@ -222,7 +219,7 @@ html.sidebar-expanded .sidebar-edge-toggle .chev-right { display: none; }
     display: flex; align-items: center; gap: 12px; color: var(--t-ink);
     transition: all 0.2s; cursor: pointer; border: none; background: none; width: 100%; text-align: left; text-decoration: none;
 }
-.dropdown-item-custom:hover { background: var(--t-surface-muted); color: var(--t-accent); }
+.dropdown-item-custom:hover { background: var(--t-surface-muted); color: var(--t-accent-ink); }
 .profile-divider { height: 1px; background: var(--t-line); margin: 10px 0; }
 
 /* --- Logout modal --- */
@@ -332,7 +329,7 @@ html.sidebar-expanded .sidebar-edge-toggle .chev-right { display: none; }
     .mobile-nav-link i { width: 20px; height: 20px; }
     .mobile-nav-link span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .mobile-nav-link.active, .mobile-nav-link:hover, .mobile-nav-link:focus-visible {
-        color: var(--t-accent); background: var(--t-accent-wash); transform: translateY(-1px);
+        color: var(--t-accent-ink); background: var(--t-accent-wash); transform: translateY(-1px);
     }
     .mobile-nav-action { position: relative; transform: translateY(-16px); }
     .mobile-nav-action.active, .mobile-nav-action:hover, .mobile-nav-action:focus-visible { background: transparent; box-shadow: none; }

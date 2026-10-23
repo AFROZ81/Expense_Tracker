@@ -1,49 +1,60 @@
 /* =====================================================
    THEME SYSTEM — Token Layer
    Single source of truth for all colours.
-   Themes: daylight (default), midnight, parchment, onyx.
+
+   Themes: light (default), parchment, dark, onyx.
+   Identity colours are the exact four pairs from the
+   theme selector's split circles:
+
+       Light      surface #F4F8FA   accent #0F6B76  (teal)
+       Parchment  surface #F0E9D8   accent #8A5A2B  (cocoa)
+       Dark       surface #2E3949   accent #5B9CF5  (cornflower)
+       Onyx       surface #000000   accent #4DB8F5  (sky)
+
    Components must only consume --t-* / derived tokens.
    Never hard-code a colour outside this file's theme blocks.
 ===================================================== */
 
-/* ---------- Defaults: DAYLIGHT (light, cool, elevated) ----------
-   This block IS the daylight theme; other themes override deltas. */
+/* ---------- Defaults: LIGHT (cool daylight, teal accent) ----------
+   This block IS the light theme; other themes override deltas. */
 :root {
     color-scheme: light;
 
     /* Surfaces */
-    --t-canvas: #eef2f8;
+    --t-canvas: #f4f8fa;          /* the light half of the swatch */
     --t-surface: #ffffff;
-    --t-surface-muted: #f3f6fb;
+    --t-surface-muted: #e9f0f4;
 
     /* Ink ramp (explicit per theme; how far it fades is a theme axis) */
-    --t-ink: #0f172a;
-    --t-ink-soft: #334156;
-    --t-ink-muted: #55657a;
-    --t-ink-faint: #64748b;
-    --t-ink-ghost: #94a0b0;
+    --t-ink: #12232b;
+    --t-ink-soft: #32474f;
+    --t-ink-muted: #566b75;
+    --t-ink-faint: #667b85;
+    --t-ink-ghost: #93a5ad;
 
-    /* Accent (brand hue constant; value tuned per theme) */
-    --t-accent: #0284c7;         /* icons, active states, small UI */
-    --t-accent-ink: #075985;     /* accent-coloured TEXT */
-    --t-accent-strong: #075985;  /* hover / pressed fills */
-    --t-accent-wash: #e8f2fa;    /* tinted fill */
-    --t-accent-line: rgba(2, 132, 199, 0.38);
+    /* Accent — the teal half of the swatch */
+    --t-accent: #0f6b76;
+    --t-accent-ink: #0b5a64;      /* accent-coloured TEXT */
+    --t-accent-strong: #0a4f58;   /* hover / pressed fills */
+    --t-accent-wash: #e3f0f1;     /* tinted fill */
+    --t-accent-line: rgba(15, 107, 118, 0.38);
+    --t-accent-rgb: 15, 107, 118;        /* rgb twin for glows/washes */
+    --t-accent-alt-rgb: 46, 154, 148;    /* second brand tone */
 
     /* Buttons */
-    --t-btn-primary-bg: linear-gradient(135deg, #075985 0%, #0c4a6e 100%);
+    --t-btn-primary-bg: linear-gradient(135deg, #0f6b76 0%, #0a4f58 100%);
     --t-btn-primary-ink: #ffffff;
-    --t-btn-primary-glow: rgba(7, 89, 133, 0.30);
+    --t-btn-primary-glow: rgba(15, 107, 118, 0.30);
 
     /* Status — explicit per theme, never derived */
-    --t-danger: #dc2626;         /* solid fill / icons */
-    --t-danger-ink: #b42318;     /* text */
-    --t-success: #12a158;
-    --t-success-ink: #067647;
-    --t-warning: #ea8a00;
-    --t-warning-ink: #b54708;
-    --t-info: #0284c7;
-    --t-info-ink: #075985;
+    --t-danger: #c23b32;
+    --t-danger-ink: #a32c25;
+    --t-success: #13795b;
+    --t-success-ink: #0b6349;
+    --t-warning: #b8730e;
+    --t-warning-ink: #96590a;
+    --t-info: #0f6b76;
+    --t-info-ink: #0b5a64;
 
     /* Status washes — derived: ink ∝ surface, cannot collide */
     --t-danger-wash: color-mix(in oklab, var(--t-danger) 11%, var(--t-surface));
@@ -57,159 +68,209 @@
     --t-line-strong: color-mix(in oklab, var(--t-ink) var(--line-strong-strength), var(--t-surface-muted));
 
     /* Sidebar (dark chrome is the brand anchor; tinted per theme) */
-    --t-sidebar-bg: #0b1220;
+    --t-sidebar-bg: #0b2429;
     --t-sidebar-line: rgba(255, 255, 255, 0.07);
-    --t-sidebar-ink: #f1f5f9;
-    --t-sidebar-ink-muted: #94a3b8;
+    --t-sidebar-ink: #eaf6f7;
+    --t-sidebar-ink-muted: #8fafb2;
     --t-sidebar-hover: rgba(255, 255, 255, 0.05);
-    --t-sidebar-active-bg: rgba(56, 189, 248, 0.10);
-    --t-sidebar-accent: #7dd3fc;
+    --t-sidebar-active-bg: rgba(111, 208, 214, 0.12);
+    --t-sidebar-accent: #6fd0d6;
 
     /* Elevation */
-    --t-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-    --t-shadow-md: 0 4px 10px -2px rgba(15, 23, 42, 0.10), 0 2px 4px -2px rgba(15, 23, 42, 0.06);
-    --t-shadow-lg: 0 14px 34px -8px rgba(15, 23, 42, 0.16), 0 4px 8px -4px rgba(15, 23, 42, 0.08);
+    --t-shadow-sm: 0 1px 2px rgba(16, 32, 42, 0.06);
+    --t-shadow-md: 0 4px 10px -2px rgba(16, 32, 42, 0.10), 0 2px 4px -2px rgba(16, 32, 42, 0.06);
+    --t-shadow-lg: 0 14px 34px -8px rgba(16, 32, 42, 0.16), 0 4px 8px -4px rgba(16, 32, 42, 0.08);
 
     /* Chrome */
-    --t-topbar-bg: rgba(255, 255, 255, 0.85);
-    --t-scrim: rgba(15, 23, 42, 0.50);
+    --t-topbar-bg: rgba(244, 248, 250, 0.88);
+    --t-scrim: rgba(12, 32, 36, 0.48);
     --t-scrollbar-thumb: color-mix(in oklab, var(--t-ink) 24%, transparent);
     --t-focus-ring: 3px;
     --t-glass-blur: 12px;
+
+    /* Brand (drives logo, hero, glows — follows the theme accent) */
+    --t-brand-a: #0f6b76;
+    --t-brand-b: #2e9a94;
+    --t-brand-c: #0b5a64;
+    --t-brand-gradient: linear-gradient(135deg, #0f6b76 0%, #2e9a94 100%);
+    --t-brand-gradient-hover: linear-gradient(135deg, #0b5a64 0%, #24837e 100%);
+    --t-glow-a: rgba(15, 107, 118, 0.30);
+    --t-glow-b: rgba(46, 154, 148, 0.24);
+    --t-glow-c: rgba(11, 90, 100, 0.20);
+    --t-money-grid: rgba(15, 107, 118, 0.10);
+    --t-money-wave: rgba(15, 107, 118, 0.09);
+    --t-money-wave-2: rgba(46, 154, 148, 0.07);
 }
 
-/* ---------- MIDNIGHT (dark, cool, soft elevation + glass) ---------- */
-[data-theme="midnight"] {
+/* ---------- PARCHMENT (warm paper, cocoa accent, flat reading mode) ---------- */
+[data-theme="parchment"] {
+    color-scheme: light;
+
+    --t-canvas: #f0e9d8;          /* the light half of the swatch */
+    --t-surface: #fbf7ee;         /* the pill cream */
+    --t-surface-muted: #e9e1cf;   /* the inset cream */
+
+    --t-ink: #2b2216;
+    --t-ink-soft: #4a3e2c;
+    --t-ink-muted: #6b5f4a;
+    --t-ink-faint: #7d705a;
+    --t-ink-ghost: #a3957d;
+
+    --t-accent: #8a5a2b;          /* the cocoa half of the swatch */
+    --t-accent-ink: #6f451d;
+    --t-accent-strong: #5e3a17;
+    --t-accent-wash: #f1e5d3;
+    --t-accent-line: rgba(138, 90, 43, 0.42);
+    --t-accent-rgb: 138, 90, 43;
+    --t-accent-alt-rgb: 185, 135, 63;
+
+    --t-btn-primary-bg: linear-gradient(135deg, #8a5a2b 0%, #5e3a17 100%);
+    --t-btn-primary-ink: #fff9f0;
+    --t-btn-primary-glow: rgba(138, 90, 43, 0.26);
+
+    --t-danger: #b93a2c;
+    --t-danger-ink: #992c21;
+    --t-success: #2f7a4f;
+    --t-success-ink: #246641;
+    --t-warning: #9a6714;
+    --t-warning-ink: #7f540f;
+    --t-info: #8a5a2b;
+    --t-info-ink: #6f451d;
+
+    /* Warm shadows: tinted, gentle */
+    --t-shadow-sm: 0 1px 2px rgba(74, 55, 28, 0.07);
+    --t-shadow-md: 0 4px 10px -2px rgba(74, 55, 28, 0.10), 0 2px 4px -2px rgba(74, 55, 28, 0.06);
+    --t-shadow-lg: 0 14px 34px -8px rgba(74, 55, 28, 0.14), 0 4px 8px -4px rgba(74, 55, 28, 0.08);
+
+    --line-strength: 16%;
+    --line-strong-strength: 42%;
+
+    --t-sidebar-bg: #241a10;
+    --t-sidebar-line: rgba(255, 244, 224, 0.09);
+    --t-sidebar-ink: #fbf2e2;
+    --t-sidebar-ink-muted: #b6a585;
+    --t-sidebar-hover: rgba(255, 244, 224, 0.05);
+    --t-sidebar-active-bg: rgba(217, 165, 102, 0.14);
+    --t-sidebar-accent: #d9a566;
+
+    --t-topbar-bg: rgba(251, 247, 238, 0.90);
+    --t-scrim: rgba(36, 26, 14, 0.45);
+
+    --t-brand-a: #8a5a2b;
+    --t-brand-b: #b9873f;
+    --t-brand-c: #6f451d;
+    --t-brand-gradient: linear-gradient(135deg, #8a5a2b 0%, #b9873f 100%);
+    --t-brand-gradient-hover: linear-gradient(135deg, #6f451d 0%, #a2732f 100%);
+    --t-glow-a: rgba(138, 90, 43, 0.28);
+    --t-glow-b: rgba(185, 135, 63, 0.22);
+    --t-glow-c: rgba(111, 69, 29, 0.18);
+    --t-money-grid: rgba(138, 90, 43, 0.12);
+    --t-money-wave: rgba(138, 90, 43, 0.10);
+    --t-money-wave-2: rgba(185, 135, 63, 0.08);
+}
+
+/* ---------- DARK (slate navy, cornflower accent, soft elevation) ---------- */
+[data-theme="dark"] {
     color-scheme: dark;
 
-    --t-canvas: #0a101d;
-    --t-surface: #121a2b;
-    --t-surface-muted: #1a2438;
+    --t-canvas: #232c37;
+    --t-surface: #2e3949;          /* the dark half of the swatch */
+    --t-surface-muted: #394657;
 
-    --t-ink: #e8edf5;
-    --t-ink-soft: #b9c4d4;
-    --t-ink-muted: #8b99ad;
-    --t-ink-faint: #77869c;
-    --t-ink-ghost: #4d5a6e;
+    --t-ink: #eef3f8;
+    --t-ink-soft: #c9d5e2;
+    --t-ink-muted: #a3b2c4;
+    --t-ink-faint: #8e9eb0;
+    --t-ink-ghost: #637283;
 
-    --t-accent: #38bdf8;
-    --t-accent-ink: #7dd3fc;
-    --t-accent-strong: #7dd3fc;
-    --t-accent-wash: #12283e;
-    --t-accent-line: rgba(56, 189, 248, 0.42);
+    --t-accent: #5b9cf5;          /* the cornflower half of the swatch */
+    --t-accent-ink: #9cc4f8;
+    --t-accent-strong: #7fb2f7;
+    --t-accent-wash: #1e3552;
+    --t-accent-line: rgba(91, 156, 245, 0.45);
+    --t-accent-rgb: 91, 156, 245;
+    --t-accent-alt-rgb: 127, 182, 255;
 
-    --t-btn-primary-bg: linear-gradient(135deg, #0369a1 0%, #083c5c 100%);
-    --t-btn-primary-ink: #f6fbff;
-    --t-btn-primary-glow: rgba(2, 132, 199, 0.35);
+    --t-btn-primary-bg: linear-gradient(135deg, #5b9cf5 0%, #3c77c9 100%);
+    --t-btn-primary-ink: #f8fbff;
+    --t-btn-primary-glow: rgba(91, 156, 245, 0.30);
 
-    --t-danger: #ef4444;
-    --t-danger-ink: #ff9797;
-    --t-success: #22c55e;
-    --t-success-ink: #7be4a8;
-    --t-warning: #f59e0b;
-    --t-warning-ink: #fcc44d;
-    --t-info: #38bdf8;
-    --t-info-ink: #7dd3fc;
+    --t-danger: #f07070;
+    --t-danger-ink: #ffa3a3;
+    --t-success: #4fd08a;
+    --t-success-ink: #86e6b3;
+    --t-warning: #f0b44c;
+    --t-warning-ink: #ffd081;
+    --t-info: #5b9cf5;
+    --t-info-ink: #9cc4f8;
 
-    --line-strength: 17%;
-    --line-strong-strength: 46%;
+    --line-strength: 18%;
+    --line-strong-strength: 40%;
 
-    --t-sidebar-bg: #060b14;
+    --t-sidebar-bg: #151d26;
     --t-sidebar-line: rgba(255, 255, 255, 0.08);
-    --t-sidebar-accent: #7dd3fc;
+    --t-sidebar-ink: #eef3f8;
+    --t-sidebar-ink-muted: #93a3b5;
+    --t-sidebar-hover: rgba(255, 255, 255, 0.06);
+    --t-sidebar-active-bg: rgba(91, 156, 245, 0.16);
+    --t-sidebar-accent: #9cc4f8;
 
     --t-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
     --t-shadow-md: 0 4px 10px -2px rgba(0, 0, 0, 0.55), 0 2px 4px -2px rgba(0, 0, 0, 0.40);
     --t-shadow-lg: 0 14px 34px -8px rgba(0, 0, 0, 0.60), 0 4px 8px -4px rgba(0, 0, 0, 0.45);
 
-    --t-topbar-bg: rgba(18, 26, 43, 0.85);
-    --t-scrim: rgba(2, 6, 14, 0.65);
+    --t-topbar-bg: rgba(35, 44, 55, 0.88);
+    --t-scrim: rgba(8, 12, 17, 0.65);
+
+    --t-brand-a: #5b9cf5;
+    --t-brand-b: #7fb6ff;
+    --t-brand-c: #4f7fe0;
+    --t-brand-gradient: linear-gradient(135deg, #5b9cf5 0%, #7fb6ff 100%);
+    --t-brand-gradient-hover: linear-gradient(135deg, #4f7fe0 0%, #6aa7f5 100%);
+    --t-glow-a: rgba(91, 156, 245, 0.30);
+    --t-glow-b: rgba(127, 182, 255, 0.22);
+    --t-glow-c: rgba(79, 127, 224, 0.18);
+    --t-money-grid: rgba(91, 156, 245, 0.10);
+    --t-money-wave: rgba(91, 156, 245, 0.08);
+    --t-money-wave-2: rgba(127, 182, 255, 0.06);
 }
 
-/* ---------- PARCHMENT (light, warm sepia, flat reading mode) ---------- */
-[data-theme="parchment"] {
-    color-scheme: light;
-
-    --t-canvas: #f6f1e7;
-    --t-surface: #fdfaf2;
-    --t-surface-muted: #efe8d9;
-
-    --t-ink: #2a2113;
-    --t-ink-soft: #4d4230;
-    --t-ink-muted: #6f6349;
-    --t-ink-faint: #80725a;
-    --t-ink-ghost: #a5977b;
-
-    --t-accent: #076b9e;
-    --t-accent-ink: #075985;
-    --t-accent-strong: #064e75;
-    --t-accent-wash: #e2ecf5;
-    --t-accent-line: rgba(7, 107, 158, 0.40);
-
-    --t-btn-primary-bg: linear-gradient(135deg, #075985 0%, #074166 100%);
-    --t-btn-primary-ink: #ffffff;
-    --t-btn-primary-glow: rgba(7, 89, 133, 0.18);
-
-    --t-danger: #d92d20;
-    --t-danger-ink: #b42318;
-    --t-success: #0f8a54;
-    --t-success-ink: #067647;
-    --t-warning: #e8930c;
-    --t-warning-ink: #b54708;
-    --t-info: #076b9e;
-    --t-info-ink: #075985;
-
-    /* Warm shadows: tinted, gentle */
-    --t-shadow-sm: 0 1px 2px rgba(90, 62, 11, 0.07);
-    --t-shadow-md: 0 4px 10px -2px rgba(90, 62, 11, 0.10), 0 2px 4px -2px rgba(90, 62, 11, 0.06);
-    --t-shadow-lg: 0 14px 34px -8px rgba(90, 62, 11, 0.14), 0 4px 8px -4px rgba(90, 62, 11, 0.08);
-
-    --t-sidebar-bg: #221a0d;
-    --t-sidebar-line: rgba(255, 246, 224, 0.09);
-    --t-sidebar-ink: #fbf3e2;
-    --t-sidebar-ink-muted: #b3a488;
-    --t-sidebar-hover: rgba(255, 246, 224, 0.05);
-    --t-sidebar-active-bg: rgba(251, 191, 36, 0.12);
-    --t-sidebar-accent: #fcd34d;
-
-    --t-topbar-bg: rgba(253, 250, 242, 0.90);
-    --t-scrim: rgba(42, 30, 10, 0.45);
-}
-
-/* ---------- ONYX (high contrast, AAA, flat, hard borders) ---------- */
+/* ---------- ONYX (pure black, sky accent, AAA, flat) ---------- */
 [data-theme="onyx"] {
     color-scheme: dark;
 
-    --t-canvas: #000000;
+    --t-canvas: #000000;          /* the black half of the swatch */
     --t-surface: #0a0a0a;
     --t-surface-muted: #161616;
 
     --t-ink: #ffffff;
     --t-ink-soft: #e6e6e6;
-    --t-ink-muted: #d4d4d4;   /* ≥7:1 — every step passes AAA on --t-surface */
+    --t-ink-muted: #d4d4d4;       /* ≥7:1 — every step passes AAA on --t-surface */
     --t-ink-faint: #c8c8c8;
     --t-ink-ghost: #b8b8b8;
 
-    --t-accent: #38bdf8;
-    --t-accent-ink: #7dd3fc;  /* 11.9:1 on surface */
+    --t-accent: #4db8f5;          /* the sky half of the swatch */
+    --t-accent-ink: #7dd3fc;      /* 11.9:1 on surface */
     --t-accent-strong: #7dd3fc;
-    --t-accent-wash: #072438;
-    --t-accent-line: #7dd3fc; /* hard edges, not translucent glows */
+    --t-accent-wash: #062b3f;
+    --t-accent-line: #7dd3fc;     /* hard edges, not translucent glows */
+    --t-accent-rgb: 77, 184, 245;
+    --t-accent-alt-rgb: 125, 211, 252;
 
-    --t-btn-primary-bg: #38bdf8;
-    --t-btn-primary-ink: #001220;
+    --t-btn-primary-bg: #4db8f5;
+    --t-btn-primary-ink: #00121c;
     --t-btn-primary-glow: transparent;
 
-    --t-danger: #ff5555;      /* 4.6:1 as fill-adjacent; text uses -ink */
+    --t-danger: #ff5555;
     --t-danger-ink: #ffa1a1;
     --t-success: #3cf09a;
-    --t-success-ink: #3cf09a; /* 12.9:1 */
+    --t-success-ink: #3cf09a;     /* 12.9:1 */
     --t-warning: #ffd166;
     --t-warning-ink: #ffd166;
     --t-info: #7dd3fc;
     --t-info-ink: #7dd3fc;
 
-    --line-strength: 62%;     /* hard, unmistakable borders */
+    --line-strength: 62%;         /* hard, unmistakable borders */
     --line-strong-strength: 100%;
 
     --t-sidebar-bg: #000000;
@@ -224,10 +285,22 @@
     --t-shadow-md: none;
     --t-shadow-lg: none;
 
-    --t-topbar-bg: #0a0a0a;   /* opaque, no glass */
+    --t-topbar-bg: #0a0a0a;       /* opaque, no glass */
     --t-scrim: rgba(0, 0, 0, 0.85);
-    --t-focus-ring: 4px;      /* widened focus indicator */
+    --t-focus-ring: 4px;          /* widened focus indicator */
     --t-glass-blur: 0px;
+
+    --t-brand-a: #4db8f5;
+    --t-brand-b: #7dd3fc;
+    --t-brand-c: #2f97da;
+    --t-brand-gradient: linear-gradient(135deg, #4db8f5 0%, #7dd3fc 100%);
+    --t-brand-gradient-hover: linear-gradient(135deg, #2f97da 0%, #6cc8f7 100%);
+    --t-glow-a: rgba(77, 184, 245, 0.28);
+    --t-glow-b: rgba(125, 211, 252, 0.20);
+    --t-glow-c: rgba(47, 151, 218, 0.16);
+    --t-money-grid: rgba(77, 184, 245, 0.12);
+    --t-money-wave: rgba(77, 184, 245, 0.10);
+    --t-money-wave-2: rgba(125, 211, 252, 0.08);
 
     /* Status washes: kept faint so text contrast is untouched */
     --t-danger-wash: #2b0f0f;
@@ -247,29 +320,8 @@
 }
 
 /* ---------- Legacy-value migration ----------
-   Old system stored only 'dark' — it maps straight onto the midnight id,
-   so existing users keep their choice with no code path. 'light' unset
-   already falls through to the daylight default. */
-
-/* =====================================================
-   BRAND CONSTANTS
-   The brand hue is deliberately the SAME across every
-   theme (playbook: a theme is a surface scheme, not an
-   accent). Used only for decorative fills/gradients.
-===================================================== */
-:root {
-    --brand-a: #0ea5e9;
-    --brand-b: #10b981;
-    --brand-c: #6366f1;
-    --brand-gradient: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
-    --brand-gradient-hover: linear-gradient(135deg, #0284c7 0%, #059669 100%);
-    --glow-a: rgba(14, 165, 233, 0.30);
-    --glow-b: rgba(16, 185, 129, 0.28);
-    --glow-c: rgba(99, 102, 241, 0.24);
-    --money-grid: rgba(148, 163, 184, 0.16);
-    --money-wave: rgba(14, 165, 233, 0.10);
-    --money-wave-2: rgba(16, 185, 129, 0.08);
-}
+   The old registry used 'daylight' / 'midnight'; themes.js maps those
+   onto 'light' / 'dark' on read, so stored choices survive. */
 
 /* =====================================================
    COMPATIBILITY / SEMANTIC ALIAS LAYER
@@ -310,7 +362,7 @@
     --accent-hover: var(--t-accent-strong);
     --accent-soft: var(--t-accent-wash);
     --accent-line: var(--t-accent-line);
-    --accent2: var(--brand-b);
+    --accent2: var(--t-brand-b);
     --indigo-color: var(--t-accent);
     --indigo-light: var(--t-accent-wash);
     --card-glow: var(--t-accent-line);
@@ -345,6 +397,19 @@
     --shadow-md: var(--t-shadow-md);
     --shadow-lg: var(--t-shadow-lg);
 
+    /* Brand (per-theme; decorative fills only) */
+    --brand-a: var(--t-brand-a);
+    --brand-b: var(--t-brand-b);
+    --brand-c: var(--t-brand-c);
+    --brand-gradient: var(--t-brand-gradient);
+    --brand-gradient-hover: var(--t-brand-gradient-hover);
+    --glow-a: var(--t-glow-a);
+    --glow-b: var(--t-glow-b);
+    --glow-c: var(--t-glow-c);
+    --money-grid: var(--t-money-grid);
+    --money-wave: var(--t-money-wave);
+    --money-wave-2: var(--t-money-wave-2);
+
     /* Geometry (non-colour, theme-independent) */
     --radius-card: 16px;
     --radius-btn: 10px;
@@ -354,88 +419,204 @@
 }
 
 /* =====================================================
-   SHARED THEME SWITCHER (icon → horizontal expand/collapse)
-   Used on the standalone auth / hero pages, which load
-   themes.css but not layout.css. themes.js builds a palette
-   icon + a panel of swatches into [data-theme-swatches];
-   clicking the icon expands the row horizontally (leftward),
-   clicking a swatch or outside collapses it.
+   THEME SELECTOR — split-circle pill
+   One component for every surface in the app: app topbar,
+   profile settings, marketing header, auth pages.
+   themes.js builds the panel + trigger into
+   [data-theme-swatches]; the trigger expands the pill to
+   the left. Each circle is a half-surface / half-accent
+   preview of the theme it applies.
 ===================================================== */
-.theme-switcher { display: inline-flex; align-items: center; }
-.theme-switcher__trigger {
-    width: 38px;
-    height: 38px;
+.theme-picker {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.theme-picker__panel {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 0;
+    opacity: 0;
+    visibility: hidden;
+    padding: 0;
+    margin-right: 0;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--t-surface);
+    border: 1px solid transparent;
+    box-shadow: none;
+    transition: max-width 0.34s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.22s ease,
+                padding 0.34s ease,
+                margin 0.34s ease,
+                border-color 0.3s ease;
+}
+
+.theme-picker.open .theme-picker__panel {
+    max-width: 260px;
+    opacity: 1;
+    visibility: visible;
+    padding: 8px 9px;
+    margin-right: 8px;
+    border-color: var(--t-line);
+    box-shadow: var(--t-shadow-md);
+}
+
+/* Split circle: surface on the left, accent on the right */
+.theme-picker__dot {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    padding: 0;
     flex-shrink: 0;
     border-radius: 50%;
-    border: 1px solid var(--line);
-    background: var(--card-bg);
-    color: var(--text-primary);
+    border: 0;
+    /* hairline rim instead of a hard border, so the edge stays even */
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--t-ink) 14%, transparent);
+    background: linear-gradient(90deg,
+                var(--sw-surface) 0 50%,
+                var(--sw-accent) 50% 100%);
+    cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
-    transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
-.theme-switcher__trigger:hover { transform: scale(1.06); background: var(--bg-soft); }
-.theme-switcher__trigger svg { width: 18px; height: 18px; }
-.theme-switcher__panel {
+.theme-picker__dot:hover { transform: scale(1.06); }
+
+.theme-picker__dot[aria-pressed="true"] {
+    /* outline, not box-shadow: Onyx strips shadows globally */
+    outline: 1.5px solid var(--t-ink);
+    outline-offset: 2px;
+}
+
+/* Selected badge — accent dot with a white tick, top-right */
+.theme-picker__check {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--sw-accent);
+    color: #ffffff;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--t-surface);
+}
+.theme-picker__check svg { width: 8px; height: 8px; display: block; }
+.theme-picker__dot[aria-pressed="true"] .theme-picker__check { display: inline-flex; }
+
+/* System option — dashed circle with a monitor glyph */
+.theme-picker__dot--system {
+    background: transparent;
+    border: 1.5px dashed color-mix(in oklab, var(--t-ink) 40%, transparent);
+    color: var(--t-ink-muted);
+}
+.theme-picker__dot--system::before,
+.theme-picker__dot--system::after { content: none; }
+.theme-picker__dot--system svg { width: 13px; height: 13px; }
+.theme-picker__dot--system:hover { color: var(--t-ink); }
+.theme-picker__dot--system[aria-pressed="true"] {
+    border-style: solid;
+    border-color: var(--t-ink);
+    color: var(--t-ink);
+}
+
+/* Shared square icon buttons — palette trigger, auth home, PWA install */
+.theme-picker__trigger,
+.auth-home-btn,
+.pwa-install {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    border: 1px solid var(--t-line);
+    background: var(--t-surface);
+    color: var(--t-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--t-shadow-sm);
+    transition: transform 0.18s ease, border-color 0.18s ease,
+                color 0.18s ease, background 0.18s ease;
+}
+.theme-picker__trigger { cursor: pointer; }
+.auth-home-btn { text-decoration: none; }
+.pwa-install { padding: 0; font: inherit; cursor: pointer; }
+.pwa-install[hidden] { display: none; }
+
+.theme-picker__trigger:hover,
+.auth-home-btn:hover,
+.pwa-install:hover {
+    border-color: var(--t-accent);
+    color: var(--t-accent);
+    background: var(--t-surface-muted);
+}
+
+.theme-picker__trigger svg,
+.auth-home-btn svg,
+.pwa-install svg { width: 19px; height: 19px; }
+
+.theme-picker.open .theme-picker__trigger {
+    border-color: var(--t-accent-line);
+    color: var(--t-accent);
+}
+
+/* =====================================================
+   AUTH FLOATING CONTROLS
+   The palette trigger and the home button sit together
+   at the top-right of the auth pages as one pair.
+===================================================== */
+.auth-float-actions {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 120;
     display: flex;
     align-items: center;
     gap: 8px;
-    max-width: 0;
-    opacity: 0;
-    overflow: hidden;
-    padding: 0;
-    border-radius: 999px;
-    background: transparent;
-    border: 1px solid transparent;
-    transition: max-width 0.32s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.22s ease,
-                padding 0.32s ease, margin 0.32s ease, background 0.32s ease, border-color 0.32s ease;
 }
-.theme-switcher.open .theme-switcher__panel {
-    max-width: 260px;
-    opacity: 1;
-    padding: 6px;
-    margin-right: 8px;
-    background: var(--card-bg);
-    border-color: var(--line);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+
+@media (max-width: 767.98px) {
+    .theme-picker__panel { gap: 6px; }
+    .theme-picker.open .theme-picker__panel { max-width: 220px; padding: 7px 8px; margin-right: 6px; }
+    .theme-picker__dot { width: 22px; height: 22px; }
+    .theme-picker__dot--system svg { width: 12px; height: 12px; }
+    .theme-picker__check { width: 12px; height: 12px; top: -4px; right: -4px; }
+    .theme-picker__check svg { width: 7px; height: 7px; }
+    .theme-picker__trigger,
+    .auth-home-btn,
+    .pwa-install { width: 36px; height: 36px; border-radius: 12px; }
+    .theme-picker__trigger svg,
+    .auth-home-btn svg,
+    .pwa-install svg { width: 17px; height: 17px; }
+
+    /* In right-anchored headers the pill overlays instead of pushing the
+       title, so an open picker can never overflow a narrow topbar. */
+    .topbar-actions .theme-picker,
+    .top-actions .theme-picker { position: relative; }
+    .topbar-actions .theme-picker__panel,
+    .top-actions .theme-picker__panel {
+        position: absolute;
+        top: 50%;
+        right: calc(100% + 6px);
+        transform: translateY(-50%);
+        margin-right: 0;
+    }
+    .topbar-actions .theme-picker.open .theme-picker__panel,
+    .top-actions .theme-picker.open .theme-picker__panel {
+        max-width: 240px;
+        margin-right: 0;
+        padding: 7px 8px;
+    }
 }
-.theme-swatches__dot {
-    position: relative;
-    width: 30px;
-    height: 22px;
-    padding: 0;
-    flex-shrink: 0;
-    border-radius: 6px;
-    border: 1px solid var(--line);
-    background: var(--sw-a);
-    overflow: hidden;
-    cursor: pointer;
-    display: block;
-    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-picker__panel,
+    .theme-picker__dot,
+    .theme-picker__trigger { transition: none; }
 }
-.theme-swatches__dot::before {
-    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 7px;
-    background: var(--sw-b);
-}
-.theme-swatches__dot::after {
-    content: ''; position: absolute; left: 4px; right: 9px; top: 11px; height: 2px; border-radius: 2px;
-    background: color-mix(in oklab, var(--sw-b) 55%, transparent);
-    box-shadow: 0 4px 0 color-mix(in oklab, var(--sw-b) 28%, transparent);
-}
-.theme-swatches__dot:hover { transform: translateY(-1px); }
-.theme-swatches__dot[aria-pressed="true"] {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 3px var(--accent);
-}
-.theme-swatches__auto {
-    background: var(--bg-soft);
-    color: var(--text-muted);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.theme-swatches__auto::before, .theme-swatches__auto::after { content: none; }
-.theme-swatches__auto svg { width: 13px; height: 13px; }
-.theme-swatches__auto[aria-pressed="true"] { color: var(--accent); }

@@ -11,21 +11,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Create Account - ExpenseTracker</title>
-    <link rel="icon" type="image/x-icon" href="~/favicon1.ico" asp-append-version="true" />
-    <meta name="theme-color" content="#eef2f8" />
-    <script>
-        (function () {  // mirrors wwwroot/js/themes.js registry — keep in sync
-            var P = { daylight:{f:'light',c:'#eef2f8'}, midnight:{f:'dark',c:'#0a101d'}, parchment:{f:'light',c:'#f6f1e7'}, onyx:{f:'dark',c:'#000000'} };
-            var L = { dark:'midnight', light:'daylight' }; var s=null;
-            try { s = localStorage.getItem('theme'); } catch (e) {}
-            var id = (s && (P[s] || L[s])) ? (P[s] ? s : L[s])
-                : (matchMedia && matchMedia('(prefers-contrast: more)').matches ? 'onyx'
-                  : (matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'midnight' : 'daylight'));
-            var m = P[id], r = document.documentElement;
-            r.setAttribute('data-theme', id); r.setAttribute('data-bs-theme', m.f); r.classList.add(m.f);
-            var mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', m.c);
-        })();
-    </script>
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" asp-append-version="true" />
+    <partial name="_PwaHead" />
+    <meta name="theme-color" content="#F4F8FA" />
+    <partial name="_ThemePrePaint" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/themes.css" asp-append-version="true" />
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -203,11 +192,16 @@
             width: 34px;
             height: 34px;
             border-radius: 10px;
-            background: var(--brand-gradient);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            color: white;
+        }
+
+        .brand-mark img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
         }
 
         .brand-name {
@@ -254,7 +248,7 @@
         .form-control:focus {
             border-color: var(--brand-a);
             background: var(--card-bg);
-            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.12);
+            box-shadow: 0 0 0 4px rgba(var(--t-accent-rgb), 0.12);
             color: var(--text-primary);
         }
 
@@ -300,7 +294,7 @@
             font-size: 0.88rem;
             border: none;
             margin-top: 10px;
-            box-shadow: 0 6px 20px -4px rgba(14, 165, 233, 0.3);
+            box-shadow: 0 6px 20px -4px rgba(var(--t-accent-rgb), 0.3);
             transition: all 0.3s ease;
             width: 100%;
         }
@@ -308,7 +302,7 @@
         .btn-auth-action:hover {
             background: var(--brand-gradient-hover);
             transform: translateY(-2px);
-            box-shadow: 0 8px 24px -2px rgba(14, 165, 233, 0.4);
+            box-shadow: 0 8px 24px -2px rgba(var(--t-accent-rgb), 0.4);
         }
 
         /* sliding Overlay graphics */
@@ -422,13 +416,6 @@
             cursor: pointer;
         }
 
-        .theme-float-swatches {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            z-index: 120;
-        }
-
         /* Password Strength Meter */
         .strength-meter {
             height: 4px;
@@ -506,8 +493,13 @@
         <div class="bg-glow-b"></div>
     </div>
 
-    <!-- Floating Theme Switcher -->
-    <div class="theme-float-swatches" data-theme-swatches></div>
+    <!-- Floating controls: theme + home -->
+    <div class="auth-float-actions">
+        <div data-theme-swatches></div>
+        <a href="@Url.Action("Index", "Home")" class="auth-home-btn" title="Home" aria-label="Home">
+            <i data-lucide="house"></i>
+        </a>
+    </div>
 
     <!-- Master Switchable Card - Default right-panel-active for Register Page -->
     <div class="auth-wrapper right-panel-active" id="authWrapper">
@@ -517,7 +509,7 @@
             <div class="auth-form">
                 <a class="brand-logo" href="@Url.Action("Index", "Home")">
                     <span class="brand-mark" aria-hidden="true">
-                        <i data-lucide="wallet" style="width: 16px; height: 16px;"></i>
+                        <img src="~/logo/expense-tracker-logo.png" alt="" />
                     </span>
                     <span class="brand-name">ExpenseTracker</span>
                 </a>
@@ -559,7 +551,7 @@
             <div class="auth-form">
                 <a class="brand-logo" href="@Url.Action("Index", "Home")">
                     <span class="brand-mark" aria-hidden="true">
-                        <i data-lucide="wallet" style="width: 16px; height: 16px;"></i>
+                        <img src="~/logo/expense-tracker-logo.png" alt="" />
                     </span>
                     <span class="brand-name">ExpenseTracker</span>
                 </a>

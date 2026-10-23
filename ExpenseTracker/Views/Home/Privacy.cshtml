@@ -11,19 +11,12 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
     <title>@ViewData["Title"] — ExpenseTracker</title>
-    <link rel="icon" type="image/x-icon" href="~/favicon1.ico" asp-append-version="true"/>
-    <meta name="theme-color" content="#eef2f8"/>
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" asp-append-version="true"/>
+    <partial name="_PwaHead"/>
+    <meta name="theme-color" content="#F4F8FA"/>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
     <link rel="stylesheet" href="~/css/themes.css" asp-append-version="true"/>
-    <script>
-        (function(){  // mirrors wwwroot/js/themes.js registry — keep in sync
-            var P={daylight:{f:'light',c:'#eef2f8'},midnight:{f:'dark',c:'#0a101d'},parchment:{f:'light',c:'#f6f1e7'},onyx:{f:'dark',c:'#000000'}};
-            var L={dark:'midnight',light:'daylight'};var s=null;try{s=localStorage.getItem('theme');}catch(e){}
-            var id=(s&&(P[s]||L[s]))?(P[s]?s:L[s]):(matchMedia&&matchMedia('(prefers-contrast: more)').matches?'onyx':(matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'midnight':'daylight'));
-            var m=P[id],r=document.documentElement;r.setAttribute('data-theme',id);r.setAttribute('data-bs-theme',m.f);r.classList.add(m.f);
-            var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content',m.c);
-        })();
-    </script>
+    <partial name="_ThemePrePaint"/>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -53,7 +46,8 @@
         .topbar.scrolled{padding:10px 0;background:var(--topbar-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line);box-shadow:0 4px 30px rgba(0,0,0,0.03)}
         .topbar-inner{display:flex;justify-content:space-between;align-items:center;width:100%;padding:0 16px}
         .brand{display:inline-flex;align-items:center;gap:9px;font-family:'Outfit',sans-serif;font-size:1.1rem;font-weight:800;letter-spacing:-0.03em;color:var(--text-primary)}
-        .brand-mark{width:34px;height:34px;border-radius:9px;background:var(--brand-gradient);box-shadow:0 5px 14px rgba(14,165,233,0.25);display:inline-flex;align-items:center;justify-content:center;color:white;transition:transform .3s}
+        .brand-mark{width:34px;height:34px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;transition:transform .3s}
+        .brand-mark img{width:100%;height:100%;object-fit:contain;display:block}
         .brand:hover .brand-mark{transform:scale(1.06) rotate(4deg)}
         .top-actions{display:flex;align-items:center;gap:8px}
         .back-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card-bg);color:var(--text-primary);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:all .3s}
@@ -72,8 +66,8 @@
         .priv-card p:last-child{margin-bottom:0}
         .priv-divider{border:none;border-top:1px solid var(--line);margin:22px 0}
         .priv-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-        .priv-icon.sky{background:rgba(14,165,233,0.1);color:var(--brand-a)}
-        .priv-icon.grn{background:rgba(16,185,129,0.1);color:var(--brand-b)}
+        .priv-icon.sky{background:rgba(var(--t-accent-rgb),0.1);color:var(--brand-a)}
+        .priv-icon.grn{background:rgba(var(--t-accent-alt-rgb),0.1);color:var(--brand-b)}
         .priv-icon.amb{background:rgba(245,158,11,0.1);color:var(--warning)}
         .priv-icon.vio{background:rgba(5,150,105,0.1);color:var(--brand-c)}
         .priv-icon.red{background:rgba(239,68,68,0.1);color:var(--danger)}
@@ -117,7 +111,7 @@
     <header id="mainHeader" class="topbar">
         <div class="wrap topbar-inner">
             <a class="brand" href="@Url.Action("Index","Home")">
-                <span class="brand-mark"><i data-lucide="wallet" style="width:17px;height:17px"></i></span>
+                <span class="brand-mark"><img src="~/logo/expense-tracker-logo.png" alt="" /></span>
                 ExpenseTracker
             </a>
             <div class="top-actions">

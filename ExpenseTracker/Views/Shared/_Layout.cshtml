@@ -5,38 +5,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - ExpenseTracker</title>
-    <link rel="icon" type="image/x-icon" href="~/favicon1.ico" asp-append-version="true" />
-    <meta name="theme-color" content="#eef2f8" />
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" asp-append-version="true" />
+    <partial name="_PwaHead" />
+    <meta name="theme-color" content="#F4F8FA" />
 
-    @* Pre-paint theme: applied before first render so there is no flash.
-       THEME_PREPAINT mirrors the registry in wwwroot/js/themes.js — keep both in sync. *@
-    <script>
-        (function () {
-            var THEME_PREPAINT = {
-                daylight: { f: 'light', c: '#eef2f8' },
-                midnight: { f: 'dark', c: '#0a101d' },
-                parchment: { f: 'light', c: '#f6f1e7' },
-                onyx: { f: 'dark', c: '#000000' }
-            };
-            var LEGACY = { dark: 'midnight', light: 'daylight' };
-            var stored = null;
-            try { stored = localStorage.getItem('theme'); } catch (e) {}
-            var id;
-            if (stored && (THEME_PREPAINT[stored] || LEGACY[stored])) {
-                id = THEME_PREPAINT[stored] ? stored : LEGACY[stored];
-            } else {
-                var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
-                var more = window.matchMedia && matchMedia('(prefers-contrast: more)').matches;
-                id = more ? 'onyx' : (dark ? 'midnight' : 'daylight');
-            }
-            var m = THEME_PREPAINT[id], r = document.documentElement;
-            r.setAttribute('data-theme', id);
-            r.setAttribute('data-bs-theme', m.f);
-            r.classList.add(m.f);
-            var mt = document.querySelector('meta[name="theme-color"]');
-            if (mt) mt.setAttribute('content', m.c);
-        })();
-    </script>
+    @* Pre-paint theme: applied before first render so there is no flash. *@
+    <partial name="_ThemePrePaint" />
 
     @* Sidebar is collapsed by default; honour a saved expand choice before first paint. *@
     <script>
@@ -83,7 +57,7 @@
         <aside id="sidebar">
             <div class="sidebar-logo-area">
                 <div class="brand-logo-container">
-                    <i data-lucide="wallet" style="width:20px;height:20px"></i>
+                    <img src="~/logo/expense-tracker-logo.png" alt="" />
                 </div>
                 <span class="brand-name-text">ExpenseTracker</span>
             </div>
@@ -160,6 +134,12 @@
                 </div>
 
                 <div class="topbar-actions">
+                    <div data-theme-swatches></div>
+                    <button type="button" class="pwa-install" data-pwa-install hidden
+                            aria-label="Install ExpenseTracker" title="Install app">
+                        <i data-lucide="download"></i>
+                    </button>
+
                     @if (User.Identity?.IsAuthenticated ?? false)
                     {
                         <div class="dropdown profile-menu-wrap">

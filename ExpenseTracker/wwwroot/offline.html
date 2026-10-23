@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Offline — ExpenseTracker</title>
+    <meta name="theme-color" content="#F4F8FA" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="stylesheet" href="/css/themes.css" />
+    <script>
+        // Same resolution order as the app's pre-paint script.
+        (function () {
+            var MAP = { light: 'light', parchment: 'light', dark: 'dark', onyx: 'dark' };
+            var LEGACY = { daylight: 'light', midnight: 'dark' };
+            var stored = null;
+            try { stored = localStorage.getItem('theme'); } catch (e) {}
+            if (LEGACY[stored]) stored = LEGACY[stored];
+            var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+            var more = window.matchMedia && matchMedia('(prefers-contrast: more)').matches;
+            var id = MAP[stored] ? stored : (more ? 'onyx' : (dark ? 'dark' : 'light'));
+            var r = document.documentElement;
+            r.setAttribute('data-theme', id);
+            r.setAttribute('data-bs-theme', MAP[id]);
+            r.classList.add(MAP[id]);
+        })();
+    </script>
+    <style>
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: var(--t-canvas);
+            color: var(--t-ink);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .offline-card {
+            width: min(430px, 100%);
+            padding: 40px 34px;
+            text-align: center;
+            background: var(--t-surface);
+            border: 1px solid var(--t-line);
+            border-radius: 24px;
+            box-shadow: var(--t-shadow-lg);
+        }
+        .offline-mark {
+            width: 84px;
+            height: 84px;
+            margin: 0 auto 22px;
+        }
+        .offline-mark img { width: 100%; height: 100%; display: block; }
+        .offline-kicker {
+            display: inline-block;
+            margin-bottom: 10px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: var(--t-accent-wash);
+            color: var(--t-accent-ink);
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+        h1 {
+            margin: 0 0 10px;
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        p {
+            margin: 0 0 8px;
+            color: var(--t-ink-muted);
+            font-size: 0.92rem;
+            line-height: 1.6;
+        }
+        .hint {
+            margin: 20px 0 24px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: var(--t-surface-muted);
+            border: 1px solid var(--t-line);
+            color: var(--t-ink-soft);
+            font-size: 0.82rem;
+            line-height: 1.55;
+        }
+        .retry {
+            width: 100%;
+            padding: 14px 20px;
+            border: 0;
+            border-radius: 14px;
+            background: var(--t-btn-primary-bg);
+            color: var(--t-btn-primary-ink);
+            font: inherit;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 20px var(--t-btn-primary-glow);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .retry:hover { transform: translateY(-1px); box-shadow: 0 12px 26px var(--t-btn-primary-glow); }
+        .retry:active { transform: translateY(0); }
+        :focus-visible { outline: var(--t-focus-ring) solid var(--t-accent); outline-offset: 2px; }
+    </style>
+</head>
+<body>
+    <main class="offline-card">
+        <div class="offline-mark" aria-hidden="true">
+            <img src="/logo/expense-tracker-logo.png" alt="" />
+        </div>
+        <span class="offline-kicker">Offline</span>
+        <h1>You're not connected</h1>
+        <p>ExpenseTracker needs a connection to reach your data. Your saved theme and app shell are still here — reconnect and pick up where you left off.</p>
+        <div class="hint">Everything you entered is stored on the server, so nothing is lost while you're offline.</div>
+        <button class="retry" type="button" onclick="location.reload()">Try again</button>
+    </main>
+</body>
+</html>

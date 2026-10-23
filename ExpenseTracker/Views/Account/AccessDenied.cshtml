@@ -8,16 +8,10 @@
 <head>
     <meta charset="utf-8" />
     <title>Access Denied - ExpensePro</title>
-    <link rel="icon" type="image/x-icon" href="~/favicon1.ico" asp-append-version="true" />
-    <meta name="theme-color" content="#eef2f8" />
-    <script>
-        (function(){  // mirrors wwwroot/js/themes.js registry — keep in sync
-            var P={daylight:{f:'light',c:'#eef2f8'},midnight:{f:'dark',c:'#0a101d'},parchment:{f:'light',c:'#f6f1e7'},onyx:{f:'dark',c:'#000000'}};
-            var L={dark:'midnight',light:'daylight'};var s=null;try{s=localStorage.getItem('theme');}catch(e){}
-            var id=(s&&(P[s]||L[s]))?(P[s]?s:L[s]):(matchMedia&&matchMedia('(prefers-contrast: more)').matches?'onyx':(matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'midnight':'daylight'));
-            var m=P[id],r=document.documentElement;r.setAttribute('data-theme',id);r.setAttribute('data-bs-theme',m.f);r.classList.add(m.f);
-        })();
-    </script>
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" asp-append-version="true" />
+    <partial name="_PwaHead" />
+    <meta name="theme-color" content="#F4F8FA" />
+    <partial name="_ThemePrePaint" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/themes.css" asp-append-version="true" />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
@@ -50,9 +44,17 @@
             justify-content: center;
             margin: 0 auto 30px;
         }
+        .theme-float-swatches {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 120;
+        }
     </style>
 </head>
 <body>
+    <div class="theme-float-swatches" data-theme-swatches></div>
+
     <div class="error-card">
         <div class="icon-circle">
             <i data-lucide="shield-off" size="40"></i>
@@ -61,6 +63,7 @@
         <p class="text-muted mb-4">You do not have permission to access this resource. Please contact your administrator if you believe this is an error.</p>
         <a href="/" class="btn btn-primary rounded-pill px-5 py-3 fw-700">Go to Dashboard</a>
     </div>
+    <script src="~/js/themes.js" asp-append-version="true"></script>
     <script>lucide.createIcons();</script>
 </body>
 </html>

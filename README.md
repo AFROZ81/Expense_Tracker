@@ -83,7 +83,7 @@ A few rules are specific to this app's model and are worth understanding before 
 
 | Layer                 | Choice                                                                                                      |
 | :-------------------- | :---------------------------------------------------------------------------------------------------------- |
-| Runtime and framework | ASP.NET Core MVC on**.NET 10** (`net10.0`)                                                          |
+| Runtime and framework | ASP.NET Core MVC on**.NET 10** (`net10.0`)                                                                |
 | Language              | C# with`Nullable` and `ImplicitUsings` enabled                                                          |
 | Data access           | Entity Framework Core**10.0.8**, code-first migrations (SqlServer provider)                           |
 | Database              | Microsoft SQL Server (Express, LocalDB, or full)                                                            |
@@ -166,19 +166,31 @@ Entities live in `Models/Entities/`; their presentation shapes in `Models/ViewMo
 
 Colour is centralised in a token layer rather than scattered through the views.
 
-| Theme         | Family | Character                                                                     |
-| :------------ | :----- | :---------------------------------------------------------------------------- |
-| `daylight`  | light  | Default. Cool light surfaces with soft elevation.                             |
-| `midnight`  | dark   | Deep navy with gentle glow and glass accents.                                 |
-| `parchment` | light  | Warm sepia, flat, tuned for long reading sessions.                            |
-| `onyx`      | dark   | True high-contrast (AAA): pure black, hard borders, shadows and blur removed. |
+| Theme         | Family | Character                                                                                               |
+| :------------ | :----- | :------------------------------------------------------------------------------------------------------ |
+| `light`     | light  | Default. Cool daylight surfaces (`#F4F8FA`) with a teal accent (`#0F6B76`).                         |
+| `parchment` | light  | Warm paper (`#F0E9D8`) with a cocoa accent (`#8A5A2B`); flat, easy on the eyes.                     |
+| `dark`      | dark   | Slate navy (`#2E3949`) with a cornflower accent (`#5B9CF5`) and soft elevation.                     |
+| `onyx`      | dark   | True high-contrast (AAA): pure black, sky accent (`#4DB8F5`), hard borders, shadows and blur removed. |
 
-- **`wwwroot/css/themes.css`** is the single palette. `:root` defines the daylight defaults and each other theme is a `[data-theme="…"]` delta block. Derived values such as borders and washes are computed with `color-mix()` from the ink and surface tokens, so a theme only declares what genuinely differs. The brand hue stays constant across themes.
+- **`wwwroot/css/themes.css`** is the single palette. `:root` defines the light defaults and each other theme is a `[data-theme="…"]` delta block. Accent, brand gradient and glows are part of each theme's identity; derived values such as borders and washes are computed with `color-mix()` from the ink and surface tokens, so a theme only declares what genuinely differs.
 - **Hooks.** Identity is `data-theme="<id>"`; the family is a `.dark` / `.light` class plus `data-bs-theme` so Bootstrap's own colour mode stays aligned. Components consume tokens only — they never branch on a theme name.
-- **No flash of wrong theme.** A small inline script in `_Layout` resolves and applies the theme before first paint. It mirrors the registry in `wwwroot/js/themes.js`, which remains the single source of truth for the theme list.
-- **Resolution order.** Explicit user choice in `localStorage`, then `prefers-contrast: more` → `onyx`, then `prefers-color-scheme`, then `daylight`. OS changes are followed live while no explicit choice exists, and older two-theme values are migrated transparently.
-- **Controls.** A dropdown in **Profile → Appearance** for authenticated pages, and a compact icon that expands into a horizontal row on the standalone auth and marketing pages. Swatches render as miniature app-window previews of each theme.
+- **No flash of wrong theme.** The shared `_ThemePrePaint` partial resolves and applies the theme before first paint on every layout. It mirrors the registry in `wwwroot/js/themes.js`, which remains the single source of truth for the theme list.
+- **Resolution order.** Explicit user choice in `localStorage`, then `prefers-contrast: more` → `onyx`, then `prefers-color-scheme` → `dark` / `light`. OS changes are followed live while no explicit choice exists, and legacy `daylight` / `midnight` values migrate transparently.
+- **One selector everywhere.** A pill with four split-circle theme previews, a dashed “follow system” option and a palette trigger, built into any `[data-theme-swatches]` mount: app topbar, **Profile → Appearance**, marketing and auth pages. The selected circle carries a check badge; `data-theme-open` keeps a mount permanently expanded.
 - **Charts follow the theme** by resolving token values through the computed style at runtime, so doughnut and bar colours update on a theme switch.
+
+---
+
+## PWA & offline
+
+ExpenseTracker installs as a standalone app on desktop and mobile.
+
+- **Manifest** — `wwwroot/manifest.webmanifest`: standalone display, scope `/`, launches at `/Expense/Dashboard`, with dashboard / add-expense / monthly-summary shortcuts and 192/512/maskable/Apple-touch icons under `wwwroot/icons/`.
+- **Icons** — generated from the master logo in `ExpenseTracker/Essentials/Brand/Glossy E-Wallet Finance Icon.png`. The runtime mark `wwwroot/logo/expense-tracker-logo.png` (256px, transparent corners) is used in the sidebar, marketing/auth headers and offline page; the 192 / 512 / maskable / Apple-touch icons and `favicon.ico` are composed from the same artwork, with the black tile corners removed so every mask crops cleanly.
+- **Service worker** — `wwwroot/sw.js`. Navigations are network-first with `/offline.html` as the fallback; same-origin static assets (`css`, `js`, `lib`, `icons`, fonts) use stale-while-revalidate; third-party CDNs and non-GET requests are never intercepted. Private HTML is never cached.
+- **Registration & install** — `wwwroot/js/pwa.js`, loaded through `_PwaHead.cshtml` on every page. It registers the worker and reveals any `[data-pwa-install]` button (app topbar, marketing header) only when the browser offers an install prompt; the button hides again after install and inside an already-installed window.
+- **Updates** — bump `VERSION` in `sw.js` when the precache list changes; old caches are deleted on activate. `sw.js` and the manifest are served `no-cache` so browsers always revalidate them.
 
 ---
 
@@ -202,11 +214,18 @@ Expense_Tracker/
     ├── Migrations/         # 7 EF Core migrations
     ├── Properties/         # launchSettings.json
     ├── Views/
-    │   ├── Shared/         # _Layout.cshtml, Error, _ValidationScriptsPartial
+    │   ├── Shared/         # _Layout.cshtml, _ThemePrePaint, _PwaHead,
+    │   │                   # Error, _ValidationScriptsPartial
     │   └── <Area>/         # One folder per controller
     ├── wwwroot/
     │   ├── css/            # themes.css, layout.css, site.css
-    │   ├── js/             # themes.js, site.js
+    │   ├── js/             # themes.js, site.js, pwa.js
+    │   ├── icons/          # PWA icons (192, 512, maskable, apple-touch, favicons)
+    │   ├── logo/           # Runtime brand mark (transparent corners)
+    │   ├── favicon.ico     # Logo-derived multi-size favicon
+    │   ├── manifest.webmanifest
+    │   ├── sw.js           # Service worker (offline shell + static cache)
+    │   ├── offline.html    # Offline fallback page
     │   └── lib/            # bootstrap, jquery, jquery-validation
     ├── Program.cs          # DI, Identity, pipeline, demo seed
     ├── appsettings.json    # Local only — git-ignored (connection string)

@@ -12,8 +12,8 @@
 
     .setup-shell { max-width:900px; margin:0 auto; }
     .setup-card { background:var(--card); border:1px solid var(--border); border-radius:22px; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,.08); }
-    .setup-hero { padding:32px; border-bottom:1px solid var(--border); background:linear-gradient(135deg, rgba(14, 165, 233, 1), rgba(16, 185, 129, 1)); display:flex; gap:18px; align-items:flex-start; }
-    .setup-icon { width:56px; height:56px; border-radius:18px; display:flex; align-items:center; justify-content:center; background:var(--card); color:#0ea5e9; border:1px solid var(--border); flex-shrink:0; }
+    .setup-hero { padding:32px; border-bottom:1px solid var(--border); background:linear-gradient(135deg, rgba(var(--t-accent-rgb), 1), rgba(var(--t-accent-alt-rgb), 1)); display:flex; gap:18px; align-items:flex-start; }
+    .setup-icon { width:56px; height:56px; border-radius:18px; display:flex; align-items:center; justify-content:center; background:var(--card); color:var(--brand-a); border:1px solid var(--border); flex-shrink:0; }
     .setup-hero { color:#ffffff; }
     .setup-hero h1 { font-size:1.35rem; font-weight:800; color:#ffffff; margin:0 0 8px; }
     .setup-hero p { margin:0; color:rgba(255,255,255,.82); line-height:1.6; }
@@ -23,10 +23,10 @@
     .missing-item h3 { margin:0 0 8px; font-size:1rem; font-weight:800; color:var(--text-main); }
     .missing-item p { margin:0; color:var(--muted); font-size:.92rem; line-height:1.55; }
     .missing-badge { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; font-size:.72rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; margin-bottom:12px; width:fit-content; flex:0 0 auto; }
-    .badge-warn { background:rgba(14,165,233,.12); color:#0ea5e9; }
-    .badge-info { background:rgba(16,185,129,.12); color:#10b981; }
-    .card-action { display:inline-flex; align-items:center; gap:7px; margin-top:auto; padding-top:14px; border:none; background:transparent; color:#0ea5e9; font-size:.88rem; font-weight:700; text-decoration:none; width:fit-content; }
-    .card-action:hover { color:#10b981; }
+    .badge-warn { background:rgba(var(--t-accent-rgb),.12); color:var(--brand-a); }
+    .badge-info { background:rgba(var(--t-accent-alt-rgb),.12); color:var(--brand-b); }
+    .card-action { display:inline-flex; align-items:center; gap:7px; margin-top:auto; padding-top:14px; border:none; background:transparent; color:var(--brand-a); font-size:.88rem; font-weight:700; text-decoration:none; width:fit-content; }
+    .card-action:hover { color:var(--brand-b); }
     .setup-actions { display:flex; gap:12px; flex-wrap:wrap; }
     .setup-note { margin-top:16px; color:var(--muted); font-size:.88rem; }
     .back-expense { display:inline-flex; align-items:center; gap:7px; color:var(--muted); font-weight:700; text-decoration:none; margin-top:14px; }

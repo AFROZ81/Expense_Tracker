@@ -1,0 +1,18 @@
+@* =====================================================
+   PWA head — manifest, install metadata and the shared
+   registration script (wwwroot/js/pwa.js).
+   Added to every page so the whole app is installable and
+   the service worker is registered no matter where a user
+   lands first.
+===================================================== *@
+<link rel="manifest" href="~/manifest.webmanifest" />
+<meta name="application-name" content="ExpenseTracker" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="ExpenseTracker" />
+<link rel="apple-touch-icon" sizes="180x180" href="~/icons/apple-touch-icon.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="~/icons/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="~/icons/icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="~/icons/icon-512.png" />
+<script src="~/js/pwa.js" defer></script>

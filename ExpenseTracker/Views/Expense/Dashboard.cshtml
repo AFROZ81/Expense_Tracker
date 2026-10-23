@@ -21,7 +21,7 @@
     .stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:24px; }
     .stat-card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px 24px; position:relative; overflow:hidden; transition:all 0.25s; box-shadow:0 4px 16px rgba(0,0,0,0.04); }
     .stat-card:hover { transform:translateY(-3px); box-shadow:0 10px 28px rgba(0,0,0,0.08); }
-    .stat-card.hero { background:linear-gradient(135deg,#0ea5e9 0%,#10b981 100%); color:white; border:none; }
+    .stat-card.hero { background:var(--brand-gradient); color:white; border:none; }
     .stat-card .stat-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; margin-bottom:16px; }
     .stat-card.hero .stat-icon { background:rgba(255,255,255,0.2); color:white; }
     .stat-card .stat-label { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:6px; }
@@ -61,21 +61,21 @@
     .progress-fill { height:100%; background:var(--accent); border-radius:8px; transition:width 1s ease-in-out; }
 
     /* Sleek custom scrollbar for category list */
-    .cat-scroll { scrollbar-width:thin; scrollbar-color:#0ea5e9 transparent; }
+    .cat-scroll { scrollbar-width:thin; scrollbar-color:var(--brand-a) transparent; }
     .cat-scroll::-webkit-scrollbar { width:2px; }
     .cat-scroll::-webkit-scrollbar-track { background:transparent; }
     .cat-scroll::-webkit-scrollbar-thumb {
-        background: linear-gradient(180deg, #67e8f9 0%, #22d3ee 35%, #14b8a6 70%, #10b981 100%);
+        background: var(--brand-gradient);
         border-radius:999px;
-        box-shadow:0 0 6px rgba(34,211,238,0.22);
+        box-shadow:0 0 6px var(--glow-a);
     }
     .cat-scroll::-webkit-scrollbar-thumb:hover {
-        background: linear-gradient(180deg, #a5f3fc 0%, #67e8f9 35%, #2dd4bf 70%, #34d399 100%);
-        box-shadow:0 0 8px rgba(34,211,238,0.3);
+        background: var(--brand-gradient-hover);
+        box-shadow:0 0 8px var(--glow-a);
     }
-    .dark .cat-scroll { scrollbar-color:rgba(34,211,238,0.42) transparent; }
+    .dark .cat-scroll { scrollbar-color:var(--t-accent-line) transparent; }
     .dark .cat-scroll::-webkit-scrollbar-thumb {
-        background: linear-gradient(180deg, rgba(103,232,249,0.55) 0%, rgba(34,211,238,0.55) 35%, rgba(20,184,166,0.55) 70%, rgba(16,185,129,0.55) 100%);
+        background: linear-gradient(180deg, rgba(var(--t-accent-rgb),0.55) 0%, rgba(var(--t-accent-alt-rgb),0.55) 100%);
     }
 
     /* Quick Actions */
@@ -95,7 +95,7 @@
         transition:all 0.22s;
         box-shadow:0 2px 8px rgba(0,0,0,0.03);
     }
-    .quick-card:hover { border-color:rgba(14,165,233,0.2); transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,0.06); }
+    .quick-card:hover { border-color:rgba(var(--t-accent-rgb),0.2); transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,0.06); }
     .quick-icon { width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
     .quick-card h6 { font-size:1.05rem; font-weight:800; color:var(--text-main); margin:0; }
     .quick-card p { font-size:0.82rem; color:var(--muted); margin:4px 0 0; }
@@ -103,7 +103,7 @@
     /* Wallet cards */
     .wallet-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:12px; }
     .wallet-card { display:flex; align-items:center; gap:14px; padding:16px 20px; border-radius:14px; border:1px solid var(--border); background:var(--bg); transition:all 0.22s; }
-    .wallet-card:hover { border-color:rgba(14,165,233,0.15); transform:translateY(-1px); }
+    .wallet-card:hover { border-color:rgba(var(--t-accent-rgb),0.15); transform:translateY(-1px); }
     .wallet-icon-box { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:var(--card); box-shadow:0 2px 8px rgba(0,0,0,0.05); }
     .wallet-card .wallet-name { font-weight:700; font-size:0.88rem; color:var(--text-main); }
     .wallet-card .wallet-type { font-size:0.7rem; font-weight:600; color:var(--muted); }
@@ -263,7 +263,7 @@
                     var icon = "wallet"; var iconColor = "#f59e0b";
                     if (acc.Type == ExpenseTracker.Models.Entities.AccountType.Bank) { icon = "building-2"; iconColor = "#3b82f6"; }
                     else if (acc.Type == ExpenseTracker.Models.Entities.AccountType.CreditCard) { icon = "credit-card"; iconColor = "#ec4899"; }
-                    else if (acc.Type == ExpenseTracker.Models.Entities.AccountType.Savings) { icon = "piggy-bank"; iconColor = "#10b981"; }
+                    else if (acc.Type == ExpenseTracker.Models.Entities.AccountType.Savings) { icon = "piggy-bank"; iconColor = "var(--success)"; }
                     <div class="wallet-card">
                         <div class="wallet-icon-box" style="color:@iconColor"><i data-lucide="@icon" style="width:22px;height:22px"></i></div>
                         <div style="min-width:0">
@@ -292,9 +292,9 @@
             <div class="budget-grid">
                 @foreach (var b in Model.BudgetSummary)
                 {
-                    var barColor = "#10b981";
-                    if (b.PercentageUsed >= 100) barColor = "#ef4444";
-                    else if (b.PercentageUsed >= 80) barColor = "#f59e0b";
+                    var barColor = "var(--success)";
+                    if (b.PercentageUsed >= 100) barColor = "var(--danger)";
+                    else if (b.PercentageUsed >= 80) barColor = "var(--warning)";
                     var pctBg = b.PercentageUsed >= 100 ? "var(--danger-soft)" : (b.PercentageUsed >= 80 ? "var(--warning-soft)" : "var(--success-soft)");
                     var pctColor = b.PercentageUsed >= 100 ? "var(--danger)" : (b.PercentageUsed >= 80 ? "var(--warning)" : "var(--success)");
                     <div class="budget-card">
