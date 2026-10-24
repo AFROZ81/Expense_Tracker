@@ -10,7 +10,7 @@
 ===================================================== */
 'use strict';
 
-var VERSION = 'v3';
+var VERSION = 'v4';
 var STATIC_CACHE = 'expense-tracker-static-' + VERSION;
 var OFFLINE_URL = '/offline.html';
 

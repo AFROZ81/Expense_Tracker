@@ -134,12 +134,6 @@
                 </div>
 
                 <div class="topbar-actions">
-                    <div data-theme-swatches></div>
-                    <button type="button" class="pwa-install" data-pwa-install hidden
-                            aria-label="Install ExpenseTracker" title="Install app">
-                        <i data-lucide="download"></i>
-                    </button>
-
                     @if (User.Identity?.IsAuthenticated ?? false)
                     {
                         <div class="dropdown profile-menu-wrap">
