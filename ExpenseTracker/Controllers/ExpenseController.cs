@@ -1,4 +1,4 @@
-using ExpenseTracker.Data;
+﻿using ExpenseTracker.Data;
 using ExpenseTracker.Models.Entities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -44,30 +44,16 @@ namespace ExpenseTracker.Controllers
                 .OrderByDescending(e => e.ExpenseDate)
                 .ToList();
 
+            ViewBag.CategoryList = _context.Categories
+                .Where(c => c.IsActive && c.UserId == userId)
+                .Select(c => new SelectListItem(c.Name, c.Id.ToString()))
+                .ToList();
+            ViewBag.AccountList = _context.Accounts
+                .Where(a => a.IsActive && a.UserId == userId)
+                .Select(a => new SelectListItem(a.Name, a.Id.ToString()))
+                .ToList();
+
             return View(expenses);
-        }
-
-        // GET: Expense/Create
-        public IActionResult Create()
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            // Ensure default "To Cash" category exists for the user
-            var toCashCategory = _context.Categories.FirstOrDefault(c => c.Name == "To Cash" && c.UserId == userId);
-            if (toCashCategory == null)
-            {
-                _context.Categories.Add(new Category { Name = "To Cash", UserId = userId, IsActive = true });
-                _context.SaveChanges();
-            }
-            var prerequisites = GetExpensePrerequisites(userId);
-            if (!prerequisites.HasAccounts || !prerequisites.HasCategories)
-            {
-                return View("SetupRequired", prerequisites);
-            }
-
-            ViewBag.CategoryList = new SelectList(_context.Categories.Where(c => c.IsActive && c.UserId == userId), "Id", "Name");
-            ViewBag.AccountList = new SelectList(_context.Accounts.Where(a => a.IsActive && a.UserId == userId), "Id", "Name");
-            ViewBag.CashAccountIds = _context.Accounts.Where(a => a.Type == AccountType.Cash && a.UserId == userId).Select(a => a.Id).ToList();
-            return View();
         }
 
         // POST: Expense/Create
@@ -137,18 +123,6 @@ namespace ExpenseTracker.Controllers
                     ModelState.AddModelError("", "Error saving expense. Please try again.");
                 }
             }
-
-            ViewBag.CategoryList = new SelectList(_context.Categories.Where(c => c.IsActive && c.UserId == userId), "Id", "Name", expense.CategoryId);
-            ViewBag.AccountList = new SelectList(_context.Accounts.Where(a => a.IsActive && a.UserId == userId), "Id", "Name", expense.AccountId);
-            return View(expense);
-        }
-
-        // GET: Expense/Edit/5
-        public IActionResult Edit(int id)
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var expense = _context.Expenses.FirstOrDefault(e => e.Id == id && e.UserId == userId);
-            if (expense == null) return NotFound();
 
             ViewBag.CategoryList = new SelectList(_context.Categories.Where(c => c.IsActive && c.UserId == userId), "Id", "Name", expense.CategoryId);
             ViewBag.AccountList = new SelectList(_context.Accounts.Where(a => a.IsActive && a.UserId == userId), "Id", "Name", expense.AccountId);

@@ -1,3 +1,4 @@
+using System.Linq;
 using ExpenseTracker.Data;
 using ExpenseTracker.Models.Entities;
 using Microsoft.AspNetCore.Authorization;
@@ -22,11 +23,6 @@ namespace ExpenseTracker.Controllers
             return View(categories);
         }
 
-        // GET: Category/Create
-        public IActionResult Create()
-        {
-            return View();
-        }
 
         // POST: Category/Create
         [HttpPost]
@@ -46,17 +42,6 @@ namespace ExpenseTracker.Controllers
         }
 
         // GET: Category/Edit/5
-        public IActionResult Edit(int id)
-        {
-            var category = _context.Categories.FirstOrDefault(c => c.Id == id && c.UserId == UserId);
-
-            if (category == null)
-            {
-                return NotFound();
-            }
-
-            return View(category);
-        }
 
         // POST: Category/Edit/5
         [HttpPost]
@@ -69,9 +54,18 @@ namespace ExpenseTracker.Controllers
                 _context.Categories.Update(category);
                 _context.SaveChanges();
                 TempData["SuccessMessage"] = "Category updated successfully!";
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                {
+                    return Json(new { success = true, redirectUrl = Url.Action(nameof(Index)) });
+                }
                 return RedirectToAction(nameof(Index));
             }
 
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            {
+                var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage);
+                return Json(new { success = false, errors });
+            }
             return View(category);
         }
 

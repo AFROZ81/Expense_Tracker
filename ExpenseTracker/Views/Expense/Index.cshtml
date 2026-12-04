@@ -46,7 +46,7 @@
 <style>
     
     
-    .exp-page { animation: pageIn 0.45s ease-out; }
+    .exp-page { animation: pageIn 0.45s ease-out; overflow-x: hidden; }
     @@keyframes pageIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
     @@keyframes cardIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
     @@keyframes barFill { from { width:0; } }
@@ -425,28 +425,13 @@
         white-space:nowrap;
         letter-spacing:-0.02em;
     }
-
-    .exp-row-actions { display:flex; gap:4px; flex-shrink:0; }
-    .act-btn {
-        width:32px;
-        height:32px;
-        border-radius:10px;
-        border:1px solid var(--row-border-soft);
-        background:linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03));
-        color:var(--row-text-muted);
+    .exp-row:hover {
+        background:linear-gradient(180deg, rgba(var(--t-accent-rgb),0.10), rgba(var(--t-accent-rgb),0.05)), var(--row-surface);
+        border-color:rgba(var(--t-accent-rgb),0.20);
+        transform:translateY(-1px);
+        box-shadow:0 10px 20px rgba(15,23,42,0.06);
         cursor:pointer;
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        transition:all 0.2s;
-        text-decoration:none;
-        font-size:0.72rem;
-        backdrop-filter:blur(10px);
-        -webkit-backdrop-filter:blur(10px);
     }
-    .act-btn:hover { transform:translateY(-1px); box-shadow:0 8px 16px rgba(15,23,42,0.08); }
-    .act-btn.edit:hover { background:rgba(var(--t-accent-rgb),0.12); color:var(--accent); border-color:rgba(var(--t-accent-rgb),0.28); }
-    .act-btn.delete:hover { background:rgba(239,68,68,0.12); color:var(--danger); border-color:rgba(239,68,68,0.25); }
 
     /* Empty */
     .empty-card { text-align:center; padding:56px 24px; background:var(--card-surface); border:1px dashed var(--card-border-soft); border-radius:20px; box-shadow:0 12px 26px rgba(15,23,42,0.05); }
@@ -459,13 +444,77 @@
     .no-match.show { display:block; }
 
     /* Modal */
-    .del-modal .modal-content { border-radius:24px; border:none; box-shadow:0 30px 80px rgba(0,0,0,0.18); background:var(--card); }
-    .del-modal-icon { width:68px; height:68px; border-radius:50%; background:var(--danger-soft); color:var(--danger); display:flex; align-items:center; justify-content:center; margin:0 auto 18px; }
-    .modal-btn-del { background:var(--danger); color:white; border:none; padding:12px 28px; border-radius:12px; font-weight:700; transition:all 0.2s; text-decoration:none; }
-    .modal-btn-del:hover { background:#dc2626; transform:translateY(-1px); box-shadow:0 8px 20px rgba(239,68,68,0.25); color:white; }
-    .modal-btn-cancel { background:var(--bg); color:var(--muted); border:1px solid var(--border); padding:12px 28px; border-radius:12px; font-weight:700; transition:all 0.2s; }
-    .modal-btn-cancel:hover { background:var(--border); color:var(--text-main); }
+    .del-modal .modal-content { border-radius:28px; border:none; box-shadow:0 40px 120px rgba(0,0,0,0.22); background:var(--card); overflow:hidden; }
+    .del-modal .modal-backdrop { background:rgba(15,23,42,0.45); }
+    .del-modal-body { padding:32px 32px 24px; text-align:center; }
+    .del-modal-icon-wrap { margin-bottom:20px; }
+    .del-modal-icon {
+        width:56px; height:56px; border-radius:16px;
+        background:linear-gradient(135deg, rgba(239,68,68,0.12), rgba(239,68,68,0.05));
+        border:1px solid rgba(239,68,68,0.18);
+        color:var(--danger);
+        display:flex; align-items:center; justify-content:center;
+        margin:0 auto;
+        box-shadow:0 8px 24px rgba(239,68,68,0.12);
+    }
+    .del-modal-title { font-size:1.2rem; font-weight:800; color:var(--text-main); margin:0 0 8px; letter-spacing:-0.02em; }
+    .del-modal-desc { font-size:0.88rem; color:var(--muted); margin:0 0 28px; line-height:1.6; }
+    .del-modal-desc strong { color:var(--danger); }
+    .del-modal-actions { display:flex; gap:10px; }
+    .del-btn { flex:1; height:44px; border-radius:12px; font-weight:700; font-size:0.85rem; transition:all 0.2s; display:inline-flex; align-items:center; justify-content:center; border:none; cursor:pointer; }
+    .del-btn-close { background:var(--bg); color:var(--row-text-strong); border:1px solid var(--border); box-shadow:none; }
+    .del-btn-close:hover { background:var(--border); transform:translateY(-1px); }
+    .del-btn-delete { background:var(--danger); color:white; box-shadow:0 4px 14px rgba(239,68,68,0.25); }
+    .del-btn-delete:hover { background:#dc2626; transform:translateY(-1px); box-shadow:0 8px 20px rgba(239,68,68,0.35); }
 
+    /* View Modal */
+    .view-modal .modal-content { border-radius:28px; border:none; box-shadow:0 40px 120px rgba(0,0,0,0.22); background:var(--card); overflow:hidden; }
+    .view-modal .modal-backdrop { background:rgba(15,23,42,0.45); }
+    .view-modal .btn-close { background:var(--bg); border:1px solid var(--border); border-radius:12px; width:40px; height:40px; opacity:0.6; box-shadow:none; margin:20px 20px 0 auto; }
+    .view-modal .btn-close:hover { opacity:1; background:var(--border); }
+    .view-header { padding:24px 24px 0; }
+    .view-title { font-size:1.15rem; font-weight:800; color:var(--text-main); margin:0 0 2px; letter-spacing:-0.01em; }
+    .view-sub { font-size:0.78rem; color:var(--muted); margin:0; }
+    .view-grid { padding:20px 24px 24px; display:grid; grid-template-columns:1fr 1fr; gap:14px 20px; }
+    .view-field { display:flex; flex-direction:column; gap:6px; }
+    .view-label { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); }
+    .view-value { font-size:0.95rem; font-weight:700; color:var(--row-text-strong); }
+    .view-value.amount { color:var(--success); font-weight:900; font-size:1.05rem; letter-spacing:-0.01em; }
+    .view-divider { grid-column:1/-1; height:1px; background:var(--border); margin:6px 0 0; }
+    .view-desc { grid-column:1/-1; font-size:0.9rem; color:var(--row-text-strong); white-space:pre-wrap; line-height:1.5; }
+    .view-actions { padding:16px 24px 24px; border-top:1px solid var(--border); display:flex; gap:10px; }
+    .view-actions .btn { flex:1; border:none; height:46px; border-radius:14px; font-weight:700; font-size:0.88rem; transition:all 0.2s; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+    .view-actions .close { background:var(--bg); color:var(--row-text-strong); border:1px solid var(--border); box-shadow:none; }
+    .view-actions .close:hover { background:var(--border); transform:translateY(-1px); }
+    .view-actions .edit { background:var(--accent); color:white; box-shadow:0 4px 14px rgba(var(--t-accent-rgb),0.25); }
+    .view-actions .edit:hover { background:var(--accent-hover); transform:translateY(-1px); box-shadow:0 8px 20px rgba(var(--t-accent-rgb),0.35); }
+    .view-actions .delete { background:var(--danger); color:white; box-shadow:0 4px 14px rgba(239,68,68,0.25); }    /* Edit mode inputs */
+    .view-field .form-select,
+    .view-field .form-control {
+        width: 100%;
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text-main);
+        font-size: 0.9rem;
+        font-weight: 600;
+        box-sizing: border-box;
+    }
+    .view-field .form-select:focus,
+    .view-field .form-control:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px color-mix(in oklab, var(--t-accent) 20%, transparent);
+    }
+    .view-field textarea.form-control { resize: vertical; min-height: 44px; }
+
+    /* Save / Cancel buttons in edit mode */
+    .view-actions .save { background:var(--success); color:white; border:none; box-shadow:0 4px 14px rgba(16,185,129,0.25); }
+    .view-actions .save:hover { background:#15803d; transform:translateY(-1px); box-shadow:0 8px 20px rgba(16,185,129,0.35); }
+    .view-actions .cancel { background:var(--bg); color:var(--row-text-strong); border:1px solid var(--border); box-shadow:none; }
+    .view-actions .cancel:hover { background:var(--border); transform:translateY(-1px); }
+    .view-actions .delete:hover { background:#dc2626; transform:translateY(-1px); box-shadow:0 8px 20px rgba(239,68,68,0.35); }
     /* Colors for category icons */
     .cat-c0{background:linear-gradient(135deg,var(--brand-a),var(--brand-b))} .cat-c1{background:linear-gradient(135deg,#8b5cf6,#a855f7)}
     .cat-c2{background:linear-gradient(135deg,#f59e0b,#f97316)} .cat-c3{background:linear-gradient(135deg,#22c55e,#10b981)}
@@ -513,9 +562,9 @@
             <p>Track every penny you spend — organized by category.</p>
         </div>
         <div class="header-actions">
-            <a asp-action="Create" class="btn-add">
-                <i data-lucide="plus" style="width:18px;height:18px"></i> Add Expense
-            </a>
+            <button type="button" class="btn-add add-expense-btn">
+                Add Expense
+            </button>
         </div>
     </div>
 
@@ -566,7 +615,7 @@
                 <div class="empty-icon"><i data-lucide="inbox" style="width:28px;height:28px"></i></div>
                 <h5>No Expenses Recorded</h5>
                 <p>Your transaction list is currently empty.</p>
-                <a asp-action="Create" class="btn-add"><i data-lucide="plus" style="width:18px;height:18px"></i> Add First Expense</a>
+<button type="button" class="btn-add add-expense-btn"><i data-lucide="plus" style="width:18px;height:18px"></i> Add First Expense</button>
             </div>
         }
         else
@@ -602,7 +651,7 @@
                         <div class="cat-body-inner">
                             @foreach (var item in group.Expenses)
                             {
-                                <div class="exp-row" data-desc="@(item.Description?.ToLower() ?? "")" data-amount="@item.Amount" data-cat="@group.CategoryName.ToLower()" data-date="@item.ExpenseDate.Ticks">
+                                <div class="exp-row" data-id="@item.Id" data-desc="@(item.Description ?? "")" data-amount="@item.Amount" data-cat="@group.CategoryName" data-date="@item.ExpenseDate.Ticks" data-date-fmt="@item.ExpenseDate.ToString("dd MMM yyyy")" style="cursor:pointer;">
                                     <div class="exp-row-date">
                                         @item.ExpenseDate.ToString("MMM")
                                         <span class="day">@item.ExpenseDate.ToString("dd")</span>
@@ -613,16 +662,7 @@
                                         <div class="exp-row-meta">@(item.Account != null ? $"{item.Account.Name}" : "")</div>
                                     </div>
                                     <span class="exp-row-amount">₹@item.Amount.ToString("N2")</span>
-                                    <div class="exp-row-actions">
-                                        <a asp-action="Edit" asp-route-id="@item.Id" class="act-btn edit" title="Edit">
-                                            <i data-lucide="pencil" style="width:13px;height:13px"></i>
-                                        </a>
-                                        <button type="button" class="act-btn delete delete-trigger"
-                                                data-id="@item.Id" data-amount="@item.Amount.ToString("N2")"
-                                                data-date="@item.ExpenseDate.ToString("dd MMM yyyy")" title="Delete">
-                                            <i data-lucide="trash-2" style="width:13px;height:13px"></i>
-                                        </button>
-                                    </div>
+                                    <span class="exp-row-chevron" style="margin-left:auto; font-size:0.7rem; color:var(--row-text-muted);"></span>
                                 </div>
                             }
                         </div>
@@ -641,17 +681,143 @@
 </div>
 
 <!-- Delete Modal -->
-<div class="modal fade del-modal" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" style="max-width:400px">
+<div class="modal fade del-modal" id="deleteConfirmModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:420px">
         <div class="modal-content">
-            <div class="modal-body p-5 text-center">
-                <div class="del-modal-icon"><span style="font-size:1.4rem;line-height:1;">⚠</span></div>
-                <h4 class="fw-800 text-main-adaptive mb-2" style="font-size:1.15rem">Delete Expense?</h4>
-                <p class="text-muted mb-4" style="font-size:0.88rem">Delete <strong id="deleteTargetAmount" class="text-danger"></strong> from <span id="deleteTargetDate" class="fw-bold text-main-adaptive"></span>?</p>
-                <div class="d-flex gap-3 justify-content-center">
-                    <button type="button" class="modal-btn-cancel flex-grow-1" data-bs-dismiss="modal">Cancel</button>
-                    <a id="confirmDeleteBtn" href="#" class="modal-btn-del flex-grow-1 text-decoration-none text-center">Delete</a>
+            <div class="del-modal-body">
+                <div class="del-modal-icon-wrap">
+                    <div class="del-modal-icon">
+                        <i data-lucide="trash-2" style="width:26px;height:26px"></i>
+                    </div>
                 </div>
+                <h4 class="del-modal-title">Delete Expense?</h4>
+                <p class="del-modal-desc">You're about to delete <strong id="deleteTargetAmount" class="text-danger"></strong> from <span id="deleteTargetDate" class="fw-bold text-main-adaptive"></span>. This action cannot be undone.</p>
+                <div class="del-modal-actions">
+                    <button type="button" class="del-btn del-btn-close" id="deleteCancelBtn">Close</button>
+                    <a id="confirmDeleteBtn" href="#" class="del-btn del-btn-delete text-decoration-none text-center">Delete</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Details Modal -->
+<div class="modal fade view-modal" id="viewExpenseModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:460px">
+        <div class="modal-content">
+            <div class="modal-body p-0">
+                <div class="view-header">
+                    <div class="mb-2">
+                        <h4 class="view-title" id="viewTitle">Expense Details</h4>
+                    </div>
+                </div>
+                <div class="view-grid">
+                    <input type="hidden" id="editExpenseId">
+
+                    <div class="view-field">
+                        <div class="view-label">Category</div>
+                        <div class="view-display" id="viewCategoryDisplay">-</div>
+                        <div class="view-edit" style="display:none;">
+                            <select class="form-select" id="editCategory"></select>
+                        </div>
+                    </div>
+
+                    <div class="view-field">
+                        <div class="view-label">Amount</div>
+                        <div class="view-display amount" id="viewAmountDisplay">₹0.00</div>
+                        <div class="view-edit" style="display:none;">
+                            <input type="number" class="form-control" id="editAmount" step="0.01" min="0">
+                        </div>
+                    </div>
+
+                    <div class="view-field">
+                        <div class="view-label">Date</div>
+                        <div class="view-display" id="viewDateDisplay">-</div>
+                        <div class="view-edit" style="display:none;">
+                            <input type="date" class="form-control" id="editDate">
+                        </div>
+                    </div>
+
+                    <div class="view-field">
+                        <div class="view-label">Account</div>
+                        <div class="view-display" id="viewAccountDisplay">-</div>
+                        <div class="view-edit" style="display:none;">
+                            <select class="form-select" id="editAccount"></select>
+                        </div>
+                    </div>
+
+                    <div class="view-field">
+                        <div class="view-label">Description</div>
+                        <div class="view-display" id="viewDescDisplay">-</div>
+                        <div class="view-edit" style="display:none;">
+                            <textarea class="form-control" id="editDesc" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="view-actions">
+                    <button type="button" class="btn close" id="viewCloseBtn">Close</button>
+                    <button type="button" class="btn edit" id="viewEditBtn">Edit</button>
+                    <button type="button" class="btn save" id="viewSaveBtn" style="display:none;">Save</button>
+                    <button type="button" class="btn cancel" id="viewCancelBtn" style="display:none;">Cancel</button>
+                    <button id="viewDeleteBtn" type="button" class="btn delete">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div style="display:none;">
+    <select id="categoryOptions">
+        @foreach (var c in ViewBag.CategoryList as List<SelectListItem> ?? new List<SelectListItem>())
+        {
+            <option value="@c.Value">@c.Text</option>
+        }
+    </select>
+    <select id="accountOptions">
+        @foreach (var a in ViewBag.AccountList as List<SelectListItem> ?? new List<SelectListItem>())
+        {
+            <option value="@a.Value">@a.Text</option>
+        }
+    </select>
+    @Html.AntiForgeryToken()
+</div>
+
+<!-- Add Expense Modal -->
+<div class="modal fade view-modal" id="addExpenseModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:460px">
+        <div class="modal-content">
+            <div class="modal-body p-0">
+                <div class="view-header">
+                    <div class="mb-2">
+                        <h4 class="view-title">Add Expense</h4>
+                    </div>
+                </div>
+                <div class="view-grid" style="padding:20px 24px 24px;">
+                    <div class="view-field">
+                        <div class="view-label">Category</div>
+                        <select class="form-select" id="addCategory" required></select>
+                    </div>
+                    <div class="view-field">
+                        <div class="view-label">Amount</div>
+                        <input type="number" class="form-control" id="addAmount" step="0.01" min="0" placeholder="0.00" required>
+                    </div>
+                    <div class="view-field">
+                        <div class="view-label">Date</div>
+                        <input type="date" class="form-control" id="addDate" required>
+                    </div>
+                    <div class="view-field">
+                        <div class="view-label">Account</div>
+                        <select class="form-select" id="addAccount" required></select>
+                    </div>
+                    <div class="view-field" style="grid-column:1/-1;">
+                        <div class="view-label">Description</div>
+                        <textarea class="form-control" id="addDesc" rows="2" placeholder="e.g. Coffee at work"></textarea>
+                    </div>
+                </div>
+                <div class="view-actions">
+                    <button type="button" class="btn close" id="addCloseBtn">Close</button>
+                    <button type="button" class="btn save" id="addSaveBtn">Add Expense</button>
+                </div>
+                <div id="addError" style="display:none; padding:12px 24px; color:var(--danger); font-size:0.85rem; background:var(--danger-soft); border-radius:0 0 14px 14px;"></div>
             </div>
         </div>
     </div>
@@ -662,12 +828,180 @@
         $(function() {
             if (window.lucide) lucide.createIcons();
 
-            $('.delete-trigger').on('click', function() {
+            var currentExpenseId = null;
+            var isEditMode = false;
+
+            $('.exp-row').on('click', function() {
                 var id = $(this).data('id');
-                $('#deleteTargetAmount').text('₹' + $(this).data('amount'));
-                $('#deleteTargetDate').text($(this).data('date'));
-                $('#confirmDeleteBtn').attr('href', `/Expense/Delete/${id}`);
+                currentExpenseId = id;
+                isEditMode = false;
+
+                $('#viewCategoryDisplay').text($(this).data('cat') || '-');
+                $('#viewAmountDisplay').text('₹' + parseFloat($(this).data('amount')).toFixed(2));
+                $('#viewDateDisplay').text($(this).data('date-fmt') || '-');
+                $('#viewAccountDisplay').text($(this).closest('.exp-row').find('.exp-row-meta').text() || '-');
+                $('#viewDescDisplay').text($(this).data('desc') || '-');
+
+                $('#viewSubtitle').text('View and manage this transaction');
+                $('.view-display').show();
+                $('.view-edit').hide();
+                $('#viewEditBtn').show();
+                $('#viewDeleteBtn').show();
+                $('#viewSaveBtn').hide();
+                $('#viewCancelBtn').hide();
+                $('#viewEditBtn').data('id', id);
+                $('#viewDeleteBtn').data('id', id);
+                new bootstrap.Modal(document.getElementById('viewExpenseModal')).show();
+            });
+
+            $('#viewEditBtn').on('click', function() {
+                if (isEditMode) return;
+                var id = $(this).data('id') || currentExpenseId;
+
+                $('#editExpenseId').val(id);
+                $('#editCategory').val('');
+                $('#editAmount').val($('#viewAmountDisplay').text().replace('₹', '').replace(/,/g, ''));
+
+                var dateStr = $('#viewDateDisplay').text();
+                var dateParts = dateStr.split(' ');
+                if (dateParts.length === 3) {
+                    var monthMap = { Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12' };
+                    var yyyy = dateParts[2];
+                    var mm = monthMap[dateParts[1]] || '01';
+                    var dd = dateParts[0].padStart(2, '0');
+                    $('#editDate').val(yyyy + '-' + mm + '-' + dd);
+                }
+
+                $('#editAccount').val('');
+                var desc = $('#viewDescDisplay').text();
+                $('#editDesc').val(desc === '-' ? '' : desc);
+
+                var $catSelect = $('#editCategory').empty();
+                $('#categoryOptions option').each(function() {
+                    $catSelect.append('<option value="' + this.value + '">' + this.text + '</option>');
+                });
+                var $accSelect = $('#editAccount').empty();
+                $('#accountOptions option').each(function() {
+                    $accSelect.append('<option value="' + this.value + '">' + this.text + '</option>');
+                });
+
+                isEditMode = true;
+                $('#viewSubtitle').text('Edit expense details');
+                $('.view-display').hide();
+                $('.view-edit').show();
+                $('#viewEditBtn').hide();
+                $('#viewDeleteBtn').hide();
+                $('#viewSaveBtn').show();
+                $('#viewCancelBtn').show();
+            });
+
+            $('#viewCancelBtn').on('click', function() {
+                isEditMode = false;
+                $('#viewSubtitle').text('View and manage this transaction');
+                $('.view-display').show();
+                $('.view-edit').hide();
+                $('#viewEditBtn').show();
+                $('#viewDeleteBtn').show();
+                $('#viewSaveBtn').hide();
+                $('#viewCancelBtn').hide();
+            });
+
+            $('#viewSaveBtn').on('click', function() {
+                var id = $('#editExpenseId').val();
+                var formData = new FormData();
+                formData.append('Id', id);
+                formData.append('CategoryId', $('#editCategory').val());
+                formData.append('Amount', $('#editAmount').val());
+                formData.append('ExpenseDate', $('#editDate').val());
+                formData.append('Description', $('#editDesc').val() || '');
+                formData.append('AccountId', $('#editAccount').val() || '');
+
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                if (token) formData.append('__RequestVerificationToken', token);
+
+                fetch('/Expense/Edit', {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                }).then(function(response) {
+                    if (response.ok) {
+                        var modal = bootstrap.Modal.getInstance(document.getElementById('viewExpenseModal'));
+                        if (modal) modal.hide();
+                        location.reload();
+                    } else {
+                        alert('Failed to save changes. Please try again.');
+                    }
+                }).catch(function() {
+                    alert('Failed to save changes. Please try again.');
+                });
+            });
+
+            $('#viewDeleteBtn').on('click', function() {
+                var id = $(this).data('id');
+                var $row = $('.exp-row[data-id="' + id + '"]');
+                var amount = $row.data('amount');
+                var date = $row.attr('data-date-fmt') || '-';
+                $('#deleteTargetAmount').text('₹' + parseFloat(amount).toFixed(2));
+                $('#deleteTargetDate').text(date);
+                $('#confirmDeleteBtn').attr('href', '/Expense/Delete/' + id);
+                bootstrap.Modal.getInstance(document.getElementById('viewExpenseModal'))?.hide();
                 new bootstrap.Modal(document.getElementById('deleteConfirmModal')).show();
+            });
+
+            $('#deleteCancelBtn').on('click', function() {
+                var modal = bootstrap.Modal.getInstance(document.getElementById('deleteConfirmModal'));
+                if (modal) modal.hide();
+            });
+
+            // Add Expense modal
+            $('.add-expense-btn').on('click', function(e) { e.preventDefault();
+                $('#addCategory').empty().append($('#categoryOptions').html());
+                $('#addAccount').empty().append($('#accountOptions').html());
+                $('#addAmount').val('');
+                $('#addDesc').val('');
+                $('#addDate').val(new Date().toISOString().split('T')[0]);
+                $('#addError').hide().text('');
+                new bootstrap.Modal(document.getElementById('addExpenseModal')).show();
+            });
+
+            $('#addCloseBtn').on('click', function() {
+                var modal = bootstrap.Modal.getInstance(document.getElementById('addExpenseModal'));
+                if (modal) modal.hide();
+            });
+
+            $('#viewCloseBtn').on('click', function() {
+                var modal = bootstrap.Modal.getInstance(document.getElementById('viewExpenseModal'));
+                if (modal) modal.hide();
+            });
+
+            $('#addSaveBtn').on('click', function() {
+                var formData = new FormData();
+                formData.append('CategoryId', $('#addCategory').val());
+                formData.append('Amount', $('#addAmount').val());
+                formData.append('ExpenseDate', $('#addDate').val());
+                formData.append('Description', $('#addDesc').val() || '');
+                formData.append('AccountId', $('#addAccount').val() || '');
+
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                if (token) formData.append('__RequestVerificationToken', token);
+
+                $('#addError').hide().text('');
+
+                fetch('/Expense/Create', {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                }).then(function(response) {
+                    if (response.ok) {
+                        var modal = bootstrap.Modal.getInstance(document.getElementById('addExpenseModal'));
+                        if (modal) modal.hide();
+                        location.reload();
+                    } else {
+                        $('#addError').text('Failed to add expense. Please try again.').show();
+                    }
+                }).catch(function() {
+                    $('#addError').text('Failed to add expense. Please try again.').show();
+                });
             });
 
             // Sorting controls
@@ -711,18 +1045,17 @@
                             aVal = parseFloat($(a).data('amount'));
                             bVal = parseFloat($(b).data('amount'));
                         } else {
-                            // Fallback to Date Descending if sorted by Category
                             var ad = parseFloat($(a).data('date'));
                             var bd = parseFloat($(b).data('date'));
                             if (ad === bd) return 0;
                             return (ad < bd) ? 1 : -1;
                         }
-                        
+
                         if (aVal === bVal) {
                             var ad = parseFloat($(a).data('date'));
                             var bd = parseFloat($(b).data('date'));
                             if (ad === bd) return 0;
-                            return (ad < bd) ? 1 : -1; // Fallback to date desc
+                            return (ad < bd) ? 1 : -1;
                         }
                         if (order === 'Desc') return (aVal < bVal) ? 1 : -1;
                         else return (aVal > bVal) ? 1 : -1;
@@ -731,7 +1064,7 @@
                 });
             }
 
-            // Existing search functionality unchanged
+            // Search functionality
             document.getElementById('searchInput')?.addEventListener('input', function() {
                 var q = this.value.toLowerCase().trim();
                 var sections = document.querySelectorAll('.cat-section');
@@ -753,7 +1086,7 @@
                         var desc = row.getAttribute('data-desc') || '';
                         var amt = row.getAttribute('data-amount') || '';
                         var rowCat = row.getAttribute('data-cat') || '';
-                        if (desc.includes(q) || amt.includes(q) || rowCat.includes(q)) {
+                        if (desc.includes(q) || amt.includes(q) || rowCat.toLowerCase().includes(q)) {
                             row.style.display = '';
                             sectionHasMatch = true;
                         } else {
@@ -761,7 +1094,6 @@
                         }
                     });
 
-                    // Also check category name match
                     if (catName.includes(q)) sectionHasMatch = true;
 
                     if (sectionHasMatch) {
@@ -786,30 +1118,30 @@
                 input.dispatchEvent(new Event('input', { bubbles: true }));
                 input.focus();
             });
-        });
 
-        // Category toggle functionality (unchanged)
-        function toggleCategory(id) {
-            var body = document.getElementById(id);
-            var section = body.closest('.cat-section');
-            var header = section.querySelector('.cat-header');
-            var isOpen = body.classList.contains('open');
-            if (isOpen) {
-                header.classList.remove('active');
-                body.style.height = body.scrollHeight + 'px';
-                requestAnimationFrame(function () { body.style.height = '0px'; });
-                body.classList.remove('open');
-            } else {
-                body.classList.add('open');
-                header.classList.add('active');
-                body.style.height = body.scrollHeight + 'px';
+            // Category toggle functionality (exposed globally for inline onclick)
+            window.toggleCategory = function(id) {
+                var body = document.getElementById(id);
+                var section = body.closest('.cat-section');
+                var header = section.querySelector('.cat-header');
+                var isOpen = body.classList.contains('open');
+                if (isOpen) {
+                    header.classList.remove('active');
+                    body.style.height = body.scrollHeight + 'px';
+                    requestAnimationFrame(function () { body.style.height = '0px'; });
+                    body.classList.remove('open');
+                } else {
+                    body.classList.add('open');
+                    header.classList.add('active');
+                    body.style.height = body.scrollHeight + 'px';
+                }
             }
-        }
 
-        document.querySelectorAll('.cat-body').forEach(function (body) {
-            body.addEventListener('transitionend', function (e) {
-                if (e.propertyName !== 'height') return;
-                if (body.classList.contains('open')) { body.style.height = 'auto'; }
+            document.querySelectorAll('.cat-body').forEach(function (body) {
+                body.addEventListener('transitionend', function (e) {
+                    if (e.propertyName !== 'height') return;
+                    if (body.classList.contains('open')) { body.style.height = 'auto'; }
+                });
             });
         });
     </script>

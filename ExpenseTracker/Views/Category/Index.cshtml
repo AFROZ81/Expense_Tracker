@@ -5,7 +5,42 @@
 }
 
 <style>
-    
+     /* Edit mode inputs */
+    .view-field .form-select,
+    .view-field .form-control {
+        width: 100%;
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text-main);
+        font-size: 0.9rem;
+        font-weight: 600;
+        box-sizing: border-box;
+    }
+    .view-field .form-select:focus,
+    .view-field .form-control:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px color-mix(in oklab, var(--t-accent) 20%, transparent);
+    }
+    .view-field input[type="color"].form-control {
+        height: 40px;
+        padding: 4px 0;
+    }
+    .view-field .form-control-color::-webkit-color-swatch-wrapper {
+        padding: 0;
+    }
+    .view-field .form-control-color::-webkit-color-swatch {
+        border: none;
+        border-radius: 8px;
+    }
+
+    /* Save / Cancel buttons in edit mode */
+    .view-actions .save { background:var(--success); color:white; border:none; box-shadow:0 4px 14px rgba(16,185,129,0.25); }
+    .view-actions .save:hover { background:#15803d; transform:translateY(-1px); box-shadow:0 8px 20px rgba(16,185,129,0.35); }
+    .view-actions .cancel { background:var(--bg); color:var(--row-text-strong); border:1px solid var(--border); box-shadow:none; }
+    .view-actions .cancel:hover { background:var(--border); transform:translateY(-1px); }   
 
     /* ── Animations ── */
     .cat-page { animation: pageIn 0.45s ease-out; }
@@ -87,7 +122,12 @@
         width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
         background: var(--accent-soft); color: var(--accent);
         display: flex; align-items: center; justify-content: center;
+        position: relative;
         transition: all 0.22s ease;
+    }
+    .cat-color-badge {
+        position: absolute; bottom: 6px; right: 6px; width: 10px; height: 10px;
+        border-radius: 50%; border: 2px solid white; box-shadow: 0 0 4px rgba(0,0,0,0.15);
     }
     .cat-card:hover .cat-card-icon { background: var(--accent); color: white; }
 
@@ -120,7 +160,63 @@
     }
     .act-btn:hover { transform: translateY(-1px); }
     .act-btn.edit:hover { background: var(--accent-soft); color: var(--accent); border-color: rgba(var(--t-accent-rgb),0.25); }
-    .act-btn.delete:hover { background: var(--danger-soft); color: var(--danger); border-color: rgba(239,68,68,0.2); }
+    .act-btn.delete:hover { background: var(--danger-soft); color: var(--danger); border-color: rgba(239,68,68,0.2); }    .cat-card-chevron {
+        margin-left: auto; font-size: 0.8rem; color: var(--muted); transition: transform 0.2s;
+    }
+    .cat-card:hover .cat-card-chevron { color: var(--accent); transform: translateX(3px); }
+
+    /* View Modal */
+    .view-modal .modal-content { border-radius: 28px; border: none; box-shadow: 0 40px 120px rgba(0,0,0,0.22); background: var(--card); overflow: hidden; }
+    .view-modal .modal-backdrop { background: rgba(15,23,42,0.45); }
+    .view-modal .modal-body { padding: 0; }
+    .view-header { padding: 24px 24px 0; }
+    .view-title { font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0 0 2px; letter-spacing: -0.01em; }
+    .view-sub { font-size: 0.78rem; color: var(--muted); margin: 0; }
+
+    .view-grid { padding: 20px 24px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
+    .view-field { display: flex; flex-direction: column; gap: 6px; }
+    .view-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .view-value { font-size: 0.95rem; font-weight: 700; color: var(--row-text-strong); }
+    .view-divider { grid-column: 1/-1; height: 1px; background: var(--border); margin: 6px 0 0; }
+    .view-desc { grid-column: 1/-1; font-size: 0.9rem; color: var(--row-text-strong); white-space: pre-wrap; line-height: 1.5; }
+
+    .view-actions { padding: 16px 24px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; }
+    .view-actions .btn { flex: 1; border: none; height: 46px; border-radius: 14px; font-weight: 700; font-size: 0.88rem; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .view-actions .edit { background: var(--accent); color: white; box-shadow: 0 4px 14px rgba(var(--t-accent-rgb),0.25); }
+    .view-actions .edit:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(var(--t-accent-rgb),0.35); }
+    .view-actions .delete { background: var(--danger); color: white; box-shadow: 0 4px 14px rgba(239,68,68,0.25); }
+    .view-actions .delete:hover { background: #dc2626; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(239,68,68,0.35); }
+    .view-actions .close { background: var(--bg); color: var(--muted); border: 1px solid var(--border); box-shadow: none; }
+    .view-actions .close:hover { background: var(--border); transform: translateY(-1px); }
+
+    /* Add Category Modal */
+    .add-modal .view-field { margin-bottom: 14px; }
+    .add-modal .form-select, .add-modal .form-control {
+        width: 100%; padding: 10px 12px; border-radius: 10px;
+        border: 1px solid var(--border); background: var(--bg); color: var(--text-main);
+        font-size: 0.9rem; font-weight: 600; box-sizing: border-box;
+    }
+    .add-modal .form-select:focus, .add-modal .form-control:focus {
+        outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--t-accent) 20%, transparent);
+    }
+    .add-modal .view-actions { justify-content: flex-end; gap: 10px; }
+    .add-modal .btn { height: 44px; border-radius: 12px; font-weight: 700; font-size: 0.85rem; padding: 0 20px; }
+    .add-modal .save { background: var(--accent); color: white; border: none; box-shadow: 0 4px 14px rgba(var(--t-accent-rgb),0.25); }
+    .add-modal .save:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(var(--t-accent-rgb),0.35); }
+    .add-modal .close { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+    .add-modal .close:hover { background: var(--border); }
+    .add-error { display: none; padding: 12px 24px; color: var(--danger); font-size: 0.85rem; background: var(--danger-soft); border-radius: 0 0 14px 14px; }
+
+    /* Close button in header */
+
+
+    @@media (max-width: 767.98px) {
+        .view-grid { grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+        .view-field { gap: 4px; }
+        .view-field .form-control, .view-field .form-select { padding: 7px 10px; }
+        .view-actions { flex-wrap: nowrap; gap: 6px; }
+        .view-actions .btn { flex: 1; font-size: 0.8rem; }
+    }
 
     /* ── Empty State ── */
     .empty-state-card {
@@ -137,23 +233,28 @@
     .empty-state-card p { font-size: 0.85rem; color: var(--muted); margin: 0 0 24px; line-height: 1.6; }
 
     /* ── Delete Modal ── */
-    .del-modal .modal-content { border-radius: 24px; border: none; box-shadow: 0 30px 80px rgba(0,0,0,0.18); background: var(--card); }
+    .del-modal .modal-content { border-radius: 28px; border: none; box-shadow: 0 40px 120px rgba(0,0,0,0.22); background: var(--card); overflow: hidden; }
+    .del-modal .modal-backdrop { background: rgba(15,23,42,0.45); }
+    .del-modal-body { padding: 32px 32px 24px; text-align: center; }
+    .del-modal-icon-wrap { margin-bottom: 20px; }
     .del-modal-icon {
-        width: 72px; height: 72px; border-radius: 50%;
-        background: var(--danger-soft); color: var(--danger);
+        width: 56px; height: 56px; border-radius: 16px;
+        background: linear-gradient(135deg, rgba(239,68,68,0.12), rgba(239,68,68,0.05));
+        border: 1px solid rgba(239,68,68,0.18);
+        color: var(--danger);
         display: flex; align-items: center; justify-content: center;
-        margin: 0 auto 20px;
+        margin: 0 auto;
+        box-shadow: 0 8px 24px rgba(239,68,68,0.12);
     }
-    .modal-btn-del {
-        background: var(--danger); color: white; border: none; padding: 12px 28px;
-        border-radius: 12px; font-weight: 700; transition: all 0.2s ease; text-decoration: none;
-    }
-    .modal-btn-del:hover { background: #dc2626; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(239,68,68,0.25); color: white; }
-    .modal-btn-cancel {
-        background: var(--bg); color: var(--muted); border: 1px solid var(--border);
-        padding: 12px 28px; border-radius: 12px; font-weight: 700; transition: all 0.2s ease;
-    }
-    .modal-btn-cancel:hover { background: var(--border); color: var(--text-main); }
+    .del-modal-title { font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin: 0 0 8px; letter-spacing: -0.02em; }
+    .del-modal-desc { font-size: 0.88rem; color: var(--muted); margin: 0 0 28px; line-height: 1.6; }
+    .del-modal-desc strong { color: var(--danger); }
+    .del-modal-actions { display: flex; gap: 10px; }
+    .del-btn { flex: 1; height: 44px; border-radius: 12px; font-weight: 700; font-size: 0.85rem; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; border: none; cursor: pointer; }
+    .del-btn-close { background: var(--bg); color: var(--row-text-strong); border: 1px solid var(--border); box-shadow: none; }
+    .del-btn-close:hover { background: var(--border); transform: translateY(-1px); }
+    .del-btn-delete { background: var(--danger); color: white; box-shadow: 0 4px 14px rgba(239,68,68,0.25); }
+    .del-btn-delete:hover { background: #dc2626; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(239,68,68,0.35); }
 
     /* ── Mobile ── */
     @@media (max-width: 767.98px) {
@@ -185,9 +286,9 @@
             <h1>Expense Categories</h1>
             <p>Organize your spending by creating relevant categories.</p>
         </div>
-        <a asp-action="Create" class="btn-create">
-            <i data-lucide="plus" style="width:18px;height:18px"></i> New Category
-        </a>
+        <button type="button" class="btn-create add-category-btn">
+            New Category
+        </button>
     </div>
 
     <!-- Stats -->
@@ -217,18 +318,19 @@
                 </div>
                 <h5>No Categories Yet</h5>
                 <p>Create your first category to start organizing<br class="d-none d-sm-inline" /> your expenses effortlessly.</p>
-                <a asp-action="Create" class="btn-create">
+                <button type="button" class="btn-create add-category-btn">
                     <i data-lucide="plus" style="width:18px;height:18px"></i> Create Category
-                </a>
+                </button>
             </div>
         }
         else
         {
             foreach (var item in Model)
             {
-                <div class="cat-card">
-                    <div class="cat-card-icon">
-                        <i data-lucide="shopping-bag" style="width:18px;height:18px"></i>
+                <div class="cat-card" style="cursor:pointer; --cat-color:@(item.Color ?? "#6366f1"); --cat-bg:color-mix(in oklab, @(item.Color ?? "#6366f1") 15%, white);" data-id="@item.Id" data-name="@item.Name" data-isactive="@item.IsActive.ToString().ToLower()" data-icon="@item.Icon" data-color="@item.Color" data-created="@item.CreatedOn.ToString("o")">
+                    <div class="cat-card-icon" style="background:var(--cat-bg); color:var(--cat-color)">
+                        <i data-lucide="@(item.Icon ?? "shopping-bag")" style="width:18px;height:18px"></i>
+                        
                     </div>
                     <div class="cat-card-body">
                         <p class="cat-card-name">@item.Name</p>
@@ -247,36 +349,162 @@
                             }
                         </div>
                     </div>
-                    <div class="cat-card-actions">
-                        <a asp-action="Edit" asp-route-id="@item.Id" class="act-btn edit" title="Edit">
-                            <i data-lucide="pencil" style="width:15px;height:15px"></i>
-                        </a>
-                        <button type="button" class="act-btn delete delete-trigger"
-                                data-id="@item.Id" data-name="@item.Name" title="Delete">
-                            <i data-lucide="trash-2" style="width:15px;height:15px"></i>
-                        </button>
-                    </div>
                 </div>
             }
         }
     </div>
 </div>
 
-<!-- Delete Confirmation Modal -->
-<div class="modal fade del-modal" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" style="max-width:400px">
+<!-- View Category Modal -->
+<div class="modal fade view-modal" id="viewCategoryModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:460px">
         <div class="modal-content">
-            <div class="modal-body p-5 text-center">
-                <div class="del-modal-icon">
-                    <i data-lucide="alert-triangle" style="width:32px;height:32px"></i>
+            <div class="modal-body p-0">
+                <div class="view-header">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div class="d-flex align-items-center gap-10">
+                            <div class="view-avatar" style="width:36px;height:36px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                                <i data-lucide="tag" style="width:18px;height:18px"></i>
+                            </div>
+                            <div>
+                                <h4 class="view-title" id="viewCategoryTitle">Category Details</h4>
+                            </div>
+                        </div>
+
+                    </div>
                 </div>
-                <h4 class="fw-800 text-main-adaptive mb-2" style="font-size:1.15rem">Delete Category?</h4>
-                <p class="text-muted mb-4" style="font-size:0.88rem">
-                    Are you sure you want to delete <strong id="deleteTargetName" class="text-main-adaptive"></strong>? This can't be undone.
-                </p>
-                <div class="d-flex gap-3 justify-content-center">
-                    <button type="button" class="modal-btn-cancel flex-grow-1" data-bs-dismiss="modal">Cancel</button>
-                    <a id="confirmDeleteBtn" href="#" class="modal-btn-del flex-grow-1 text-decoration-none text-center">Delete</a>
+                <div class="view-grid">
+                    <input type="hidden" id="editCategoryId">
+
+                    <!-- Name -->
+                    <div class="view-field">
+                        <div class="view-label">Name</div>
+                        <div class="view-display" id="viewCategoryNameDisplay">-</div>
+                        <div class="view-edit" style="display:none;">
+                            <input type="text" class="form-control" id="editCategoryName">
+                        </div>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="view-field">
+                        <div class="view-label">Status</div>
+                        <div class="view-display" id="viewCategoryStatusDisplay">-</div>
+                        <div class="view-edit" style="display:none;">
+                            <select class="form-select" id="editCategoryStatus">
+                                <option value="true">Active</option>
+                                <option value="false">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Icon -->
+                    <div class="view-field">
+                        <div class="view-label">Icon</div>
+                        <div class="view-display" id="viewCategoryIconDisplay">-</div>
+                        <div class="view-edit" style="display:none;">
+                            <select class="form-select" id="editCategoryIcon">
+                                <option value="shopping-bag">🛍 Shopping Bag</option>
+                                <option value="utensils">🍽 Utensils</option>
+                                <option value="car">🚗 Car</option>
+                                <option value="heart-pulse">❤️ Health</option>
+                                <option value="film">🎬 Entertainment</option>
+                                <option value="book-open">📚 Education</option>
+                                <option value="home">🏠 Home</option>
+                                <option value="gift">🎁 Gifts</option>
+                                <option value="tag">🏷 Tag</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Color -->
+                    <div class="view-field">
+                        <div class="view-label">Color</div>
+                        <div class="view-display" id="viewCategoryColorDisplay" style="display:flex;align-items:center;gap:8px;">
+                            <span class="color-swatch" style="width:20px;height:20px;border-radius:4px;border:1px solid var(--border);"></span>
+                            <span id="viewCategoryColorHex">-</span>
+                        </div>
+                        <div class="view-edit" style="display:none;">
+                            <input type="color" class="form-control form-control-color" id="editCategoryColor" value="#6366f1">
+                        </div>
+                    </div>
+
+                    <!-- Created (read-only) -->
+                    <div class="view-field">
+                        <div class="view-label">Created</div>
+                        <div class="view-value" id="viewCategoryCreated">-</div>
+                    </div>
+                </div>
+                <div class="view-actions">
+                    <button type="button" class="btn close" id="viewCloseBtn">Close</button>
+                    <button type="button" class="btn edit" id="viewEditBtn">Edit</button>
+                    <button type="button" class="btn save" id="viewSaveBtn" style="display:none;">Save</button>
+                    <button type="button" class="btn cancel" id="viewCancelBtn" style="display:none;">Cancel</button>
+                    <button id="viewDeleteBtn" type="button" class="btn delete">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Category Modal --><!-- Add Category Modal -->
+<div class="modal fade view-modal add-modal" id="addCategoryModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:460px">
+        <div class="modal-content">
+            <div class="modal-body p-0">
+                <div class="view-header">
+                    <div class="mb-2">
+                        <h4 class="view-title">Add Category</h4>
+                    </div>
+                </div>
+                <div class="view-grid" style="padding:20px 24px 0;">
+                    <div class="view-field">
+                        <div class="view-label">Name</div>
+                        <input type="text" class="form-control" id="addCategoryName" placeholder="e.g. Food, Transport, Entertainment" required>
+                    </div>
+                    <div class="view-field">
+                        <div class="view-label">Icon</div>
+                        <select class="form-select" id="addCategoryIcon">
+                            <option value="shopping-bag">🛍 Shopping Bag</option>
+                            <option value="utensils">🍽 Utensils</option>
+                            <option value="car">🚗 Car</option>
+                            <option value="heart-pulse">❤️ Health</option>
+                            <option value="film">🎬 Entertainment</option>
+                            <option value="book-open">📚 Education</option>
+                            <option value="home">🏠 Home</option>
+                            <option value="gift">🎁 Gifts</option>
+                            <option value="tag">🏷 Tag</option>
+                        </select>
+                    </div>
+                    <div class="view-field">
+                        <div class="view-label">Color</div>
+                        <input type="color" class="form-control form-control-color" id="addCategoryColor" value="#6366f1" title="Choose accent color">
+                    </div>
+                </div>
+                <div class="view-actions">
+                    <button type="button" class="btn close" id="addCloseBtn">Close</button>
+                    <button type="button" class="btn save" id="addSaveBtn">Add Category</button>
+                </div>
+                <div id="addError" class="add-error"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade del-modal" id="deleteConfirmModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:420px">
+        <div class="modal-content">
+            <div class="del-modal-body">
+                <div class="del-modal-icon-wrap">
+                    <div class="del-modal-icon">
+                        <i data-lucide="trash-2" style="width:26px;height:26px"></i>
+                    </div>
+                </div>
+                <h4 class="del-modal-title">Delete Category?</h4>
+                <p class="del-modal-desc">You're about to delete <strong id="deleteTargetName"></strong>. This action cannot be undone and may affect related expenses.</p>
+                <div class="del-modal-actions">
+                    <button type="button" class="del-btn del-btn-close" id="deleteCancelBtn">Close</button>
+                    <a id="confirmDeleteBtn" href="#" class="del-btn del-btn-delete text-decoration-none text-center">Delete</a>
                 </div>
             </div>
         </div>
@@ -285,15 +513,203 @@
 
 @section Scripts {
     <script>
-        $(function() {
+    $(function() {
+        lucide.createIcons();
+
+        var currentCategoryId = null;
+        var isEditMode = false;
+
+        // --- Category card click -> View Modal ---
+        $('.cat-card').on('click', function() {
+            var id = $(this).data('id');
+            currentCategoryId = id;
+            $('#editCategoryId').val(id);
+            isEditMode = false;
+
+            $('#viewCategoryTitle').text('Category Details');
+            $('#viewCategoryNameDisplay').text($(this).data('name') || '-');
+            $('#editCategoryName').val($(this).data('name') || '');
+
+            var isActive = $(this).attr('data-isactive') === 'true';
+            $('#viewCategoryStatusDisplay').text(isActive ? 'Active' : 'Inactive');
+            $('#editCategoryStatus').val(isActive ? 'true' : 'false');
+
+            var icon = $(this).data('icon') || '';
+            $('#viewCategoryIconDisplay').html('<i data-lucide="' + icon + '" style="width:16px;height:16px"></i>');
             lucide.createIcons();
-            $('.delete-trigger').on('click', function() {
-                const id = $(this).data('id');
-                const name = $(this).data('name');
-                $('#deleteTargetName').text(name);
-                $('#confirmDeleteBtn').attr('href', `/Category/Delete/${id}`);
-                new bootstrap.Modal(document.getElementById('deleteConfirmModal')).show();
+            $('#editCategoryIcon').val(icon);
+
+            var color = $(this).data('color') || '';
+            var colorHex = color || '#6366f1';
+            $('#viewCategoryColorHex').text(colorHex.toUpperCase());
+            $('.color-swatch').css('background-color', color);
+            $('#editCategoryColor').val(color);
+
+            var created = $(this).data('created');
+            if (created) {
+                var d = new Date(created);
+                $('#viewCategoryCreated').text(d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }));
+            } else {
+                $('#viewCategoryCreated').text('-');
+            }
+
+            // Reset UI to view mode
+            $('#viewCategorySub').text('View and manage this category');
+            $('.view-display').show();
+            $('.view-edit').hide();
+            $('#viewEditBtn').show();
+            $('#viewDeleteBtn').show();
+            $('#viewSaveBtn').hide();
+            $('#viewCancelBtn').hide();
+            $('#viewCloseBtn').show();
+            $('#viewEditBtn').data('id', id);
+            $('#viewDeleteBtn').data('id', id);
+
+            new bootstrap.Modal(document.getElementById('viewCategoryModal')).show();
+        });
+
+        // --- View Modal: Edit button ---
+        $('#viewEditBtn').on('click', function() {
+            if (isEditMode) return;
+            var id = $(this).data('id') || currentCategoryId;
+            isEditMode = true;
+            $('#viewCategorySub').text('Edit category details');
+            $('.view-display').hide();
+            $('.view-edit').show();
+            $('#viewEditBtn').hide();
+            $('#viewDeleteBtn').hide();
+            $('#viewSaveBtn').show();
+            $('#viewCancelBtn').show();
+        });
+
+        // --- View Modal: Cancel button ---
+        $('#viewCancelBtn').on('click', function() {
+            isEditMode = false;
+            $('#viewCategorySub').text('View and manage this category');
+            $('.view-display').show();
+            $('.view-edit').hide();
+            $('#viewEditBtn').show();
+            $('#viewDeleteBtn').show();
+            $('#viewSaveBtn').hide();
+            $('#viewCancelBtn').hide();
+        });
+
+        // --- View Modal: Save button ---
+        $('#viewSaveBtn').on('click', function() {
+            var btn = $(this);
+            if (btn.prop('disabled')) return;
+            btn.prop('disabled', true);
+
+            var id = $('#editCategoryId').val() || currentCategoryId;
+            var formData = new FormData();
+            formData.append('Id', id);
+            formData.append('Name', $('#editCategoryName').val());
+            formData.append('IsActive', $('#editCategoryStatus').val());
+            formData.append('Icon', $('#editCategoryIcon').val());
+            formData.append('Color', $('#editCategoryColor').val());
+
+            var token = $('input[name="__RequestVerificationToken"]').val();
+            if (token) formData.append('__RequestVerificationToken', token);
+
+            fetch('/Category/Edit', {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            }).then(function(response) {
+                if (response.ok) {
+                    isEditMode = false;
+                    var modal = bootstrap.Modal.getInstance(document.getElementById('viewCategoryModal'));
+                    if (modal) modal.hide();
+                    location.reload();
+                } else {
+                    btn.prop('disabled', false);
+                    alert('Failed to save changes. Please try again.');
+                }
+            }).catch(function() {
+                btn.prop('disabled', false);
+                alert('Failed to save changes. Please try again.');
             });
         });
-    </script>
+
+        // --- View Modal: Delete button ---
+        $('#viewDeleteBtn').on('click', function() {
+            var id = $(this).data('id') || currentCategoryId;
+            var name = $('#viewCategoryNameDisplay').text();
+            $('#deleteTargetName').text(name);
+            $('#confirmDeleteBtn').attr('href', '/Category/Delete/' + id);
+            bootstrap.Modal.getInstance(document.getElementById('viewCategoryModal'))?.hide();
+            new bootstrap.Modal(document.getElementById('deleteConfirmModal')).show();
+        });
+
+        // Close view modal
+        $('#viewCloseBtn').on('click', function() {
+            var modal = bootstrap.Modal.getInstance(document.getElementById('viewCategoryModal'));
+            if (modal) modal.hide();
+        });
+
+        // --- Add Category button ---
+        $('.add-category-btn').on('click', function(e) {
+            e.preventDefault();
+            $('#addCategoryName').val('');
+            $('#addCategoryIcon').val('shopping-bag');
+            $('#addCategoryColor').val('#6366f1');
+            $('#addError').hide().text('');
+            new bootstrap.Modal(document.getElementById('addCategoryModal')).show();
+        });
+
+        $('#addCloseBtn').on('click', function() {
+            var modal = bootstrap.Modal.getInstance(document.getElementById('addCategoryModal'));
+            if (modal) modal.hide();
+        });
+
+        $('#addSaveBtn').on('click', function() {
+            var btn = $(this);
+            if (btn.prop('disabled')) return;
+            btn.prop('disabled', true);
+            var formData = new FormData();
+            formData.append('Name', $('#addCategoryName').val());
+            formData.append('Icon', $('#addCategoryIcon').val());
+            formData.append('Color', $('#addCategoryColor').val());
+
+            var token = $('input[name="__RequestVerificationToken"]').val();
+            if (token) formData.append('__RequestVerificationToken', token);
+
+            $('#addError').hide().text('');
+
+            fetch('/Category/Create', {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            }).then(function(response) {
+                if (response.ok) {
+                    var modal = bootstrap.Modal.getInstance(document.getElementById('addCategoryModal'));
+                    if (modal) modal.hide();
+                    location.reload();
+                } else {
+                    response.text().then(function(text) {
+                        $('#addError').text('Failed to add category. Please try again.').show();
+                        btn.prop('disabled', false);
+                    });
+                }
+            }).catch(function() {
+                $('#addError').text('Failed to add category. Please try again.').show();
+                btn.prop('disabled', false);
+            });
+        });
+
+        // --- Delete trigger (for backward compat if needed) ---
+        $('.delete-trigger').on('click', function() {
+            var id = $(this).data('id');
+            var name = $(this).data('name');
+            $('#deleteTargetName').text(name);
+            $('#confirmDeleteBtn').attr('href', '/Category/Delete/' + id);
+            new bootstrap.Modal(document.getElementById('deleteConfirmModal')).show();
+        });
+
+        $('#deleteCancelBtn').on('click', function() {
+            var modal = bootstrap.Modal.getInstance(document.getElementById('deleteConfirmModal'));
+            if (modal) modal.hide();
+        });
+    });
+</script>
 }
