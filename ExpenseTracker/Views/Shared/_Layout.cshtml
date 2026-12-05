@@ -32,6 +32,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet" />
+    <style>.page-kicker { color:var(--accent); font-size:.68rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; margin-bottom:5px; }</style>
 </head>
 
 <body>
@@ -108,10 +109,6 @@
                     <a asp-controller="Budget" asp-action="Index" class="nav-item-new @(IsActive("Budget") ? "active" : "")">
                         <div class="nav-icon-box"><i data-lucide="target"></i></div>
                         <span class="nav-label-text">Budget Planning</span>
-                    </a>
-                    <a asp-controller="Expense" asp-action="Charts" class="nav-item-new @(IsActive("Expense", "Charts") ? "active" : "")">
-                        <div class="nav-icon-box"><i data-lucide="line-chart"></i></div>
-                        <span class="nav-label-text">Insights</span>
                     </a>
                     <a asp-controller="RecurringTransaction" asp-action="Index" class="nav-item-new @(IsActive("RecurringTransaction") ? "active" : "")">
                         <div class="nav-icon-box"><i data-lucide="refresh-cw"></i></div>
@@ -276,11 +273,6 @@
                    class="mobile-sheet-link @(IsActive("Budget", "Index") ? "active" : "")">
                     <i data-lucide="target"></i>
                     <span>Budget Planning</span>
-                </a>
-                <a href="@Url.Action("Charts", "Expense")"
-                   class="mobile-sheet-link @(IsActive("Expense", "Charts") ? "active" : "")">
-                    <i data-lucide="line-chart"></i>
-                    <span>Insights</span>
                 </a>
                 <a href="@Url.Action("Index", "RecurringTransaction")"
                    class="mobile-sheet-link @(IsActive("RecurringTransaction", "Index") ? "active" : "")">

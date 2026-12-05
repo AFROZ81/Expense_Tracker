@@ -1,4 +1,4 @@
-using ExpenseTracker.Data;
+﻿using ExpenseTracker.Data;
 using ExpenseTracker.Models.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,20 +15,12 @@ namespace ExpenseTracker.Controllers
             _context = context;
         }
 
-        // GET: IncomeCategory
         public IActionResult Index()
         {
             var categories = _context.IncomeCategories.Where(c => c.UserId == UserId).ToList();
             return View(categories);
         }
 
-        // GET: IncomeCategory/Create
-        public IActionResult Create()
-        {
-            return View();
-        }
-
-        // POST: IncomeCategory/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Create(IncomeCategory category)
@@ -39,51 +31,48 @@ namespace ExpenseTracker.Controllers
                 _context.IncomeCategories.Add(category);
                 _context.SaveChanges();
                 TempData["SuccessMessage"] = "Income category added successfully!";
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                    return Json(new { success = true, redirectUrl = Url.Action(nameof(Index)) });
                 return RedirectToAction(nameof(Index));
             }
 
-            return View(category);
-        }
-
-        // GET: IncomeCategory/Edit/5
-        public IActionResult Edit(int id)
-        {
-            var category = _context.IncomeCategories.FirstOrDefault(c => c.Id == id && c.UserId == UserId);
-
-            if (category == null)
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
             {
-                return NotFound();
+                var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage);
+                return Json(new { success = false, errors });
             }
-
             return View(category);
         }
 
-        // POST: IncomeCategory/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Edit(IncomeCategory category)
         {
             if (ModelState.IsValid)
             {
-                category.UserId = UserId;
-                _context.IncomeCategories.Update(category);
+                var existing = _context.IncomeCategories.FirstOrDefault(c => c.Id == category.Id && c.UserId == UserId);
+                if (existing == null) return NotFound();
+                existing.Name = category.Name;
+                existing.IsActive = category.IsActive;
                 _context.SaveChanges();
                 TempData["SuccessMessage"] = "Income category updated successfully!";
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                    return Json(new { success = true, redirectUrl = Url.Action(nameof(Index)) });
                 return RedirectToAction(nameof(Index));
             }
 
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            {
+                var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage);
+                return Json(new { success = false, errors });
+            }
             return View(category);
         }
 
-        // GET: IncomeCategory/Delete/5
         public IActionResult Delete(int id)
         {
             var category = _context.IncomeCategories.FirstOrDefault(c => c.Id == id && c.UserId == UserId);
-
-            if (category == null)
-            {
-                return NotFound();
-            }
+            if (category == null) return NotFound();
 
             try
             {
@@ -95,7 +84,6 @@ namespace ExpenseTracker.Controllers
             {
                 TempData["ErrorMessage"] = "Failed to delete income category.";
             }
-
             return RedirectToAction(nameof(Index));
         }
     }

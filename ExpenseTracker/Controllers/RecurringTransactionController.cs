@@ -23,6 +23,9 @@ namespace ExpenseTracker.Controllers
                 .Include(r => r.Account)
                 .Where(r => r.UserId == UserId)
                 .ToList();
+            ViewBag.AccountList = new SelectList(_context.Accounts.Where(a => a.IsActive && a.UserId == UserId), "Id", "Name");
+            ViewBag.ExpenseCategoryList = new SelectList(_context.Categories.Where(c => c.IsActive && c.UserId == UserId), "Id", "Name");
+            ViewBag.IncomeCategoryList = new SelectList(_context.IncomeCategories.Where(c => c.IsActive && c.UserId == UserId), "Id", "Name");
             return View(transactions);
         }
 
@@ -39,6 +42,8 @@ namespace ExpenseTracker.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Create(RecurringTransaction transaction, int? ExpenseCategoryId, int? IncomeCategoryId)
         {
+            if (Request.Headers.XRequestedWith == "XMLHttpRequest" && !ModelState.IsValid)
+                return BadRequest(string.Join(" ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage)));
             if (ModelState.IsValid)
             {
                 transaction.UserId = UserId;

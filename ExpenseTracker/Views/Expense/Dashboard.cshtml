@@ -150,6 +150,58 @@
     }
 </style>
 
+<style>
+    .dash-page { padding:8px 0 36px; }
+    .welcome-card { padding:8px 0 22px; margin:0; background:transparent; border:0; border-radius:0; box-shadow:none; }
+    .welcome-card h1 { font-size:clamp(1.6rem,3vw,2.2rem); letter-spacing:-.045em; margin:5px 0 8px; }
+    .welcome-card .date-line { font-size:.8rem; }
+    .stats-grid { grid-template-columns:1.4fr 1fr 1fr; gap:14px; margin-bottom:18px; }
+    .stat-card { min-width:0; padding:24px; border-radius:20px; box-shadow:0 8px 26px rgba(15,23,42,.04); }
+    .stat-card.hero { background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#172033)); }
+    .stat-card .stat-icon { margin-bottom:22px; }
+    .stat-card .stat-value { font-size:clamp(1.35rem,2.2vw,2rem); letter-spacing:-.04em; overflow-wrap:anywhere; }
+    .stat-card.hero .stat-value { font-size:clamp(1.8rem,3vw,2.6rem); }
+    .section-card { border-radius:20px; padding:24px; box-shadow:0 8px 26px rgba(15,23,42,.04); }
+    .section-header { padding-bottom:16px; border-bottom:1px solid var(--border); }
+    .section-header h5 { font-size:1.05rem; letter-spacing:-.015em; }
+    .section-badge { border-radius:999px; }
+    .quick-grid { gap:12px; }
+    .quick-card { flex-direction:row; justify-content:flex-start; text-align:left; border-radius:20px; padding:22px; }
+    .quick-card::after { content:"↗"; color:var(--accent); font-size:1.2rem; margin-left:auto; }
+    .quick-card h6 { font-size:.95rem; }
+    .quick-icon { width:48px; height:48px; }
+    .wallet-card,.budget-card { border-radius:16px; }
+    .wallet-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),min(100%,280px))); gap:12px; }
+    .wallet-card { display:grid; grid-template-columns:44px minmax(0,1fr); gap:12px 14px; align-items:center; padding:18px; background:var(--card); border:1px solid var(--border); box-shadow:0 4px 14px rgba(15,23,42,.035); }
+    .wallet-icon-box { grid-row:1; background:var(--accent-soft); box-shadow:none; }
+    .wallet-card .wallet-name { overflow-wrap:anywhere; font-size:.9rem; }
+    .wallet-card .wallet-type { margin-top:3px; font-size:.73rem; }
+    .wallet-card .wallet-bal { grid-column:1 / -1; margin:0; padding-top:12px; border-top:1px solid var(--border); text-align:left; font-size:1.2rem; letter-spacing:-.03em; white-space:normal; overflow-wrap:anywhere; }
+    .budget-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),min(100%,280px))); gap:12px; }
+    .budget-card { padding:18px; background:var(--card); box-shadow:0 4px 14px rgba(15,23,42,.035); }
+    .budget-card-header { gap:10px; margin-bottom:16px; }
+    .budget-card-header .name { overflow-wrap:anywhere; }
+    .budget-card .budget-nums { padding-top:12px; margin-top:14px; border-top:1px solid var(--border); gap:12px; }
+    .budget-card .budget-nums span { overflow-wrap:anywhere; }
+    .chart-wrap { width:220px; height:220px; }
+    .dashboard-chart { position:relative; height:300px; width:100%; }
+    .dash-page, .dash-page .row > *, .section-card, .dashboard-chart { min-width:0; }
+    .trend-filter { display:flex; gap:4px; padding:4px; background:var(--bg); border:1px solid var(--border); border-radius:12px; }
+    .trend-filter button { border:0; border-radius:8px; padding:7px 10px; color:var(--muted); background:transparent; font-size:.72rem; font-weight:700; }
+    .trend-filter button[aria-pressed="true"] { color:#fff; background:var(--accent); }
+    @@media(max-width:991.98px) { .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .stat-card.hero { grid-column:1/-1; } .quick-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @@media(max-width:575.98px) { .stats-grid { grid-template-columns:minmax(0,1fr); } .stat-card.hero { grid-column:auto; } .quick-grid { grid-template-columns:1fr; } .welcome-card { padding:4px 0 18px; } .section-card { padding:18px; } .chart-wrap { width:180px; height:180px; } .dash-page > .row { margin-left:0; margin-right:0; } .dash-page > .row > * { padding-left:0; padding-right:0; } .trend-filter { max-width:100%; flex-wrap:wrap; } }
+    @@media(max-width:991.98px) {
+        .dash-page { width:100%; max-width:100%; }
+        .dash-page .section-card { width:100%; max-width:100%; }
+        .dash-page .dashboard-chart { max-width:100%; overflow:hidden; }
+        .dash-page .dashboard-chart canvas { max-width:100% !important; }
+        .dash-page .wallet-grid, .dash-page .budget-grid { grid-template-columns:repeat(auto-fit,minmax(0,280px)); max-width:100%; }
+        .dash-page .welcome-card > div { min-width:0; max-width:100%; }
+        .dash-page .welcome-card h1 { overflow-wrap:anywhere; }
+    }
+</style>
+
 <div class="dash-page">
     <!-- Welcome -->
     <div class="welcome-card fade-up" style="animation-delay:0.05s">
@@ -183,72 +235,33 @@
             @{ var diff = Model.ThisMonthExpense - Model.LastMonthExpense;
                var trendClass = diff > 0 ? "trend-down" : "trend-up";
                var trendIcon = diff > 0 ? "arrow-up" : "arrow-down";
-               var trendText = diff > 0 ? "Increased" : "Decreased"; }
+               var trendText = diff > 0 ? "Increased" : diff < 0 ? "Decreased" : "Unchanged"; }
             <div class="trend-chip @trendClass"><i data-lucide="@trendIcon" style="width:11px;height:11px"></i> @trendText vs last month</div>
         </div>
     </div>
 
-    <!-- Spending Breakdown + Quick Actions -->
     <div class="row g-4 mb-4">
-        <div class="col-lg-8 fade-up" style="animation-delay:0.25s">
-            <div class="section-card h-100">
-                <div class="section-header">
-                    <div><h5>Spending Breakdown</h5></div>
-                    <span class="section-badge">@Model.CategorySummary.Count Active Categories</span>
-                </div>
-                @if (!Model.CategorySummary.Any())
-                {
-                    <div class="empty-note"><i data-lucide="layout-list" style="width:36px;height:36px;color:var(--border)" class="mb-2"></i><br>No expenses found for this period.</div>
-                }
-                else
-                {
-                    <div class="row align-items-center">
-                        <div class="col-md-5 mb-3 mb-md-0 d-flex justify-content-center">
-                            <div class="chart-wrap">
-                                <canvas id="categoryChart"></canvas>
-                                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center">
-                                    <span style="font-size:0.68rem;color:var(--muted);text-transform:uppercase;font-weight:700">Total</span><br/>
-                                    <span style="font-size:1.1rem;font-weight:800;color:var(--text-main)">₹@Model.CategorySummary.Sum(x=>x.TotalAmount).ToString("N2")</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-7">
-                            <div class="cat-scroll" style="max-height:240px;overflow-y:auto;padding-right:10px;">
-                                @{ var maxVal = Model.CategorySummary.Max(x=>x.TotalAmount);
-                                   foreach (var item in Model.CategorySummary.OrderByDescending(x=>x.TotalAmount)) {
-                                       var pct = maxVal > 0 ? (item.TotalAmount/maxVal*100) : 0;
-                                    <div class="cat-list-item">
-                                        <div class="cat-list-row">
-                                            <span class="cat-list-name"><i data-lucide="shopping-bag" style="width:14px;height:14px;color:var(--accent)"></i> @item.CategoryName</span>
-                                            <span class="cat-list-amount">₹@item.TotalAmount.ToString("N2")</span>
-                                        </div>
-                                        <div class="progress-track"><div class="progress-fill" style="width:0%" data-width="@pct%"></div></div>
-                                    </div>
-                                }}
-                            </div>
-                        </div>
-                    </div>
-                }
-            </div>
-        </div>
-        <div class="col-lg-4 fade-up" style="animation-delay:0.3s">
-            <div class="quick-grid h-100" style="grid-template-rows:1fr 1fr">
-                <a asp-controller="Income" asp-action="Create" class="quick-card">
-                    <div class="quick-icon" style="background:var(--success-soft);color:var(--success)"><i data-lucide="plus-circle" style="width:20px;height:20px"></i></div>
-                    <div><h6>Add Income</h6><p>Record a new earning</p></div>
-                </a>
-                <a href="#" class="add-expense-btn btn-add quick-card">
-                    <div class="quick-icon" style="background:var(--danger-soft);color:var(--danger)"><i data-lucide="minus-circle" style="width:20px;height:20px"></i></div>
-                    <div><h6>Add Expense</h6><p>Record new spending</p></div>
-                </a>
-            </div>
-        </div>
+        <div class="col-lg-8"><section class="section-card h-100">
+            <div class="section-header"><div><h5>Expenditure Trend</h5></div><div class="trend-filter" role="group" aria-label="Expenditure trend period"><button type="button" data-period="7" aria-pressed="true">7 days</button><button type="button" data-period="14" aria-pressed="false">14 days</button><button type="button" data-period="month" aria-pressed="false">1 month</button></div></div>
+            <div class="dashboard-chart"><canvas id="cashFlowChart" role="img" aria-label="Daily expenditure trend"></canvas></div>
+        </section></div>
+        <div class="col-lg-4"><section class="section-card h-100">
+            <div class="section-header"><div><h5>Spending by category</h5></div></div>
+            @if (Model.CategorySummary.Any() && Model.CategorySummary.Sum(x => x.TotalAmount) > 0)
+            {
+                <div class="dashboard-chart"><canvas id="categoryChart" role="img" aria-label="Pie chart of expenses by category"></canvas></div>
+            }
+            else
+            {
+                <div class="empty-note">No category expenses to display yet.</div>
+            }
+        </section></div>
     </div>
 
     <!-- Wallets -->
     <div class="section-card fade-up" style="animation-delay:0.35s">
         <div class="section-header">
-            <div><h5>My Wallets</h5><p>Manage your connected accounts and balances</p></div>
+            <div><h5>My Wallets</h5></div>
             <a asp-controller="Wallet" asp-action="Index" class="btn-link-sm">Manage All <i data-lucide="arrow-right" style="width:14px;height:14px"></i></a>
         </div>
         @if (!Model.Accounts.Any())
@@ -280,7 +293,7 @@
     <!-- Budget Health -->
     <div class="section-card fade-up" style="animation-delay:0.4s">
         <div class="section-header">
-            <div><h5>Budget Health</h5><p>Track your monthly budget goals</p></div>
+            <div><h5>Budget Health</h5></div>
             <a asp-controller="Budget" asp-action="Index" class="btn-link-sm">View All <i data-lucide="arrow-right" style="width:14px;height:14px"></i></a>
         </div>
         @if (!Model.BudgetSummary.Any())
@@ -327,8 +340,31 @@
             $('#dateDisplay').text(new Date().toLocaleDateString('en-US', opts));
             setTimeout(() => { $('.progress-fill').each(function(){ $(this).css('width', $(this).data('width')); }); }, 300);
             lucide.createIcons();
+            const dailyExpenses = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DailyExpenses));
+            const totalsByDate = new Map(dailyExpenses.map(x => [x.Date.slice(0,10), x.Total]));
+            const today = new Date(@DateTime.Now.Year, @(DateTime.Now.Month - 1), @DateTime.Now.Day);
+            function dashboardToken(name) { const el=document.createElement('div'); el.style.cssText='position:absolute;visibility:hidden;color:var('+name+')'; document.body.appendChild(el); const color=getComputedStyle(el).color; el.remove(); return color; }
+            const cashChart = new Chart(document.getElementById('cashFlowChart'), {
+                type:'bar',
+                data:{ labels:[], datasets:[{ label:'Total Spent', data:[], backgroundColor:['#568a7d','#7195a8','#bd8c62','#827ba4','#a97578','#7f986c','#a88f6d'], borderRadius:12, borderSkipped:false, barPercentage:0.5, maxBarThickness:50 }] },
+                options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false},tooltip:{backgroundColor:dashboardToken('--t-ink'),titleColor:dashboardToken('--t-surface'),bodyColor:dashboardToken('--t-surface'),padding:14,callbacks:{label:function(c){return ' ₹'+Number(c.raw).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}}}}, scales:{y:{beginAtZero:true,grid:{color:dashboardToken('--t-line'),borderDash:[5,5]},ticks:{font:{family:'Inter',size:11},color:dashboardToken('--t-ink-soft')}},x:{grid:{display:false},ticks:{font:{family:'Inter',size:11,weight:'600'},color:dashboardToken('--t-ink-soft')}}} }
+            });
+            function updateTrend(period) {
+                const start = new Date(today);
+                if (period === 'month') { start.setDate(1); start.setMonth(start.getMonth()-1); start.setDate(Math.min(today.getDate(),new Date(start.getFullYear(),start.getMonth()+1,0).getDate())); }
+                else start.setDate(start.getDate() - Number(period) + 1);
+                const labels=[], values=[];
+                for (const day=new Date(start); day<=today; day.setDate(day.getDate()+1)) {
+                    const key=day.getFullYear()+'-'+String(day.getMonth()+1).padStart(2,'0')+'-'+String(day.getDate()).padStart(2,'0');
+                    labels.push(day.toLocaleDateString('en-IN',{day:'numeric',month:'short'})); values.push(totalsByDate.get(key) || 0);
+                }
+                cashChart.data.labels=labels; cashChart.data.datasets[0].data=values; cashChart.update();
+            }
+            $('.trend-filter button').on('click',function(){ $('.trend-filter button').attr('aria-pressed','false'); $(this).attr('aria-pressed','true'); updateTrend(this.dataset.period); });
+            updateTrend('7');
+            new MutationObserver(function(){ cashChart.options.scales.y.grid.color=dashboardToken('--t-line'); cashChart.options.scales.y.ticks.color=dashboardToken('--t-ink-soft'); cashChart.options.scales.x.ticks.color=dashboardToken('--t-ink-soft'); cashChart.options.plugins.tooltip.backgroundColor=dashboardToken('--t-ink'); cashChart.options.plugins.tooltip.titleColor=dashboardToken('--t-surface'); cashChart.options.plugins.tooltip.bodyColor=dashboardToken('--t-surface'); cashChart.update('none'); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
 
-            @if(Model.CategorySummary.Any())
+            @if(Model.CategorySummary.Any() && Model.CategorySummary.Sum(x => x.TotalAmount) > 0)
             {
                 <text>
                 let c1;
@@ -349,18 +385,19 @@
                 }
                 const colors = getThemeColors();
                 c1 = new Chart(document.getElementById('categoryChart').getContext('2d'), {
-                    type:'doughnut',
+                    type:'pie',
                     data:{ labels:@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CategorySummary.Select(c=>c.CategoryName))),
                            datasets:[{ data:@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CategorySummary.Select(c=>c.TotalAmount))),
                                        backgroundColor:['#3cb44b','#ffe119','#0082c8','#f58231','#911eb4','#46f0f0','#f032e6','#aa6e28','#808000','#000080','#808080'], borderWidth:2, borderColor:colors.borderColor, hoverOffset:6 }] },
                     options:{ responsive:true, maintainAspectRatio:false, cutout:'75%',
-                              plugins:{ legend:{display:false}, tooltip:{ backgroundColor:colors.tooltipBg, titleColor:colors.tooltipFg, bodyColor:colors.tooltipFg, titleFont:{family:'Inter',size:13}, bodyFont:{family:'Inter',size:14,weight:'bold'}, padding:12, cornerRadius:8 } } }
+                              plugins:{ legend:{display:true,position:'bottom',labels:{color:tokenColor('--t-ink-soft'),usePointStyle:true}}, tooltip:{ backgroundColor:colors.tooltipBg, titleColor:colors.tooltipFg, bodyColor:colors.tooltipFg, titleFont:{family:'Inter',size:13}, bodyFont:{family:'Inter',size:14,weight:'bold'}, padding:12, cornerRadius:8 } } }
                 });
 
                 const observer = new MutationObserver(() => {
                     const nc = getThemeColors();
                     if (c1) {
                         c1.data.datasets[0].borderColor = nc.borderColor;
+                        c1.options.plugins.legend.labels.color = tokenColor('--t-ink-soft');
                         c1.options.plugins.tooltip.backgroundColor = nc.tooltipBg;
                         c1.options.plugins.tooltip.titleColor = nc.tooltipFg;
                         c1.options.plugins.tooltip.bodyColor = nc.tooltipFg;

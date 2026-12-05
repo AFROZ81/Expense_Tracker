@@ -1,180 +1,99 @@
 @model IEnumerable<ExpenseTracker.Models.ViewModels.MonthlySummaryViewModel>
 @using System.Globalization
-
 @{
     ViewData["Title"] = "Monthly Summary";
     int selectedMonth = ViewBag.Month;
     int selectedYear = ViewBag.Year;
-    decimal grandTotal = Model.Any() ? Model.Sum(x => x.TotalAmount) : 0;
+    var categories = Model.OrderByDescending(x => x.TotalAmount).ToList();
+    decimal total = categories.Sum(x => x.TotalAmount);
+    var leading = categories.FirstOrDefault();
+    var monthName = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(selectedMonth);
 }
-
 <style>
-    
-    .ms-page { animation:pageIn 0.45s ease-out; }
-    @@keyframes pageIn { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
-
-    /* Hero */
-    .ms-hero { background:var(--brand-gradient); border-radius:24px; padding:36px 40px; color:white; margin-bottom:24px; box-shadow:0 16px 40px rgba(var(--t-accent-rgb),0.2); display:flex; justify-content:space-between; align-items:center; position:relative; overflow:hidden; }
-    .ms-hero::after { content:''; position:absolute; width:260px; height:260px; background:rgba(255,255,255,0.08); border-radius:50%; top:-130px; right:-80px; }
-    .ms-hero .label { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; opacity:0.7; }
-    .ms-hero .amount { font-size:2.5rem; font-weight:800; letter-spacing:-0.04em; margin-top:6px; }
-    .ms-hero .badge-pill { display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.15); padding:6px 16px; border-radius:20px; font-size:0.78rem; font-weight:600; margin-top:12px; }
-
-    /* Filter */
-    .ms-filter { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px 28px; margin-bottom:24px; box-shadow:0 4px 16px rgba(0,0,0,0.04); }
-    .filter-row { display:grid; grid-template-columns:5fr 4fr 3fr; gap:16px; align-items:end; }
-    .filter-label { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); margin-bottom:6px; display:block; }
-    .filter-select { width:100%; background:var(--bg); border:1.5px solid var(--border); border-radius:12px; padding:11px 14px 11px 40px; font-weight:600; font-size:0.88rem; color:var(--text-main); appearance:none; outline:none; transition:all 0.22s; font-family:inherit; }
-    .filter-select:focus { border-color:var(--accent); background:var(--card); box-shadow:0 0 0 4px rgba(var(--t-accent-rgb),0.1); }
-    .btn-filter { display:inline-flex; align-items:center; justify-content:center; gap:8px; background:var(--accent); color:white; border:none; padding:12px 20px; border-radius:12px; font-weight:700; font-size:0.88rem; width:100%; transition:all 0.22s; cursor:pointer; box-shadow:0 4px 14px rgba(var(--t-accent-rgb),0.2); font-family:inherit; }
-    .btn-filter:hover { background:var(--accent-hover); transform:translateY(-1px); box-shadow:0 8px 22px rgba(var(--t-accent-rgb),0.3); }
-
-    /* Table card */
-    .ms-table-card { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:24px 28px; box-shadow:0 4px 16px rgba(0,0,0,0.04); }
-    .ms-table { width:100%; border-collapse:separate; border-spacing:0; margin-bottom:0; }
-    .ms-table thead th { background:var(--bg); padding:14px 20px; font-size:0.7rem; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); border:none; }
-    .ms-table thead th:first-child { border-radius:10px 0 0 10px; }
-    .ms-table thead th:last-child { border-radius:0 10px 10px 0; }
-    .ms-table tbody td { padding:18px 20px; border-bottom:1px solid var(--border); vertical-align:middle; }
-    .ms-table tbody tr:last-child td { border-bottom:none; }
-    .ms-table .cat-name { font-weight:700; font-size:0.9rem; color:var(--text-main); }
-    .ms-table .amount-cell { font-weight:800; font-size:0.92rem; color:var(--text-main); text-align:right; }
-    .ms-table .total-row { background:var(--bg); }
-    .ms-table .total-row td { padding:16px 20px; font-weight:800; border-bottom:none; }
-    .ms-table .total-row td:first-child { border-radius:0 0 0 12px; }
-    .ms-table .total-row td:last-child { border-radius:0 0 12px 0; }
-
-    /* Progress */
-    .prog-row { display:flex; align-items:center; gap:14px; }
-    .prog-track { height:8px; background:var(--border); border-radius:8px; flex:1; overflow:hidden; }
-    .prog-fill { height:100%; background:linear-gradient(90deg,var(--accent) 0%,var(--brand-b) 100%); border-radius:8px; transition:width 1s cubic-bezier(0.17,0.67,0.83,0.67); }
-    .prog-pct { font-size:0.78rem; font-weight:700; color:var(--muted); min-width:36px; text-align:right; }
-
-    @@media (max-width:767.98px) {
-        .ms-hero { padding:24px 20px; border-radius:18px; flex-direction:column; align-items:flex-start; gap:12px; }
-        .ms-hero .amount { font-size:2rem; }
-        .filter-row { grid-template-columns:1fr; gap:12px; }
-        .ms-table-card { padding:16px 14px; border-radius:16px; }
-        .ms-table thead th { padding:10px 14px; font-size:0.64rem; }
-        .ms-table tbody td { padding:14px; }
-        .ms-table .cat-name { font-size:0.84rem; }
-        .ms-table .amount-cell { font-size:0.86rem; }
-    }
+    .report { color:var(--text-main); padding:8px 0 36px; }
+    .report-header { display:flex; justify-content:space-between; align-items:end; gap:18px; margin-bottom:24px; flex-wrap:wrap; }
+    .report-eyebrow { color:var(--accent); font-size:.68rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+    .report h1 { font-size:clamp(1.6rem,3vw,2.2rem); letter-spacing:-.045em; font-weight:800; margin:5px 0; }
+    .report-muted { color:var(--muted); font-size:.86rem; margin:0; }
+    .report-period { display:inline-flex; align-items:center; gap:8px; padding:10px 14px; border:1px solid var(--border); background:var(--card); border-radius:12px; font-size:.8rem; font-weight:700; }
+    .report-overview { display:grid; grid-template-columns:2fr 1fr 1fr; gap:14px; margin-bottom:18px; }
+    .report-feature,.report-stat,.report-panel { border:1px solid var(--border); border-radius:20px; background:var(--card); }
+    .report-feature { padding:26px; background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#172033)); color:#fff; border:0; position:relative; overflow:hidden; }
+    .report-feature::after { content:""; position:absolute; width:190px; height:190px; right:-55px; bottom:-105px; border:35px solid rgba(255,255,255,.08); border-radius:50%; pointer-events:none; }
+    .report-feature-label { font-size:.72rem; font-weight:700; opacity:.8; text-transform:uppercase; letter-spacing:.09em; }
+    .report-total { font-size:clamp(2rem,4vw,3rem); font-weight:850; letter-spacing:-.05em; margin:14px 0 8px; overflow-wrap:anywhere; }
+    .report-feature-note { font-size:.8rem; opacity:.8; }
+    .report-stat { padding:22px; display:flex; flex-direction:column; justify-content:space-between; gap:18px; }
+    .report-stat-icon { width:40px; height:40px; display:grid; place-items:center; border-radius:12px; background:var(--accent-soft); color:var(--accent); }
+    .report-stat-label { color:var(--muted); font-size:.74rem; font-weight:600; }
+    .report-stat-value { display:block; font-size:1.22rem; font-weight:800; margin-top:4px; overflow-wrap:anywhere; }
+    .report-layout { display:block; }
+    .report-panel { padding:24px; box-shadow:0 8px 26px rgba(15,23,42,.04); }
+    .report-panel-head { display:flex; justify-content:space-between; align-items:center; gap:12px; padding-bottom:18px; border-bottom:1px solid var(--border); }
+    .report-panel h2 { font-size:1.05rem; font-weight:800; margin:0; }
+    .report-count { border-radius:999px; background:var(--accent-soft); color:var(--accent); padding:6px 10px; font-size:.7rem; font-weight:700; white-space:nowrap; }
+    .report-category { display:grid; grid-template-columns:38px minmax(0,1fr) auto; align-items:center; gap:14px; padding:18px 0; border-bottom:1px solid var(--border); }
+    .report-category:last-child { border:0; padding-bottom:0; }
+    .report-rank { display:grid; place-items:center; width:38px; height:38px; border-radius:12px; background:var(--bg); color:var(--accent); font-weight:800; font-size:.75rem; }
+    .report-category-name { font-weight:750; font-size:.9rem; overflow-wrap:anywhere; }
+    .report-category-meta { display:flex; justify-content:space-between; gap:10px; margin-top:8px; align-items:center; }
+    .report-track { height:6px; background:var(--border); border-radius:999px; flex:1; overflow:hidden; }
+    .report-fill { height:100%; background:var(--accent); border-radius:999px; }
+    .report-percent { font-size:.72rem; color:var(--muted); min-width:42px; text-align:right; }
+    .report-amount { text-align:right; font-weight:800; font-size:.9rem; white-space:nowrap; }
+    .report-filter label { display:block; margin:18px 0 7px; font-size:.7rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+    .report-filter select { width:100%; min-height:46px; padding:0 12px; border:1px solid var(--border); border-radius:12px; background:var(--bg); color:var(--text-main); }
+    .report-filter select:focus-visible,.report-filter button:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+    .report-filter button { width:100%; min-height:46px; margin-top:18px; border:0; border-radius:12px; background:var(--accent); color:#fff; font-weight:750; }
+    .report-panel-head { flex-wrap:wrap; }
+    .report-filter { display:flex; align-items:end; gap:8px; flex-wrap:wrap; }
+    .report-filter label { margin:0 0 5px; }
+    .report-filter select { min-height:40px; width:auto; min-width:110px; }
+    .report-filter button { width:auto; min-height:40px; margin:0; padding:0 16px; }
+    .report-empty { padding:50px 12px; text-align:center; }
+    .report-empty-icon { width:58px; height:58px; display:grid; place-items:center; margin:0 auto 14px; background:var(--accent-soft); color:var(--accent); border-radius:18px; }
+    @@media(max-width:850px) { .report-overview { grid-template-columns:1fr 1fr; } .report-feature { grid-column:1/-1; } .report-layout { grid-template-columns:1fr; } .report-filter-panel { grid-row:1; } }
+    @@media(max-width:480px) { .report-panel { padding:18px; } .report-category { grid-template-columns:32px minmax(0,1fr) auto; gap:9px; } .report-rank { width:32px; height:32px; } .report-amount { font-size:.78rem; } }
 </style>
-
-<div class="ms-page">
-    <div class="d-flex justify-content-between align-items-center mb-4" style="gap:16px;flex-wrap:wrap">
-        <div>
-            <h1 style="font-size:1.35rem;font-weight:800;color:var(--text-main);margin:0">Monthly Report</h1>
-            <p style="font-size:0.84rem;color:var(--muted);margin:4px 0 0">In-depth analysis for @CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(selectedMonth) @selectedYear</p>
-        </div>
-    </div>
-
-    <!-- Hero -->
-    <div class="ms-hero">
-        <div>
-            <span class="label">Monthly Total Expenditure</span>
-            <div class="amount">₹@grandTotal.ToString("N2")</div>
-            <span class="badge-pill"><i data-lucide="calendar-days" style="width:14px;height:14px"></i> @CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(selectedMonth) Statement</span>
-        </div>
-        <div class="d-none d-md-block"><i data-lucide="pie-chart" style="width:72px;height:72px;opacity:0.25"></i></div>
-    </div>
-
-    <!-- Filter -->
-    <div class="ms-filter">
-        <form method="get" asp-action="MonthlySummary">
-            <div class="filter-row">
-                <div>
-                    <label class="filter-label">Statement Month</label>
-                    <div class="position-relative">
-                        <i data-lucide="calendar" class="position-absolute translate-middle-y top-50 start-0 ms-3 text-muted" style="width:16px;height:16px"></i>
-                        <select name="month" class="filter-select">
-                            @for (int m = 1; m <= 12; m++)
-                            {
-                                <option value="@m" selected="@(m == selectedMonth)">@CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)</option>
-                            }
-                        </select>
-                    </div>
-                </div>
-                <div>
-                    <label class="filter-label">Accounting Year</label>
-                    <div class="position-relative">
-                        <i data-lucide="hash" class="position-absolute translate-middle-y top-50 start-0 ms-3 text-muted" style="width:16px;height:16px"></i>
-                        <select name="year" class="filter-select">
-                            @for (int y = DateTime.Now.Year - 5; y <= DateTime.Now.Year + 1; y++)
-                            {
-                                <option value="@y" selected="@(y == selectedYear)">@y</option>
-                            }
-                        </select>
-                    </div>
-                </div>
-                <div>
-                    <button type="submit" class="btn-filter"><i data-lucide="refresh-cw" style="width:15px;height:15px"></i> Update View</button>
-                </div>
+<div class="report">
+    <header class="report-header">
+        <div><div class="report-eyebrow">Your spending, clearly</div><h1>Monthly summary</h1></div>
+        <div class="report-period"><i data-lucide="calendar-days" style="width:16px;height:16px;color:var(--accent)"></i> @monthName @selectedYear</div>
+    </header>
+    <section class="report-overview" aria-label="Monthly overview">
+        <div class="report-feature"><div class="report-feature-label">Total expenditure</div><div class="report-total">₹@total.ToString("N2")</div><div class="report-feature-note">Your spending in @monthName @selectedYear</div></div>
+        <div class="report-stat"><div class="report-stat-icon"><i data-lucide="layers" style="width:19px;height:19px"></i></div><div><span class="report-stat-label">Spending categories</span><strong class="report-stat-value">@categories.Count</strong></div></div>
+        <div class="report-stat"><div class="report-stat-icon"><i data-lucide="trending-up" style="width:19px;height:19px"></i></div><div><span class="report-stat-label">Largest category</span><strong class="report-stat-value">@(leading?.CategoryName ?? "—")</strong></div></div>
+    </section>
+    <div class="report-layout">
+        <section class="report-panel">
+            <div class="report-panel-head">
+                <div><h2>Spending breakdown</h2><p class="report-muted">Your expenses by category · @categories.Count @(categories.Count == 1 ? "category" : "categories")</p></div>
+                <form class="report-filter" method="get" asp-action="MonthlySummary">
+                    <div><label for="reportMonth">Month</label><select id="reportMonth" name="month">@for (int m = 1; m <= 12; m++) { <option value="@m" selected="@(m == selectedMonth)">@CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)</option> }</select></div>
+                    <div><label for="reportYear">Year</label><select id="reportYear" name="year">@for (int y = DateTime.Now.Year - 5; y <= DateTime.Now.Year + 1; y++) { <option value="@y" selected="@(y == selectedYear)">@y</option> }</select></div>
+                    <button type="submit">View report</button>
+                </form>
             </div>
-        </form>
-    </div>
-
-    <!-- Data Table -->
-    <div class="ms-table-card">
-        <div class="d-flex justify-content-between align-items-center mb-3" style="flex-wrap:wrap;gap:8px">
-            <h5 style="font-size:1rem;font-weight:800;color:var(--text-main);margin:0">Spending Distribution</h5>
-            <span style="font-size:0.78rem;color:var(--muted);font-weight:600">@Model.Count() Categories</span>
-        </div>
-
-        <div class="table-responsive">
-            <table class="ms-table">
-                <thead>
-                    <tr>
-                        <th style="width:35%">Category</th>
-                        <th style="width:40%">Usage</th>
-                        <th style="text-align:right">Amount</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (!Model.Any())
-                    {
-                        <tr>
-                            <td colspan="3" style="text-align:center;padding:40px 16px">
-                                <i data-lucide="layers" style="width:36px;height:36px;color:var(--border)" class="mb-2"></i><br>
-                                <span style="font-weight:700;color:var(--text-main)">No Data Available</span><br>
-                                <span style="font-size:0.82rem;color:var(--muted)">Try selecting a different month or year.</span>
-                            </td>
-                        </tr>
-                    }
-                    else
-                    {
-                        foreach (var item in Model)
-                        {
-                            var percent = grandTotal > 0 ? (int)((item.TotalAmount / grandTotal) * 100) : 0;
-                            <tr>
-                                <td><span class="cat-name">@item.CategoryName</span></td>
-                                <td>
-                                    <div class="prog-row">
-                                        <div class="prog-track"><div class="prog-fill" style="width:0%" data-width="@percent%"></div></div>
-                                        <span class="prog-pct">@percent%</span>
-                                    </div>
-                                </td>
-                                <td class="amount-cell">₹@item.TotalAmount.ToString("N2")</td>
-                            </tr>
-                        }
-                        <tr class="total-row">
-                            <td style="font-size:0.78rem;text-transform:uppercase;color:var(--muted);font-weight:800">Total Monthly Expense</td>
-                            <td></td>
-                            <td style="text-align:right;font-size:1.1rem;font-weight:800;color:var(--accent)">₹@grandTotal.ToString("N2")</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+            @if (categories.Count == 0)
+            {
+                <div class="report-empty"><div class="report-empty-icon"><i data-lucide="chart-pie"></i></div><strong>No expenses for this period</strong><p class="report-muted">Choose another month or add an expense to see your breakdown.</p></div>
+            }
+            else
+            {
+                var rank = 0;
+                foreach (var item in categories)
+                {
+                    rank++;
+                    var percentage = total > 0 ? Math.Clamp(item.TotalAmount / total * 100, 0m, 100m) : 0m;
+                    <div class="report-category">
+                        <div class="report-rank">@rank.ToString("D2")</div>
+                        <div><div class="report-category-name">@item.CategoryName</div><div class="report-category-meta"><div class="report-track"><div class="report-fill" style="width:@percentage.ToString("0.##", CultureInfo.InvariantCulture)%"></div></div><span class="report-percent">@percentage.ToString("0.#")%</span></div></div>
+                        <div class="report-amount">₹@item.TotalAmount.ToString("N2")</div>
+                    </div>
+                }
+            }
+        </section>
     </div>
 </div>
-
-@section Scripts {
-    <script>
-        $(function() {
-            lucide.createIcons();
-            setTimeout(() => { $('.prog-fill').each(function(){ $(this).css('width', $(this).data('width')); }); }, 300);
-        });
-    </script>
-}
+@section Scripts { <script>$(function(){ lucide.createIcons(); });</script> }

@@ -15,5 +15,12 @@ namespace ExpenseTracker.Models.ViewModels
         public List<MonthlySummaryViewModel> CategorySummary { get; set; } = new();
         public List<BudgetStatusViewModel> BudgetSummary { get; set; } = new();
         public List<Account> Accounts { get; set; } = new();
+        public List<DailyExpenseViewModel> DailyExpenses { get; set; } = new();
+    }
+
+    public class DailyExpenseViewModel
+    {
+        public DateTime Date { get; set; }
+        public decimal Total { get; set; }
     }
 }

@@ -70,6 +70,38 @@
     .modal-btn-del:hover { background:#dc2626; transform:translateY(-1px); box-shadow:0 8px 20px rgba(239,68,68,0.25); color:white; }
     .modal-btn-cancel { background:var(--bg); color:var(--muted); border:1px solid var(--border); padding:12px 28px; border-radius:12px; font-weight:700; transition:all 0.2s; }
     .modal-btn-cancel:hover { background:var(--border); color:var(--text-main); }
+    .budget-modal .modal-content { position:relative; border:1px solid color-mix(in srgb,var(--accent) 16%,var(--border)); border-radius:30px; background:var(--card); overflow:hidden; box-shadow:0 30px 90px rgba(2,8,23,.34); }
+    .budget-modal .modal-content::before { content:""; position:absolute; inset:0 0 auto; height:5px; z-index:2; background:var(--accent); }
+    .budget-modal .modal-header { padding:28px 28px 18px; border:0; background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 10%,var(--card)),var(--card) 68%); }
+    .budget-modal .modal-title { font-size:1.25rem; font-weight:800; color:var(--text-main); }
+    .budget-modal .modal-body { padding:8px 28px 24px; }
+    .budget-modal .modal-footer { padding:16px 28px 28px; border-top:1px solid var(--border); gap:10px; }
+    .budget-modal .modal-action { min-height:46px; border:0; border-radius:14px; padding:0 22px; font-weight:700; }
+    .budget-modal .modal-action.primary { color:#fff; background:var(--accent); }
+    .budget-modal .modal-action.secondary { color:var(--row-text-strong); background:var(--bg); border:1px solid var(--border); }
+    .budget-modal .modal-action.danger { color:#fff; background:var(--danger); }
+    .budget-modal .modal-footer .modal-action { flex:1; height:40px; min-height:40px; padding:0 14px; border-radius:12px; font-size:.8rem; display:inline-flex; align-items:center; justify-content:center; }
+    .budget-modal .modal-footer .modal-action.primary { background:var(--accent); color:#fff; }
+    .budget-modal .modal-footer .modal-action.secondary { background:var(--bg); color:var(--row-text-strong); border:1px solid var(--border); }
+    .budget-modal .modal-footer .modal-action.danger { background:var(--danger); color:#fff; }
+    .budget-view-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .budget-view-grid > div { padding:14px; border:1px solid var(--border); border-radius:15px; background:var(--bg); }
+    .budget-view-grid span { display:block; margin-bottom:5px; font-size:.64rem; text-transform:uppercase; letter-spacing:.08em; font-weight:700; color:var(--muted); }
+    .budget-view-grid strong { color:var(--row-text-strong); font-size:.94rem; }
+    .btn-view-budget { cursor:pointer; }
+    .btn-view-budget:focus-visible { outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent); outline-offset:3px; }
+    .budget-modal .modal-content { position:relative; border:1px solid color-mix(in srgb,var(--accent) 16%,var(--border)); border-radius:30px; background:var(--card); overflow:hidden; box-shadow:0 30px 90px rgba(2,8,23,.34); }
+    .budget-modal .modal-content::before { content:""; position:absolute; inset:0 0 auto; height:5px; z-index:2; background:var(--accent); }
+    .budget-modal .modal-header { padding:28px 28px 18px; border:0; background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 10%,var(--card)),var(--card) 68%); }
+    .budget-modal .modal-title { font-size:1.25rem; font-weight:800; color:var(--text-main); letter-spacing:-.03em; }
+    .budget-modal .modal-body { padding:8px 28px 24px; }
+    .budget-modal .modal-footer { padding:16px 28px 28px; border-top:1px solid var(--border); gap:10px; }
+    .budget-modal .form-label { display:block; margin:0 0 7px; font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+    .budget-modal .form-control,.budget-modal .form-select { min-height:46px; border-radius:13px; border:1px solid var(--border); background:var(--bg); color:var(--text-main); font-weight:600; }
+    .budget-modal .form-control:focus,.budget-modal .form-select:focus { border-color:var(--accent); box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 14%,transparent); }
+    .budget-modal .modal-action { min-height:46px; border:0; border-radius:14px; padding:0 22px; font-weight:700; }
+    .budget-modal .modal-action.primary { color:#fff; background:var(--accent); box-shadow:0 6px 18px rgba(var(--t-accent-rgb),.22); }
+    .budget-modal .modal-action.secondary { color:var(--row-text-strong); background:var(--bg); border:1px solid var(--border); }
 
     @@media (max-width:767.98px) {
         .bud-header { flex-direction:column; align-items:stretch; margin-bottom:18px; }
@@ -85,10 +117,10 @@
 <div class="bud-page">
     <div class="bud-header">
         <div>
+            <div class="page-kicker">Plan with purpose</div>
             <h1>Budget Planning</h1>
-            <p>Set limits for your categories and stay on track with savings.</p>
         </div>
-        <a asp-action="Create" class="btn-add"><i data-lucide="plus-circle" style="width:18px;height:18px"></i> Create Budget</a>
+        <a asp-action="Create" class="btn-add">Create Budget</a>
     </div>
 
     <div class="bud-grid">
@@ -114,7 +146,7 @@
                 if (percent >= 100) { barColor = "var(--danger)"; statusText = "Over Budget"; statusIcon = "alert-octagon"; statusClass = "over"; }
                 else if (percent >= 80) { barColor = "var(--warning)"; statusText = "Near Limit"; statusIcon = "alert-triangle"; statusClass = "warn"; }
 
-                <div class="bud-card">
+                <div class="bud-card btn-view-budget" role="button" tabindex="0" data-id="@budget.Id" data-category="@budget.CategoryId" data-category-name="@(budget.Category?.Name ?? "General")" data-amount="@budget.Amount" data-actual="@actual" data-month="@budget.Month" data-year="@budget.Year" data-percent="@percent" data-remaining="@remaining" data-status="@statusText">
                     <div class="bud-card-top">
                         <div>
                             <span class="bud-period">@months[budget.Month - 1] @budget.Year</span>
@@ -143,17 +175,50 @@
                         <span class="bud-pct" style="color:@barColor">@percent.ToString("N0")%</span>
                     </div>
 
-                    <div class="bud-actions" style="margin-top:14px">
-                        <a asp-action="Edit" asp-route-id="@budget.Id" class="bud-act-btn edit">
-                            <i data-lucide="pencil" style="width:13px;height:13px"></i> Adjust
-                        </a>
-                        <a href="#" class="bud-act-btn delete btn-delete-budget-trigger" data-id="@budget.Id">
-                            <i data-lucide="trash-2" style="width:13px;height:13px"></i> Remove
-                        </a>
-                    </div>
                 </div>
             }
         }
+    </div>
+</div>
+
+<div class="modal fade budget-modal" id="viewBudgetModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Budget Details</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body"><div class="budget-view-grid">
+        <div><span>Category</span><strong id="viewBudgetCategory"></strong></div><div><span>Period</span><strong id="viewBudgetPeriod"></strong></div>
+        <div><span>Spent</span><strong id="viewBudgetActual"></strong></div><div><span>Budget limit</span><strong class="view-display" id="viewBudgetAmount"></strong><input class="form-control view-edit" id="editBudgetAmount" type="number" step="0.01" style="display:none"></div>
+        <div><span>Remaining</span><strong id="viewBudgetRemaining"></strong></div><div><span>Status</span><strong id="viewBudgetStatus"></strong></div>
+    </div></div>
+    <div class="modal-footer"><button type="button" class="modal-action secondary" id="viewBudgetClose">Close</button><button type="button" class="modal-action primary" id="viewBudgetEdit">Edit</button><button type="button" class="modal-action primary" id="viewBudgetSave" style="display:none">Save</button><button type="button" class="modal-action secondary" id="viewBudgetCancel" style="display:none">Cancel</button><button type="button" class="modal-action danger" id="viewBudgetDelete">Delete</button></div>
+</div></div></div>
+
+<div class="modal fade budget-modal" id="createBudgetModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title"><i data-lucide="target" style="width:19px;height:19px;vertical-align:-3px;color:var(--accent)"></i> Set New Budget</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <form asp-action="Create">
+                <div class="modal-body">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small fw-bold mb-3"></div>
+                    <label class="form-label" for="createCategoryId">Expense Category</label>
+                    <select class="form-select mb-3" id="createCategoryId" name="CategoryId" asp-items="ViewBag.CategoryList"><option value="">Choose category</option></select>
+                    <label class="form-label" for="createAmount">Monthly Limit</label>
+                    <input class="form-control mb-3" id="createAmount" name="Amount" type="number" step="0.01" placeholder="0.00" />
+                    <div class="row g-3"><div class="col-6"><label class="form-label" for="createMonth">Month</label><select class="form-select" id="createMonth" name="Month">@for (var i=1;i<=12;i++){<option value="@i" selected="@(i == DateTime.Now.Month)">@System.Globalization.DateTimeFormatInfo.InvariantInfo.GetMonthName(i)</option>}</select></div><div class="col-6"><label class="form-label" for="createYear">Year</label><input class="form-control" id="createYear" name="Year" type="number" value="@DateTime.Now.Year" /></div></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="modal-action secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="modal-action primary">Create Budget</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade budget-modal" id="editBudgetModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title"><i data-lucide="edit-3" style="width:19px;height:19px;vertical-align:-3px;color:var(--accent)"></i> Adjust Budget</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <form asp-action="Edit">
+                <div class="modal-body"><input type="hidden" id="editId" name="Id" /><input type="hidden" id="editCategoryId" name="CategoryId" /><input type="hidden" id="editMonth" name="Month" /><input type="hidden" id="editYear" name="Year" /><label class="form-label" for="editAmount">Monthly Limit</label><input class="form-control" id="editAmount" name="Amount" type="number" step="0.01" placeholder="0.00" /></div>
+                <div class="modal-footer"><button type="button" class="modal-action secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="modal-action primary">Save Adjustments</button></div>
+            </form>
+        </div>
     </div>
 </div>
 
@@ -177,9 +242,34 @@
     <script>
         $(function() {
             lucide.createIcons();
-            $('.btn-delete-budget-trigger').on('click', function(e) {
-                e.preventDefault();
-                $('#confirmDeleteBudgetBtn').attr('href', `/Budget/Delete/${$(this).data('id')}`);
+            $('.btn-add').attr('href','#').attr('data-bs-toggle','modal').attr('data-bs-target','#createBudgetModal');
+            var selectedBudget;
+            $('.btn-view-budget').on('click keydown', function(e) {
+                if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+                if (e.type === 'keydown') e.preventDefault();
+                selectedBudget = $(this);
+                var b = selectedBudget, money = function(v) { return '₹' + Number(v).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}); };
+                $('#viewBudgetCategory').text(b.data('category-name')); $('#viewBudgetPeriod').text(new Date(2000, Number(b.data('month')) - 1, 1).toLocaleString('en', {month:'long'}) + ' ' + b.data('year'));
+                $('#viewBudgetActual').text(money(b.data('actual'))); $('#viewBudgetAmount').text(money(b.data('amount'))); $('#viewBudgetRemaining').text(money(Math.abs(b.data('remaining'))) + (Number(b.data('remaining')) < 0 ? ' over' : ' left')); $('#viewBudgetStatus').text(b.data('status') + ' · ' + Number(b.data('percent')).toFixed(0) + '%');
+                $('#editBudgetAmount').val(String(b.attr('data-amount')));
+                $('.view-display').show(); $('.view-edit').hide(); $('#viewBudgetClose,#viewBudgetEdit,#viewBudgetDelete').show(); $('#viewBudgetSave,#viewBudgetCancel').hide();
+                new bootstrap.Modal(document.getElementById('viewBudgetModal')).show();
+            });
+            $('#viewBudgetEdit').on('click', function() {
+                var b = selectedBudget;
+                $('.view-display').hide(); $('.view-edit').show(); $('#viewBudgetEdit,#viewBudgetDelete,#viewBudgetClose').hide(); $('#viewBudgetSave,#viewBudgetCancel').show();
+            });
+            $('#viewBudgetCancel').on('click', function() { $('.view-display').show(); $('.view-edit').hide(); $('#viewBudgetEdit,#viewBudgetDelete,#viewBudgetClose').show(); $('#viewBudgetSave,#viewBudgetCancel').hide(); });
+            $('#viewBudgetClose').on('click', function() { bootstrap.Modal.getInstance(document.getElementById('viewBudgetModal')).hide(); });
+            $('#viewBudgetSave').on('click', function() {
+                var b = selectedBudget, formData = new FormData();
+                formData.append('Id', b.data('id')); formData.append('CategoryId', b.data('category')); formData.append('Amount', $('#editBudgetAmount').val()); formData.append('Month', b.data('month')); formData.append('Year', b.data('year'));
+                var token = $('input[name="__RequestVerificationToken"]').val(); if (token) formData.append('__RequestVerificationToken', token);
+                fetch('/Budget/Edit', { method:'POST', body:formData, headers:{'X-Requested-With':'XMLHttpRequest'} }).then(function(response) { if (response.ok) location.reload(); else alert('Failed to save changes. Please try again.'); }).catch(function(){ alert('Failed to save changes. Please try again.'); });
+            });
+            $('#viewBudgetDelete').on('click', function() {
+                bootstrap.Modal.getInstance(document.getElementById('viewBudgetModal')).hide();
+                $('#confirmDeleteBudgetBtn').attr('href', '/Budget/Delete/' + selectedBudget.data('id'));
                 new bootstrap.Modal(document.getElementById('deleteBudgetModal')).show();
             });
         });

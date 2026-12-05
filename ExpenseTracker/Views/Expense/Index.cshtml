@@ -554,12 +554,17 @@
         .exp-row-actions { width:100%; justify-content:flex-end; margin-top:4px; }
     }
 </style>
+<style>
+    .modal-content::before { background: var(--accent) !important; }
+    .view-sub { display: none !important; }
+</style>
+<style>.modal-backdrop.show{opacity:.72;background:#08111f}.modal-dialog{max-width:min(92vw,520px)!important}.modal-content{position:relative;border:1px solid color-mix(in srgb,var(--accent) 16%,var(--border));border-radius:30px!important;background:var(--card)!important;overflow:hidden;box-shadow:0 30px 90px rgba(2,8,23,.34)}.modal-content:before{content:"";position:absolute;inset:0 0 auto;height:5px;z-index:2;background:linear-gradient(90deg,var(--accent),var(--t-accent-alt,#22c55e),#38bdf8)}.view-header{padding:30px 28px 18px!important;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 10%,var(--card)),var(--card) 68%)}.view-title{font-size:1.3rem!important;letter-spacing:-.035em!important}.view-grid{padding:20px 28px 26px!important;gap:16px!important}.view-field{padding:13px 14px;border:1px solid color-mix(in srgb,var(--border) 72%,transparent);border-radius:16px;background:color-mix(in srgb,var(--bg) 62%,transparent)}.view-field .form-select,.view-field .form-control{min-height:44px;border-radius:13px!important;background:var(--card)!important}.view-field .form-select:focus,.view-field .form-control:focus{border-color:var(--accent)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 14%,transparent)!important}.view-actions{padding:18px 28px 28px!important;gap:12px!important;background:color-mix(in srgb,var(--bg) 34%,transparent)}.view-actions .btn,.del-btn{min-height:48px;border-radius:15px!important}.del-modal-body{padding:38px 30px 28px!important}.del-modal-icon{width:68px!important;height:68px!important;border-radius:22px!important;box-shadow:0 14px 30px rgba(239,68,68,.18)!important}.del-modal-title{font-size:1.35rem!important}</style>
 
 <div class="exp-page">
     <div class="exp-header">
         <div>
+            <div class="page-kicker">Every expense, in one place</div>
             <h1>Transaction History</h1>
-            <p>Track every penny you spend — organized by category.</p>
         </div>
         <div class="header-actions">
             <button type="button" class="btn-add add-expense-btn">
@@ -615,7 +620,7 @@
                 <div class="empty-icon"><i data-lucide="inbox" style="width:28px;height:28px"></i></div>
                 <h5>No Expenses Recorded</h5>
                 <p>Your transaction list is currently empty.</p>
-<button type="button" class="btn-add add-expense-btn"><i data-lucide="plus" style="width:18px;height:18px"></i> Add First Expense</button>
+                <button type="button" class="btn-add add-expense-btn"><i data-lucide="plus" style="width:18px;height:18px"></i> Add First Expense</button>
             </div>
         }
         else
@@ -746,7 +751,7 @@
                         </div>
                     </div>
 
-                    <div class="view-field">
+                    <div class="view-field" style="grid-column:1/-1;">
                         <div class="view-label">Description</div>
                         <div class="view-display" id="viewDescDisplay">-</div>
                         <div class="view-edit" style="display:none;">

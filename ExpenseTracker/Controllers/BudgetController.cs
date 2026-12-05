@@ -40,6 +40,7 @@ namespace ExpenseTracker.Controllers
                 ViewData[$"Actual_{budget.Id}"] = actualSpending;
             }
 
+            ViewBag.CategoryList = new SelectList(_context.Categories.Where(c => c.IsActive && c.UserId == UserId), "Id", "Name");
             return View(budgets);
         }
 

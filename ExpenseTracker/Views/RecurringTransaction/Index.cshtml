@@ -89,10 +89,10 @@
 <div class="rec-page">
     <div class="rec-hero">
         <div>
+            <div class="page-kicker" style="color:#fff;opacity:.8">Put your finances on autopilot</div>
             <h1>Recurring Rules</h1>
-            <p>Automate daily, weekly, or monthly incomes and expenses so your tracking stays current without manual entry.</p>
         </div>
-        <a asp-action="Create" class="btn-add"><i data-lucide="plus" style="width:18px;height:18px"></i> New Rule</a>
+        <a asp-action="Create" class="btn-add">New Rule</a>
     </div>
 
     <div class="rec-grid">
@@ -102,7 +102,7 @@
                 <div class="empty-icon"><i data-lucide="refresh-cw" style="width:28px;height:28px"></i></div>
                 <h5>No Automations Yet</h5>
                 <p>Create your first recurring rule to automate scheduled entries.</p>
-                <a asp-action="Create" class="btn-add"><i data-lucide="plus" style="width:18px;height:18px"></i> Create First Rule</a>
+                <a asp-action="Create" class="btn-add">Create First Rule</a>
             </div>
         }
         else
@@ -115,16 +115,13 @@
                 var stateClass = item.IsActive ? "active" : "paused";
                 var stateText = item.IsActive ? "Active" : "Paused";
 
-                <div class="rec-card">
+                <div class="rec-card" role="button" tabindex="0" data-id="@item.Id" data-description="@item.Description" data-amount="@item.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-frequency="@item.Frequency" data-account="@item.Account?.Name" data-status="@stateText" data-type="@item.Type" data-start="@item.StartDate.ToString("dd MMM yyyy")">
                     <div class="rec-card-top">
                         <div class="rec-type-icon @iconClass">
                             <i data-lucide="@iconName" style="width:22px;height:22px"></i>
                         </div>
                         <div class="rec-card-actions">
                             <span class="rec-status @stateClass">@stateText</span>
-                            <button type="button" class="rec-del-btn btn-delete-rule-trigger" data-id="@item.Id" title="Delete Rule">
-                                <i data-lucide="trash-2" style="width:16px;height:16px"></i>
-                            </button>
                         </div>
                     </div>
 
@@ -150,6 +147,46 @@
     </div>
 </div>
 
+<style>
+    .rec-card { cursor:pointer; }
+    .rec-modal .modal-content,.del-modal .modal-content { border-radius:26px; background:var(--card); color:var(--text-main); overflow:hidden; border:1px solid var(--border); }
+    .rec-modal .modal-content::before,.del-modal .modal-content::before { content:""; height:5px; background:var(--accent); display:block; }
+    .rec-modal .modal-header { border:0; padding:24px 26px 12px; }
+    .rec-modal .modal-title { font-weight:800; font-size:1.2rem; }
+    .rec-modal .modal-body { padding:12px 26px 24px; }
+    .rec-modal .modal-footer { display:flex; flex-wrap:nowrap; gap:10px; padding:16px 26px 24px; border-color:var(--border); }
+    .rec-modal .modal-footer button { flex:1; min-height:44px; border-radius:12px; font-weight:700; border:1px solid var(--border); background:var(--bg); color:var(--text-main); }
+    .rec-modal .modal-footer .primary { background:var(--accent); color:white; border:0; }
+    .rec-modal .modal-footer .danger { background:var(--danger); color:white; border:0; }
+    .rec-modal label { font-size:.7rem; font-weight:700; color:var(--muted); margin-bottom:5px; text-transform:uppercase; }
+    .rec-modal .form-control,.rec-modal .form-select { background-color:var(--bg); color:var(--text-main); border-color:var(--border); border-radius:12px; min-height:44px; }
+    .rec-details { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .rec-details div { background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:12px; overflow-wrap:anywhere; }
+    .rec-details span { display:block; color:var(--muted); font-size:.7rem; text-transform:uppercase; }
+</style>
+<div class="modal fade rec-modal" id="createRuleModal" tabindex="-1" aria-labelledby="createRuleTitle" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title" id="createRuleTitle">New recurring rule</h2></div>
+    <form asp-action="Create" method="post" id="createRuleForm">
+        <div class="modal-body"><div id="ruleError" class="text-danger mb-2" role="alert"></div>
+            <div class="row g-3">
+                <div class="col-6"><label for="ruleType">Type</label><select id="ruleType" name="Type" class="form-select" asp-items="Html.GetEnumSelectList<ExpenseTracker.Models.Entities.TransactionType>()"></select></div>
+                <div class="col-6"><label for="ruleFrequency">Frequency</label><select id="ruleFrequency" name="Frequency" class="form-select" asp-items="Html.GetEnumSelectList<ExpenseTracker.Models.Entities.Frequency>()"></select></div>
+                <div class="col-12"><label for="ruleDescription">Description</label><input id="ruleDescription" name="Description" class="form-control" required /></div>
+                <div class="col-12"><label for="ruleAmount">Amount</label><input id="ruleAmount" name="Amount" type="number" min="0.01" step="0.01" class="form-control" required /></div>
+                <div class="col-6"><label for="ruleExpenseCategory">Expense category</label><select id="ruleExpenseCategory" name="ExpenseCategoryId" class="form-select" asp-items="ViewBag.ExpenseCategoryList"></select></div>
+                <div class="col-6" id="incomeCategoryField" style="display:none"><label for="ruleIncomeCategory">Income category</label><select id="ruleIncomeCategory" name="IncomeCategoryId" class="form-select" asp-items="ViewBag.IncomeCategoryList"></select></div>
+                <div class="col-6"><label for="ruleAccount">Account</label><select id="ruleAccount" name="AccountId" class="form-select" asp-items="ViewBag.AccountList"></select></div>
+                <div class="col-12"><label for="ruleStart">Start date</label><input id="ruleStart" name="StartDate" type="date" value="@DateTime.Now.ToString("yyyy-MM-dd")" class="form-control" required /></div>
+            </div>
+        </div><div class="modal-footer"><button type="button" data-bs-dismiss="modal">Close</button><button type="submit" class="primary">Create Rule</button></div>
+    </form>
+</div></div></div>
+<div class="modal fade rec-modal" id="viewRuleModal" tabindex="-1" aria-labelledby="viewRuleTitle" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title" id="viewRuleTitle">Rule details</h2></div>
+    <div class="modal-body"><div class="rec-details" id="ruleDetails"></div></div>
+    <div class="modal-footer"><button type="button" data-bs-dismiss="modal">Close</button><button type="button" class="danger" id="viewRuleDelete">Delete</button></div>
+</div></div></div>
+
 <div class="modal fade del-modal" id="deleteRuleModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" style="max-width:400px">
         <div class="modal-content">
@@ -170,6 +207,22 @@
     <script>
         $(function() {
             lucide.createIcons();
+            $('.btn-add').on('click', function(e) { e.preventDefault(); bootstrap.Modal.getOrCreateInstance(document.getElementById('createRuleModal')).show(); });
+            $('#ruleType').on('change', function() { var income = this.value === '1'; $('#ruleExpenseCategory').parent().toggle(!income); $('#incomeCategoryField').toggle(income); }).trigger('change');
+            $('#createRuleForm').on('submit', async function(e) {
+                e.preventDefault(); var button = $(this).find('[type=submit]'); button.prop('disabled',true); $('#ruleError').text('');
+                try { var response = await fetch(this.action, {method:'POST',body:new FormData(this),headers:{'X-Requested-With':'XMLHttpRequest'}}); if (!response.ok) { $('#ruleError').text((await response.text()) || 'Unable to create rule.'); } else { location.reload(); } }
+                catch { $('#ruleError').text('Unable to create rule. Please try again.'); }
+                finally { button.prop('disabled',false); }
+            });
+            var currentRule;
+            $('.rec-card').on('click keydown', function(e) {
+                if(e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+                e.preventDefault(); currentRule = $(this); var details = $('#ruleDetails').empty();
+                [['Description','description'],['Type','type'],['Amount','amount'],['Frequency','frequency'],['Account','account'],['Status','status'],['Start date','start']].forEach(function(pair) { var box=$('<div>'); $('<span>').text(pair[0]).appendTo(box); $('<strong>').text(currentRule.attr('data-'+pair[1]) || '—').appendTo(box); details.append(box); });
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('viewRuleModal')).show();
+            });
+            $('#viewRuleDelete').on('click', function() { $('#confirmDeleteRuleBtn').attr('href','/RecurringTransaction/Delete/'+currentRule.data('id')); var view=document.getElementById('viewRuleModal'); view.addEventListener('hidden.bs.modal',function() { bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteRuleModal')).show(); },{once:true}); bootstrap.Modal.getInstance(view).hide(); });
             $('.btn-delete-rule-trigger').on('click', function(e) {
                 e.preventDefault();
                 $('#confirmDeleteRuleBtn').attr('href', `/RecurringTransaction/Delete/${$(this).data('id')}`);

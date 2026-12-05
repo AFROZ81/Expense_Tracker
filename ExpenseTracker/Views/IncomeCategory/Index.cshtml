@@ -1,47 +1,54 @@
-@model IEnumerable<ExpenseTracker.Models.Entities.IncomeCategory>
+﻿@model IEnumerable<ExpenseTracker.Models.Entities.IncomeCategory>
 
 @{
     ViewData["Title"] = "Income Categories";
 }
 
 <style>
-    
+    .view-field .form-select,
+    .view-field .form-control {
+        width: 100%; padding: 8px 12px; border-radius: 10px;
+        border: 1px solid var(--border); background: var(--bg); color: var(--text-main);
+        font-size: 0.9rem; font-weight: 600; box-sizing: border-box;
+    }
+    .view-field .form-select:focus,
+    .view-field .form-control:focus {
+        outline: none; border-color: var(--accent);
+        box-shadow: 0 0 0 3px color-mix(in oklab, var(--t-accent) 20%, transparent);
+    }
+    .view-actions .save { background:var(--success); color:white; border:none; box-shadow:0 4px 14px rgba(16,185,129,0.25); }
+    .view-actions .save:hover { background:#15803d; transform:translateY(-1px); box-shadow:0 8px 20px rgba(16,185,129,0.35); }
+    .view-actions .cancel { background:var(--bg); color:var(--row-text-strong); border:1px solid var(--border); box-shadow:none; }
+    .view-actions .cancel:hover { background:var(--border); transform:translateY(-1px); }
+
     .ic-page { animation:pageIn 0.45s ease-out; }
     @@keyframes pageIn { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
     @@keyframes cardIn { from{opacity:0;transform:translateY(10px) scale(0.98)} to{opacity:1;transform:translateY(0) scale(1)} }
 
-    /* Header */
     .ic-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; gap:16px; flex-wrap:wrap; }
     .ic-header h1 { font-size:1.35rem; font-weight:800; color:var(--text-main); margin:0; letter-spacing:-0.02em; }
     .ic-header p { font-size:0.84rem; color:var(--muted); margin:4px 0 0; }
-    .btn-add { display:inline-flex; align-items:center; gap:8px; background:var(--accent); color:white; border:none; padding:11px 24px; border-radius:12px; font-weight:700; font-size:0.88rem; text-decoration:none; transition:all 0.22s; box-shadow:0 4px 16px rgba(var(--t-accent-alt-rgb),0.2); }
+    .btn-add { display:inline-flex; align-items:center; gap:8px; background:var(--accent); color:white; border:none; padding:11px 24px; border-radius:12px; font-weight:700; font-size:0.88rem; text-decoration:none; transition:all 0.22s; box-shadow:0 4px 16px rgba(var(--t-accent-alt-rgb),0.2); cursor:pointer; }
     .btn-add:hover { background:var(--accent-hover); transform:translateY(-1px); box-shadow:0 8px 24px rgba(var(--t-accent-alt-rgb),0.3); color:white; }
 
-    /* Stats */
     .ic-stats { display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; }
     .ic-stat-chip { display:inline-flex; align-items:center; gap:8px; padding:7px 14px; border-radius:10px; font-size:0.76rem; font-weight:700; background:var(--card); border:1px solid var(--border); }
     .ic-stat-chip .dot { width:8px; height:8px; border-radius:50%; }
     .dot.green { background:var(--accent); box-shadow:0 0 8px rgba(var(--t-accent-alt-rgb),0.4); }
     .dot.gray { background:var(--muted); }
 
-    /* Card Grid */
     .ic-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:14px; }
-
-    /* Category Card */
     .ic-card {
         background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px 20px;
         display:flex; align-items:center; gap:14px; transition:all 0.22s;
-        animation:cardIn 0.35s ease-out both; position:relative; overflow:hidden;
+        animation:cardIn 0.35s ease-out both; position:relative; overflow:hidden; cursor:pointer;
     }
     .ic-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; border-radius:3px 0 0 3px; background:var(--accent); opacity:0; transition:opacity 0.22s; }
     .ic-card:hover { border-color:rgba(var(--t-accent-alt-rgb),0.2); box-shadow:0 6px 20px rgba(0,0,0,0.05); transform:translateY(-2px); }
     .ic-card:hover::before { opacity:1; }
-    .ic-card:nth-child(1){animation-delay:.03s} .ic-card:nth-child(2){animation-delay:.06s} .ic-card:nth-child(3){animation-delay:.09s}
-    .ic-card:nth-child(4){animation-delay:.12s} .ic-card:nth-child(5){animation-delay:.15s} .ic-card:nth-child(6){animation-delay:.18s}
 
     .ic-card-icon { width:44px; height:44px; border-radius:12px; background:var(--accent-soft); color:var(--accent); display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.22s; }
     .ic-card:hover .ic-card-icon { background:var(--accent); color:white; }
-
     .ic-card-body { flex:1; min-width:0; }
     .ic-card-name { font-size:0.95rem; font-weight:700; color:var(--text-main); margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .ic-card-meta { font-size:0.72rem; color:var(--muted); margin-top:3px; display:flex; align-items:center; gap:6px; }
@@ -55,25 +62,41 @@
     .dark .status-dot-label.active { color:#4ade80; }
     .dark .status-dot-label.inactive { color:#94a3b8; }
 
-    .ic-card-actions { display:flex; gap:5px; flex-shrink:0; }
-    .act-btn { width:36px; height:36px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--muted); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.2s; text-decoration:none; }
-    .act-btn:hover { transform:translateY(-1px); }
-    .act-btn.edit:hover { background:var(--accent-soft); color:var(--accent); border-color:rgba(var(--t-accent-alt-rgb),0.25); }
-    .act-btn.delete:hover { background:var(--danger-soft); color:var(--danger); border-color:rgba(239,68,68,0.2); }
-
-    /* Empty */
     .empty-card { grid-column:1/-1; text-align:center; padding:56px 24px; background:var(--card); border:1px dashed var(--border); border-radius:20px; }
     .empty-icon { width:72px; height:72px; border-radius:20px; background:var(--accent-soft); color:var(--accent); display:flex; align-items:center; justify-content:center; margin:0 auto 18px; }
     .empty-card h5 { font-size:1.05rem; font-weight:800; color:var(--text-main); margin:0 0 6px; }
     .empty-card p { font-size:0.84rem; color:var(--muted); margin:0 0 20px; }
 
-    /* Modal */
-    .del-modal .modal-content { border-radius:24px; border:none; box-shadow:0 30px 80px rgba(0,0,0,0.18); background:var(--card); }
-    .del-modal-icon { width:68px; height:68px; border-radius:50%; background:var(--danger-soft); color:var(--danger); display:flex; align-items:center; justify-content:center; margin:0 auto 18px; }
-    .modal-btn-del { background:var(--danger); color:white; border:none; padding:12px 28px; border-radius:12px; font-weight:700; transition:all 0.2s; text-decoration:none; }
-    .modal-btn-del:hover { background:#dc2626; transform:translateY(-1px); box-shadow:0 8px 20px rgba(239,68,68,0.25); color:white; }
-    .modal-btn-cancel { background:var(--bg); color:var(--muted); border:1px solid var(--border); padding:12px 28px; border-radius:12px; font-weight:700; transition:all 0.2s; }
-    .modal-btn-cancel:hover { background:var(--border); color:var(--text-main); }
+    .view-modal .modal-content { border-radius:28px; border:none; box-shadow:0 40px 120px rgba(0,0,0,0.22); background:var(--card); overflow:hidden; }
+    .view-header { padding:24px 24px 0; }
+    .view-title { font-size:1.15rem; font-weight:800; color:var(--text-main); margin:0 0 2px; letter-spacing:-0.01em; }
+    .view-sub { font-size:0.78rem; color:var(--muted); margin:0; }
+    .view-grid { padding:20px 24px 24px; display:grid; grid-template-columns:1fr 1fr; gap:14px 20px; }
+    .view-field { display:flex; flex-direction:column; gap:6px; }
+    .view-label { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); }
+    .view-value { font-size:0.95rem; font-weight:700; color:var(--row-text-strong); }
+    .view-actions { padding:16px 24px 24px; border-top:1px solid var(--border); display:flex; gap:10px; }
+    .view-actions .btn { flex:1; border:none; height:46px; border-radius:14px; font-weight:700; font-size:0.88rem; transition:all 0.2s; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+    .view-actions .edit { background:var(--accent); color:white; box-shadow:0 4px 14px rgba(var(--t-accent-rgb),0.25); }
+    .view-actions .edit:hover { background:var(--accent-hover); transform:translateY(-1px); }
+    .view-actions .delete { background:var(--danger); color:white; box-shadow:0 4px 14px rgba(239,68,68,0.25); }
+    .view-actions .delete:hover { background:#dc2626; transform:translateY(-1px); }
+    .view-actions .close { background:var(--bg); color:var(--muted); border:1px solid var(--border); box-shadow:none; }
+    .view-actions .close:hover { background:var(--border); transform:translateY(-1px); }
+
+    .del-modal .modal-content { border-radius:28px; border:none; box-shadow:0 40px 120px rgba(0,0,0,0.22); background:var(--card); overflow:hidden; }
+    .del-modal-body { padding:32px 32px 24px; text-align:center; }
+    .del-modal-icon-wrap { margin-bottom:20px; }
+    .del-modal-icon { width:56px; height:56px; border-radius:16px; background:linear-gradient(135deg, rgba(239,68,68,0.12), rgba(239,68,68,0.05)); border:1px solid rgba(239,68,68,0.18); color:var(--danger); display:flex; align-items:center; justify-content:center; margin:0 auto; }
+    .del-modal-title { font-size:1.2rem; font-weight:800; color:var(--text-main); margin:0 0 8px; letter-spacing:-0.02em; }
+    .del-modal-desc { font-size:0.88rem; color:var(--muted); margin:0 0 28px; line-height:1.6; }
+    .del-modal-desc strong { color:var(--danger); }
+    .del-modal-actions { display:flex; gap:10px; }
+    .del-btn { flex:1; height:44px; border-radius:12px; font-weight:700; font-size:0.85rem; transition:all 0.2s; display:inline-flex; align-items:center; justify-content:center; border:none; cursor:pointer; }
+    .del-btn-close { background:var(--bg); color:var(--row-text-strong); border:1px solid var(--border); }
+    .del-btn-close:hover { background:var(--border); transform:translateY(-1px); }
+    .del-btn-delete { background:var(--danger); color:white; box-shadow:0 4px 14px rgba(239,68,68,0.25); text-decoration:none; }
+    .del-btn-delete:hover { background:#dc2626; transform:translateY(-1px); color:white; }
 
     @@media (max-width:767.98px) {
         .ic-header { flex-direction:column; align-items:stretch; margin-bottom:18px; }
@@ -81,22 +104,24 @@
         .btn-add { justify-content:center; padding:13px 20px; }
         .ic-grid { grid-template-columns:1fr; gap:10px; }
         .ic-card { padding:14px 16px; gap:12px; border-radius:14px; }
-        .ic-card-icon { width:40px; height:40px; border-radius:10px; }
-        .ic-card-icon svg { width:18px; height:18px; }
-        .ic-card-name { font-size:0.9rem; }
-        .act-btn { width:38px; height:38px; }
-        .empty-card { padding:40px 16px; }
+        .view-grid { grid-template-columns:1fr 1fr; gap:10px 12px; }
+        .view-actions { flex-wrap:nowrap; gap:6px; }
+        .view-actions .btn { flex:1; font-size:0.8rem; }
     }
-    @@media (max-width:400px) { .ic-card-actions { flex-direction:column; gap:4px; } }
 </style>
+<style>
+    .modal-content::before { background: var(--accent) !important; }
+    .view-sub { display: none !important; }
+</style>
+<style>.modal-backdrop.show{opacity:.72;background:#08111f}.modal-dialog{max-width:min(92vw,520px)!important}.modal-content{position:relative;border:1px solid color-mix(in srgb,var(--accent) 16%,var(--border));border-radius:30px!important;background:var(--card)!important;overflow:hidden;box-shadow:0 30px 90px rgba(2,8,23,.34)}.modal-content:before{content:"";position:absolute;inset:0 0 auto;height:5px;z-index:2;background:linear-gradient(90deg,var(--accent),var(--t-accent-alt,#22c55e),#38bdf8)}.view-header{padding:30px 28px 18px!important;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 10%,var(--card)),var(--card) 68%)}.view-title{font-size:1.3rem!important;letter-spacing:-.035em!important}.view-grid{padding:20px 28px 26px!important;gap:16px!important}.view-field{padding:13px 14px;border:1px solid color-mix(in srgb,var(--border) 72%,transparent);border-radius:16px;background:color-mix(in srgb,var(--bg) 62%,transparent)}.view-field .form-select,.view-field .form-control{min-height:44px;border-radius:13px!important;background:var(--card)!important}.view-field .form-select:focus,.view-field .form-control:focus{border-color:var(--accent)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 14%,transparent)!important}.view-actions{padding:18px 28px 28px!important;gap:12px!important;background:color-mix(in srgb,var(--bg) 34%,transparent)}.view-actions .btn,.del-btn{min-height:48px;border-radius:15px!important}.del-modal-body{padding:38px 30px 28px!important}.del-modal-icon{width:68px!important;height:68px!important;border-radius:22px!important;box-shadow:0 14px 30px rgba(239,68,68,.18)!important}.del-modal-title{font-size:1.35rem!important}</style>
 
 <div class="ic-page">
     <div class="ic-header">
         <div>
+            <div class="page-kicker">Organize your income</div>
             <h1>Income Categories</h1>
-            <p>Organize your income sources (Salary, Freelance, etc.).</p>
         </div>
-        <a asp-action="Create" class="btn-add"><i data-lucide="plus" style="width:18px;height:18px"></i> New Category</a>
+        <button type="button" class="btn-add add-category-btn">New Category</button>
     </div>
 
     @if (Model.Any())
@@ -116,17 +141,15 @@
                 <div class="empty-icon"><i data-lucide="briefcase" style="width:28px;height:28px"></i></div>
                 <h5>No Income Sources Yet</h5>
                 <p>Create your first income category to start tracking earnings.</p>
-                <a asp-action="Create" class="btn-add"><i data-lucide="plus" style="width:18px;height:18px"></i> Create Category</a>
+                <button type="button" class="btn-add add-category-btn"><i data-lucide="plus" style="width:18px;height:18px"></i> Create Category</button>
             </div>
         }
         else
         {
             foreach (var item in Model)
             {
-                <div class="ic-card">
-                    <div class="ic-card-icon">
-                        <i data-lucide="wallet" style="width:18px;height:18px"></i>
-                    </div>
+                <div class="ic-card" data-id="@item.Id" data-name="@item.Name" data-isactive="@item.IsActive.ToString().ToLower()">
+                    <div class="ic-card-icon"><i data-lucide="wallet" style="width:18px;height:18px"></i></div>
                     <div class="ic-card-body">
                         <p class="ic-card-name">@item.Name</p>
                         <div class="ic-card-meta">
@@ -140,48 +163,234 @@
                             }
                         </div>
                     </div>
-                    <div class="ic-card-actions">
-                        <a asp-action="Edit" asp-route-id="@item.Id" class="act-btn edit" title="Edit">
-                            <i data-lucide="pencil" style="width:15px;height:15px"></i>
-                        </a>
-                        <button type="button" class="act-btn delete delete-trigger"
-                                data-id="@item.Id" data-name="@item.Name" title="Delete">
-                            <i data-lucide="trash-2" style="width:15px;height:15px"></i>
-                        </button>
-                    </div>
                 </div>
             }
         }
     </div>
 </div>
 
-<div class="modal fade del-modal" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" style="max-width:400px">
+<!-- View Category Modal -->
+<div class="modal fade view-modal" id="viewCategoryModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:460px">
         <div class="modal-content">
-            <div class="modal-body p-5 text-center">
-                <div class="del-modal-icon"><i data-lucide="alert-triangle" style="width:28px;height:28px"></i></div>
-                <h4 class="fw-800 text-main-adaptive mb-2" style="font-size:1.15rem">Delete Category?</h4>
-                <p class="text-muted mb-4" style="font-size:0.88rem">Are you sure you want to delete <strong id="deleteTargetName" class="text-main-adaptive"></strong>? This can't be undone.</p>
-                <div class="d-flex gap-3 justify-content-center">
-                    <button type="button" class="modal-btn-cancel flex-grow-1" data-bs-dismiss="modal">Cancel</button>
-                    <a id="confirmDeleteBtn" href="#" class="modal-btn-del flex-grow-1 text-decoration-none text-center">Delete</a>
+            <div class="modal-body p-0">
+                <div class="view-header">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div>
+                            <h4 class="view-title" id="viewCategoryTitle">Income Category</h4>
+                            <p class="view-sub" id="viewCategorySub">View and manage this category</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="view-grid">
+                    <input type="hidden" id="editCategoryId">
+                    <div class="view-field">
+                        <div class="view-label">Name</div>
+                        <div class="view-display" id="viewCategoryNameDisplay">-</div>
+                        <div class="view-edit" style="display:none;">
+                            <input type="text" class="form-control" id="editCategoryName">
+                        </div>
+                    </div>
+                    <div class="view-field">
+                        <div class="view-label">Status</div>
+                        <div class="view-display" id="viewCategoryStatusDisplay">-</div>
+                        <div class="view-edit" style="display:none;">
+                            <select class="form-select" id="editCategoryStatus">
+                                <option value="true">Active</option>
+                                <option value="false">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="view-actions">
+                    <button type="button" class="btn close" id="viewCloseBtn">Close</button>
+                    <button type="button" class="btn edit" id="viewEditBtn">Edit</button>
+                    <button type="button" class="btn save" id="viewSaveBtn" style="display:none;">Save</button>
+                    <button type="button" class="btn cancel" id="viewCancelBtn" style="display:none;">Cancel</button>
+                    <button id="viewDeleteBtn" type="button" class="btn delete">Delete</button>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
+<!-- Add Category Modal -->
+<div class="modal fade view-modal add-modal" id="addCategoryModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:460px">
+        <div class="modal-content">
+            <div class="modal-body p-0">
+                <div class="view-header">
+                    <div class="mb-2">
+                        <h4 class="view-title">Add Income Category</h4>
+                        <p class="view-sub">Create a new income source category</p>
+                    </div>
+                </div>
+                <div class="view-grid" style="padding:20px 24px 0;">
+                    <div class="view-field" style="grid-column:1/-1;">
+                        <div class="view-label">Name</div>
+                        <input type="text" class="form-control" id="addCategoryName" placeholder="e.g. Salary, Freelance" required>
+                    </div>
+                </div>
+                <div class="view-actions">
+                    <button type="button" class="btn close" id="addCloseBtn">Close</button>
+                    <button type="button" class="btn save" id="addSaveBtn">Add Category</button>
+                </div>
+                <div id="addError" style="display:none; padding:12px 24px; color:var(--danger); font-size:0.85rem; background:var(--danger-soft);"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade del-modal" id="deleteConfirmModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:420px">
+        <div class="modal-content">
+            <div class="del-modal-body">
+                <div class="del-modal-icon-wrap">
+                    <div class="del-modal-icon"><i data-lucide="trash-2" style="width:26px;height:26px"></i></div>
+                </div>
+                <h4 class="del-modal-title">Delete Category?</h4>
+                <p class="del-modal-desc">You're about to delete <strong id="deleteTargetName"></strong>. This action cannot be undone.</p>
+                <div class="del-modal-actions">
+                    <button type="button" class="del-btn del-btn-close" id="deleteCancelBtn">Close</button>
+                    <a id="confirmDeleteBtn" href="#" class="del-btn del-btn-delete text-center">Delete</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div style="display:none;">@Html.AntiForgeryToken()</div>
+
 @section Scripts {
-    <script>
-        $(function() {
-            lucide.createIcons();
-            $('.delete-trigger').on('click', function() {
-                const id = $(this).data('id');
-                const name = $(this).data('name');
-                $('#deleteTargetName').text(name);
-                $('#confirmDeleteBtn').attr('href', `/IncomeCategory/Delete/${id}`);
-                new bootstrap.Modal(document.getElementById('deleteConfirmModal')).show();
-            });
-        });
-    </script>
+<script>
+$(function() {
+    lucide.createIcons();
+    var currentCategoryId = null;
+    var isEditMode = false;
+
+    $('.ic-card').on('click', function() {
+        var id = $(this).data('id');
+        currentCategoryId = id;
+        isEditMode = false;
+        $('#editCategoryId').val(id);
+
+        var name = $(this).data('name') || '-';
+        $('#viewCategoryNameDisplay').text(name);
+        $('#editCategoryName').val(name === '-' ? '' : name);
+
+        var isActive = String($(this).attr('data-isactive')) === 'true';
+        $('#viewCategoryStatusDisplay').text(isActive ? 'Active' : 'Inactive');
+        $('#editCategoryStatus').val(isActive ? 'true' : 'false');
+
+        $('#viewCategorySub').text('View and manage this category');
+        $('.view-display').show();
+        $('.view-edit').hide();
+        $('#viewEditBtn').show();
+        $('#viewDeleteBtn').show();
+        $('#viewSaveBtn').hide();
+        $('#viewCancelBtn').hide();
+        $('#viewEditBtn').data('id', id);
+        $('#viewDeleteBtn').data('id', id);
+
+        new bootstrap.Modal(document.getElementById('viewCategoryModal')).show();
+    });
+
+    $('#viewEditBtn').on('click', function() {
+        if (isEditMode) return;
+        isEditMode = true;
+        $('#viewCategorySub').text('Edit category details');
+        $('.view-display').hide();
+        $('.view-edit').show();
+        $('#viewEditBtn').hide();
+        $('#viewDeleteBtn').hide();
+        $('#viewSaveBtn').show();
+        $('#viewCancelBtn').show();
+    });
+
+    $('#viewCancelBtn').on('click', function() {
+        isEditMode = false;
+        $('#viewCategorySub').text('View and manage this category');
+        $('.view-display').show();
+        $('.view-edit').hide();
+        $('#viewEditBtn').show();
+        $('#viewDeleteBtn').show();
+        $('#viewSaveBtn').hide();
+        $('#viewCancelBtn').hide();
+    });
+
+    $('#viewSaveBtn').on('click', function() {
+        var btn = $(this);
+        if (btn.prop('disabled')) return;
+        btn.prop('disabled', true);
+
+        var formData = new FormData();
+        formData.append('Id', $('#editCategoryId').val() || currentCategoryId);
+        formData.append('Name', $('#editCategoryName').val());
+        formData.append('IsActive', $('#editCategoryStatus').val());
+        var token = $('input[name="__RequestVerificationToken"]').val();
+        if (token) formData.append('__RequestVerificationToken', token);
+
+        fetch('/IncomeCategory/Edit', {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        }).then(function(r) {
+            if (r.ok) { location.reload(); }
+            else { btn.prop('disabled', false); alert('Failed to save changes. Please try again.'); }
+        }).catch(function() { btn.prop('disabled', false); alert('Failed to save changes. Please try again.'); });
+    });
+
+    $('#viewDeleteBtn').on('click', function() {
+        var id = $(this).data('id') || currentCategoryId;
+        $('#deleteTargetName').text($('#viewCategoryNameDisplay').text());
+        $('#confirmDeleteBtn').attr('href', '/IncomeCategory/Delete/' + id);
+        var vm = bootstrap.Modal.getInstance(document.getElementById('viewCategoryModal'));
+        if (vm) vm.hide();
+        new bootstrap.Modal(document.getElementById('deleteConfirmModal')).show();
+    });
+
+    $('#viewCloseBtn').on('click', function() {
+        var m = bootstrap.Modal.getInstance(document.getElementById('viewCategoryModal'));
+        if (m) m.hide();
+    });
+
+    $('.add-category-btn').on('click', function(e) {
+        e.preventDefault();
+        $('#addCategoryName').val('');
+        $('#addError').hide().text('');
+        new bootstrap.Modal(document.getElementById('addCategoryModal')).show();
+    });
+
+    $('#addCloseBtn').on('click', function() {
+        var m = bootstrap.Modal.getInstance(document.getElementById('addCategoryModal'));
+        if (m) m.hide();
+    });
+
+    $('#addSaveBtn').on('click', function() {
+        var btn = $(this);
+        if (btn.prop('disabled')) return;
+        btn.prop('disabled', true);
+        var formData = new FormData();
+        formData.append('Name', $('#addCategoryName').val());
+        var token = $('input[name="__RequestVerificationToken"]').val();
+        if (token) formData.append('__RequestVerificationToken', token);
+        $('#addError').hide().text('');
+
+        fetch('/IncomeCategory/Create', {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        }).then(function(r) {
+            if (r.ok) { location.reload(); }
+            else { $('#addError').text('Failed to add category. Please try again.').show(); btn.prop('disabled', false); }
+        }).catch(function() { $('#addError').text('Failed to add category. Please try again.').show(); btn.prop('disabled', false); });
+    });
+
+    $('#deleteCancelBtn').on('click', function() {
+        var m = bootstrap.Modal.getInstance(document.getElementById('deleteConfirmModal'));
+        if (m) m.hide();
+    });
+});
+</script>
 }

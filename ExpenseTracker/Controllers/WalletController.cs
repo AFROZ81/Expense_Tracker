@@ -3,6 +3,7 @@ using ExpenseTracker.Models.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Linq;
 
 namespace ExpenseTracker.Controllers
 {
@@ -23,12 +24,6 @@ namespace ExpenseTracker.Controllers
             return View(accounts);
         }
 
-        // GET: Account/Create
-        public IActionResult Create()
-        {
-            return View();
-        }
-
         // POST: Account/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -41,16 +36,19 @@ namespace ExpenseTracker.Controllers
                 _context.Accounts.Add(account);
                 _context.SaveChanges();
                 TempData["SuccessMessage"] = "Account created successfully!";
+
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                {
+                    return Json(new { success = true, redirectUrl = Url.Action(nameof(Index)) });
+                }
                 return RedirectToAction(nameof(Index));
             }
-            return View(account);
-        }
 
-        // GET: Account/Edit/5
-        public IActionResult Edit(int id)
-        {
-            var account = _context.Accounts.FirstOrDefault(a => a.Id == id && a.UserId == UserId);
-            if (account == null) return NotFound();
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            {
+                var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage);
+                return Json(new { success = false, errors });
+            }
             return View(account);
         }
 
@@ -64,7 +62,6 @@ namespace ExpenseTracker.Controllers
                 var existingAccount = _context.Accounts.AsNoTracking().FirstOrDefault(a => a.Id == account.Id && a.UserId == UserId);
                 if (existingAccount == null) return NotFound();
 
-                // Recalculate balance if initial balance changed
                 decimal balanceDiff = account.InitialBalance - existingAccount.InitialBalance;
                 account.CurrentBalance = existingAccount.CurrentBalance + balanceDiff;
                 account.UserId = UserId;
@@ -72,7 +69,18 @@ namespace ExpenseTracker.Controllers
                 _context.Accounts.Update(account);
                 _context.SaveChanges();
                 TempData["SuccessMessage"] = "Account updated successfully!";
+
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                {
+                    return Json(new { success = true, redirectUrl = Url.Action(nameof(Index)) });
+                }
                 return RedirectToAction(nameof(Index));
+            }
+
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            {
+                var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage);
+                return Json(new { success = false, errors });
             }
             return View(account);
         }

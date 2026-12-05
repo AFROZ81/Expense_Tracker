@@ -295,6 +295,14 @@ namespace ExpenseTracker.Controllers
             if (userId != null) await _recurringService.ProcessPendingTransactions(userId);
 
             var now = DateTime.Now;
+            var trendStart = now.Date.AddMonths(-1);
+            var trendEnd = now.Date.AddDays(1);
+            var dailyExpenses = _context.Expenses
+                .Where(e => e.UserId == userId && e.Category.Name != "To Cash" &&
+                            e.ExpenseDate >= trendStart && e.ExpenseDate < trendEnd)
+                .GroupBy(e => e.ExpenseDate.Date)
+                .Select(g => new DailyExpenseViewModel { Date = g.Key, Total = g.Sum(e => e.Amount) })
+                .ToList();
 
             // Expenses logic (exclude "To Cash" category as it's just an account-to-cash transfer)
             var thisMonthExpense = _context.Expenses
@@ -373,65 +381,12 @@ namespace ExpenseTracker.Controllers
                 ThisMonthIncome = thisMonthIncome,
                 CategorySummary = categorySummary,
                 BudgetSummary = budgetSummary,
+                DailyExpenses = dailyExpenses,
                 Accounts = _context.Accounts.Where(a => a.IsActive && a.UserId == userId).ToList()
             };
 
             return View(vm);
         }
-
-        public IActionResult Charts()
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-            // PIE CHART (Category-wise)
-            var categoryData = _context.Expenses
-                .Include(e => e.Category)
-                .Where(e => e.UserId == userId &&
-                            e.Category.Name != "To Cash")
-                .GroupBy(e => e.Category.Name)
-                .Select(g => new
-                {
-                    Category = g.Key,
-                    Total = g.Sum(x => x.Amount)
-                })
-                .ToList();
-
-            var pieChart = new ChartDataViewModel
-            {
-                Labels = categoryData.Select(x => x.Category).ToList(),
-                Values = categoryData.Select(x => x.Total).ToList()
-            };
-
-            // BAR CHART (Monthly)
-            var monthlyData = _context.Expenses
-                .Include(e => e.Category)
-                .Where(e => e.UserId == userId &&
-                            e.Category.Name != "To Cash")
-                .GroupBy(e => new { e.ExpenseDate.Year, e.ExpenseDate.Month })
-                .Select(g => new
-                {
-                    Month = g.Key.Month,
-                    Year = g.Key.Year,
-                    Total = g.Sum(x => x.Amount)
-                })
-                .OrderBy(x => x.Year)
-                .ThenBy(x => x.Month)
-                .ToList();
-
-            var barChart = new ChartDataViewModel
-            {
-                Labels = monthlyData
-                    .Select(x => $"{x.Month}/{x.Year}")
-                    .ToList(),
-                Values = monthlyData
-                    .Select(x => x.Total)
-                    .ToList()
-            };
-
-            ViewBag.PieChart = pieChart;
-            ViewBag.BarChart = barChart;
-
-            return View();
-        }
     }
 }
+

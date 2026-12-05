@@ -1,4 +1,4 @@
-@model IEnumerable<ExpenseTracker.Models.Entities.Account>
+﻿@model IEnumerable<ExpenseTracker.Models.Entities.Account>
 
 @{
     ViewData["Title"] = "My Accounts";
@@ -6,7 +6,7 @@
 
 <style>
     
-    .wal-page { animation:pageIn 0.45s ease-out; }
+    .wal-page { animation:pageIn 0.45s ease-out; overflow-x: hidden; }
     @@keyframes pageIn { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
     @@keyframes cardIn { from{opacity:0;transform:translateY(10px) scale(0.98)} to{opacity:1;transform:translateY(0) scale(1)} }
 
@@ -38,7 +38,7 @@
     .wal-card {
         background:var(--card); border:1px solid var(--border); border-radius:18px; padding:24px;
         position:relative; overflow:hidden; transition:all 0.25s;
-        animation:cardIn 0.35s ease-out both;
+        animation:cardIn 0.35s ease-out both; cursor:pointer;
     }
     .wal-card::before { content:''; position:absolute; top:0; right:0; width:80px; height:80px; background:radial-gradient(circle at top right, var(--accent-soft), transparent); border-radius:0 0 0 80px; }
     .wal-card:hover { transform:translateY(-4px); box-shadow:0 12px 32px rgba(0,0,0,0.08); }
@@ -69,7 +69,122 @@
     .empty-card h5 { font-size:1.05rem; font-weight:800; color:var(--text-main); margin:0 0 6px; }
     .empty-card p { font-size:0.84rem; color:var(--muted); margin:0 0 20px; }
 
-    @@media (max-width:767.98px) {
+    /* View Modal */
+    .view-modal .modal-content { border-radius:28px; border:none; box-shadow:0 40px 120px rgba(0,0,0,0.22); background:var(--card); overflow:hidden; }
+    .view-modal .modal-backdrop { background:rgba(15,23,42,0.45); }
+    .view-header { padding:24px 24px 0; }
+    .view-title { font-size:1.15rem; font-weight:800; color:var(--text-main); margin:0 0 2px; letter-spacing:-0.01em; }
+    .view-sub { font-size:0.78rem; color:var(--muted); margin:0; }
+
+    .view-grid { padding:20px 24px 24px; display:grid; grid-template-columns:1fr 1fr; gap:14px 20px; }
+    .view-field { display:flex; flex-direction:column; gap:6px; }
+    .view-label { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); }
+    .view-value { font-size:0.95rem; font-weight:700; color:var(--row-text-strong); }
+    .view-value.amount { color:var(--danger); font-weight:900; font-size:1.05rem; letter-spacing:-0.01em; }
+    .view-divider { grid-column:1/-1; height:1px; background:var(--border); margin:6px 0 0; }
+    .view-desc { grid-column:1/-1; font-size:0.9rem; color:var(--row-text-strong); white-space:pre-wrap; line-height:1.5; }
+
+    .view-actions { padding:16px 24px 24px; border-top:1px solid var(--border); display:flex; gap:10px; }
+    .view-actions .btn { flex:1; border:none; height:46px; border-radius:14px; font-weight:700; font-size:0.88rem; transition:all 0.2s; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+    .view-actions .edit { background:var(--accent); color:white; box-shadow:0 4px 14px rgba(var(--t-accent-rgb),0.25); }
+    .view-actions .edit:hover { background:var(--accent-hover); transform:translateY(-1px); box-shadow:0 8px 20px rgba(var(--t-accent-rgb),0.35); }
+    .view-actions .delete { background:var(--danger); color:white; box-shadow:0 4px 14px rgba(239,68,68,0.25); }
+    .view-actions .delete:hover { background:#dc2626; transform:translateY(-1px); box-shadow:0 8px 20px rgba(239,68,68,0.35); }
+    .view-actions .close { background:var(--bg); color:var(--muted); border:1px solid var(--border); box-shadow:none; }
+    .view-actions .close:hover { background:var(--border); transform:translateY(-1px); }
+
+    .view-close {
+        width:32px; height:32px; border-radius:10px;
+        background:var(--bg); border:1px solid var(--border); color:var(--muted);
+        display:inline-flex; align-items:center; justify-content:center;
+        cursor:pointer; transition:all 0.2s;
+    }
+    .view-close:hover { background:var(--border); color:var(--text-main); }
+    .view-close svg { width:16px; height:16px; }
+
+    .view-close-bg {
+        width:40px; height:40px; border-radius:12px;
+        background:var(--bg); border:1px solid var(--border);
+        color:var(--muted); display:inline-flex; align-items:center; justify-content:center;
+        cursor:pointer; transition:all 0.2s;
+    }
+    .view-close-bg:hover { background:var(--border); color:var(--text-main); }
+    .view-close-bg svg { width:16px; height:16px; }
+
+    /* Add/Edit Modal */
+    .add-modal .view-field { margin-bottom: 14px; }
+    .add-modal .form-select, .add-modal .form-control {
+        width: 100%; padding: 8px 12px; border-radius: 10px;
+        border: 1px solid var(--border); background: var(--bg); color: var(--text-main);
+        font-size: 0.9rem; font-weight: 600; box-sizing: border-box;
+    }
+    .add-modal .form-select:focus, .add-modal .form-control:focus {
+        outline: none; border-color: var(--accent);
+        box-shadow: 0 0 0 3px color-mix(in oklab, var(--t-accent) 20%, transparent);
+    }
+    .add-modal textarea.form-control { resize: vertical; min-height: 44px; }
+
+    /* Delete Modal */
+    .del-modal .modal-content { border-radius: 28px; border: none; box-shadow: 0 40px 120px rgba(0,0,0,0.22); background: var(--card); overflow: hidden; }
+    .del-modal .modal-backdrop { background: rgba(15,23,42,0.45); }
+    .del-modal-body { padding: 32px 32px 24px; text-align: center; }
+    .del-modal-icon-wrap { margin-bottom: 20px; }
+    .del-modal-icon {
+        width: 56px; height: 56px; border-radius: 16px;
+        background: linear-gradient(135deg, rgba(239,68,68,0.12), rgba(239,68,68,0.05));
+        border: 1px solid rgba(239,68,68,0.18);
+        color: var(--danger);
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto;
+        box-shadow: 0 8px 24px rgba(239,68,68,0.12);
+    }
+    .del-modal-title { font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin: 0 0 8px; letter-spacing: -0.02em; }
+    .del-modal-desc { font-size: 0.88rem; color: var(--muted); margin: 0 0 28px; line-height: 1.6; }
+    .del-modal-desc strong { color: var(--danger); }
+    .del-modal-actions { display: flex; gap: 10px; }
+    .del-btn { flex: 1; height: 44px; border-radius: 12px; font-weight: 700; font-size: 0.85rem; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; border: none; cursor: pointer; }
+    .del-btn-close { background: var(--bg); color: var(--row-text-strong); border: 1px solid var(--border); box-shadow: none; }
+    .del-btn-close:hover { background: var(--border); transform: translateY(-1px); }
+    .del-btn-delete { background: var(--danger); color: white; box-shadow: 0 4px 14px rgba(239,68,68,0.25); }
+    .del-btn-delete:hover { background: #dc2626; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(239,68,68,0.35); }
+
+    /* Edit mode inputs */
+    .view-field .form-select, .view-field .form-control {
+        width: 100%; padding: 8px 12px; border-radius: 10px;
+        border: 1px solid var(--border); background: var(--bg); color: var(--text-main);
+        font-size: 0.9rem; font-weight: 600; box-sizing: border-box;
+    }
+    .view-field .form-select:focus, .view-field .form-control:focus {
+        outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--t-accent) 20%, transparent);
+    }
+    .view-field textarea.form-control { resize: vertical; min-height: 44px; }
+
+    /* Save / Cancel buttons in edit mode */
+    .view-actions .save { background:var(--success); color:white; border:none; box-shadow:0 4px 14px rgba(16,185,129,0.25); }
+    .view-actions .save:hover { background:#15803d; transform:translateY(-1px); box-shadow:0 8px 20px rgba(16,185,129,0.35); }
+    .view-actions .cancel { background:var(--bg); color:var(--row-text-strong); border:1px solid var(--border); box-shadow:none; }
+    .view-actions .cancel:hover { background:var(--border); transform:translateY(-1px); }
+
+    .view-close {
+        width:32px; height:32px; border-radius:10px;
+        background:var(--bg); border:1px solid var(--border); color:var(--muted);
+        display:inline-flex; align-items:center; justify-content:center;
+        cursor:pointer; transition:all 0.2s;
+    }
+    .view-close:hover { background:var(--border); color:var(--text-main); }
+    .view-close svg { width:16px; height:16px; }
+
+    .view-close-bg {
+        width:40px; height:40px; border-radius:12px;
+        background:var(--bg); border:1px solid var(--border);
+        color:var(--muted); display:inline-flex; align-items:center; justify-content:center;
+        cursor:pointer; transition:all 0.2s;
+    }
+    .view-close-bg:hover { background:var(--border); color:var(--text-main); }
+    .view-close-bg svg { width:16px; height:16px; }
+
+    /* Mobile */
+    @@media (max-width: 767.98px) {
         .wal-header { flex-direction:column; align-items:stretch; margin-bottom:18px; }
         .wal-header h1 { font-size:1.2rem; }
         .btn-add { justify-content:center; padding:13px 20px; }
@@ -81,16 +196,29 @@
         .wal-balance-amount { font-size:1.4rem; }
         .wal-icon { width:44px; height:44px; border-radius:12px; }
         .empty-card { padding:40px 16px; }
+
+        .view-grid { grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+        .view-field { gap: 4px; }
+        .view-field .form-control, .view-field .form-select { padding: 7px 10px; }
+        .view-actions { flex-wrap: nowrap; gap: 6px; }
+        .view-actions .btn { flex: 1; font-size: 0.8rem; }
     }
 </style>
+<style>
+    .modal-content::before { background: var(--accent) !important; }
+    .view-sub { display: none !important; }
+</style>
+<style>.modal-backdrop.show{opacity:.72;background:#08111f}.modal-dialog{max-width:min(92vw,520px)!important}.modal-content{position:relative;border:1px solid color-mix(in srgb,var(--accent) 16%,var(--border));border-radius:30px!important;background:var(--card)!important;overflow:hidden;box-shadow:0 30px 90px rgba(2,8,23,.34)}.modal-content:before{content:"";position:absolute;inset:0 0 auto;height:5px;z-index:2;background:linear-gradient(90deg,var(--accent),var(--t-accent-alt,#22c55e),#38bdf8)}.view-header{padding:30px 28px 18px!important;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 10%,var(--card)),var(--card) 68%)}.view-title{font-size:1.3rem!important;letter-spacing:-.035em!important}.view-grid{padding:20px 28px 26px!important;gap:16px!important}.view-field{padding:13px 14px;border:1px solid color-mix(in srgb,var(--border) 72%,transparent);border-radius:16px;background:color-mix(in srgb,var(--bg) 62%,transparent)}.view-field .form-select,.view-field .form-control{min-height:44px;border-radius:13px!important;background:var(--card)!important}.view-field .form-select:focus,.view-field .form-control:focus{border-color:var(--accent)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 14%,transparent)!important}.view-actions{padding:18px 28px 28px!important;gap:12px!important;background:color-mix(in srgb,var(--bg) 34%,transparent)}.view-actions .btn,.del-btn{min-height:48px;border-radius:15px!important}.del-modal-body{padding:38px 30px 28px!important}.del-modal-icon{width:68px!important;height:68px!important;border-radius:22px!important;box-shadow:0 14px 30px rgba(239,68,68,.18)!important}.del-modal-title{font-size:1.35rem!important}</style>
 
 <div class="wal-page">
     <div class="wal-header">
         <div>
+            <div class="page-kicker">Your money, connected</div>
             <h1>Wallets & Accounts</h1>
-            <p>Manage your cash, bank accounts, and investments in one place.</p>
         </div>
-        <a asp-action="Create" class="btn-add"><i data-lucide="plus" style="width:18px;height:18px"></i> New Account</a>
+        <button type="button" class="btn-add add-account-btn">
+            New Account
+        </button>
     </div>
 
     @{ var totalWealth = Model.Sum(a => a.CurrentBalance); var accountCount = Model.Count(); }
@@ -100,7 +228,7 @@
         <div class="net-worth-card">
             <div>
                 <div class="nw-label">Total Net Worth</div>
-                <div class="nw-amount">₹@totalWealth.ToString("N2")</div>
+                <div class="nw-amount">@totalWealth.ToString("N2")</div>
                 <div class="nw-stats">
                     <span class="nw-stat"><span class="dot" style="background:#f59e0b"></span> @accountCount Account@(accountCount != 1 ? "s" : "")</span>
                     <span class="nw-stat"><span class="dot" style="background:#22c55e"></span> @Model.Count(a => a.CurrentBalance >= 0) Healthy</span>
@@ -116,7 +244,9 @@
             <div class="empty-icon"><i data-lucide="wallet" style="width:28px;height:28px"></i></div>
             <h5>No Accounts Linked</h5>
             <p>Start by adding your first bank account or cash wallet.</p>
-            <a asp-action="Create" class="btn-add"><i data-lucide="plus" style="width:18px;height:18px"></i> Add Account</a>
+            <button type="button" class="btn-add add-account-btn">
+                <i data-lucide="plus" style="width:18px;height:18px"></i> Add Account
+            </button>
         </div>
     }
     else
@@ -131,7 +261,7 @@
                     case ExpenseTracker.Models.Entities.AccountType.Savings: icon = "piggy-bank"; iconColor = "var(--success)"; break;
                     case ExpenseTracker.Models.Entities.AccountType.Investment: icon = "trending-up"; iconColor = "#8b5cf6"; break;
                 }
-                <div class="wal-card">
+                <div class="wal-card" data-id="@item.Id" data-name="@item.Name" data-type="@item.Type" data-icon="@icon" data-color="@iconColor" data-balance="@item.CurrentBalance" data-initial="@item.InitialBalance" data-active="@item.IsActive.ToString().ToLower()" data-created="@item.CreatedOn.ToString("o")" style="cursor:pointer;">
                     <div class="wal-card-top">
                         <div class="wal-icon" style="color:@iconColor"><i data-lucide="@icon" style="width:22px;height:22px"></i></div>
                         <div style="min-width:0">
@@ -146,16 +276,375 @@
                             <i data-lucide="@(item.CurrentBalance < 0 ? "alert-circle" : "shield-check")" style="width:13px;height:13px"></i>
                             @(item.CurrentBalance < 0 ? "Overdrawn" : "Healthy")
                         </span>
-                        <a asp-action="Edit" asp-route-id="@item.Id" class="wal-settings-link">
-                            <i data-lucide="settings" style="width:14px;height:14px"></i> Settings
-                        </a>
                     </div>
                 </div>
             }
         </div>
     }
+
+    <!-- View Account Modal -->
+    <div class="modal fade view-modal" id="viewAccountModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered" style="max-width:460px">
+            <div class="modal-content">
+                <div class="modal-body p-0">
+                    <div class="view-header">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="d-flex align-items-center gap-10">
+                                <div class="view-avatar" style="width:36px;height:36px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                                    <i data-lucide="wallet" style="width:18px;height:18px"></i>
+                                </div>
+                                <div>
+                                    <h4 class="view-title" id="viewAccountTitle">Account Details</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="view-grid">
+                        <input type="hidden" id="editAccountId">
+
+                        <div class="view-field">
+                            <div class="view-label">Name</div>
+                            <div class="view-display" id="viewAccountNameDisplay">-</div>
+                            <div class="view-edit" style="display:none;">
+                                <input type="text" class="form-control" id="editAccountName">
+                            </div>
+                        </div>
+
+                        <div class="view-field">
+                            <div class="view-label">Type</div>
+                            <div class="view-display" id="viewAccountTypeDisplay">-</div>
+                            <div class="view-edit" style="display:none;">
+                                <select class="form-select" id="editAccountType">
+                                    <option value="Cash">Cash</option>
+                                    <option value="Bank">Bank</option>
+                                    <option value="CreditCard">Credit Card</option>
+                                    <option value="Savings">Savings</option>
+                                    <option value="Investment">Investment</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="view-field">
+                            <div class="view-label">Current Balance</div>
+                            <div class="view-display amount" id="viewAccountBalanceDisplay">0.00</div>
+                            <div class="view-edit" style="display:none;">
+                                <input type="number" class="form-control" id="editAccountBalance" step="0.01">
+                            </div>
+                        </div>
+
+                        <div class="view-field">
+                            <div class="view-label">Initial Balance</div>
+                            <div class="view-display" id="viewAccountInitialDisplay">-</div>
+                            <div class="view-edit" style="display:none;">
+                                <input type="number" class="form-control" id="editAccountInitial" step="0.01">
+                            </div>
+                        </div>
+
+                        <div class="view-field">
+                            <div class="view-label">Status</div>
+                            <div class="view-display" id="viewAccountStatusDisplay">-</div>
+                            <div class="view-edit" style="display:none;">
+                                <select class="form-select" id="editAccountStatus">
+                                    <option value="true">Active</option>
+                                    <option value="false">Inactive</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="view-field">
+                            <div class="view-label">Created</div>
+                            <div class="view-value" id="viewAccountCreated">-</div>
+                        </div>
+                    </div>
+                    <div class="view-actions">
+                        <button type="button" class="btn close" id="viewCloseBtn">Close</button>
+                        <button type="button" class="btn edit" id="viewEditBtn">Edit</button>
+                        <button type="button" class="btn save" id="viewSaveBtn" style="display:none;">Save</button>
+                        <button type="button" class="btn cancel" id="viewCancelBtn" style="display:none;">Cancel</button>
+                        <button id="viewDeleteBtn" type="button" class="btn delete">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Account Modal -->
+    <div class="modal fade view-modal add-modal" id="addAccountModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered" style="max-width:460px">
+            <div class="modal-content">
+                <div class="modal-body p-0">
+                    <div class="view-header">
+                        <div class="mb-2">
+                            <h4 class="view-title">Add Account</h4>
+                        </div>
+                    </div>
+                    <div class="view-grid" style="padding:20px 24px 0;">
+                        <div class="view-field">
+                            <div class="view-label">Name</div>
+                            <input type="text" class="form-control" id="addAccountName" placeholder="e.g. HDFC Savings, Wallet Cash" required>
+                        </div>
+                        <div class="view-field">
+                            <div class="view-label">Type</div>
+                            <select class="form-select" id="addAccountType" required>
+                                <option value="Cash">Cash</option>
+                                <option value="Bank">Bank</option>
+                                <option value="CreditCard">Credit Card</option>
+                                <option value="Savings">Savings</option>
+                                <option value="Investment">Investment</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="view-field">
+                            <div class="view-label">Starting Balance</div>
+                            <input type="number" class="form-control" id="addAccountBalance" step="0.01" placeholder="0.00" required>
+                        </div>
+                    </div>
+                    <div class="view-actions">
+                        <button type="button" class="btn close" id="addCloseBtn">Close</button>
+                        <button type="button" class="btn save" id="addSaveBtn">Add Account</button>
+                    </div>
+                    <div id="addError" class="add-error"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade del-modal" id="deleteConfirmModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered" style="max-width:420px">
+            <div class="modal-content">
+                <div class="del-modal-body">
+                    <div class="del-modal-icon-wrap">
+                        <div class="del-modal-icon">
+                            <i data-lucide="trash-2" style="width:26px;height:26px"></i>
+                        </div>
+                    </div>
+                    <h4 class="del-modal-title">Delete Account?</h4>
+                    <p class="del-modal-desc">You're about to delete <strong id="deleteTargetName"></strong>. This action cannot be undone and may affect related transactions.</p>
+                    <div class="del-modal-actions">
+                        <button type="button" class="del-btn del-btn-close" id="deleteCancelBtn">Close</button>
+                        <a id="confirmDeleteBtn" href="#" class="del-btn del-btn-delete text-decoration-none text-center">Delete</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display:none;">
+        <select id="categoryOptions">
+            @foreach (var c in ViewBag.CategoryList as List<SelectListItem> ?? new List<SelectListItem>())
+            {
+                <option value="@c.Value">@c.Text</option>
+            }
+        </select>
+        <select id="accountOptions">
+            @foreach (var a in ViewBag.AccountList as List<SelectListItem> ?? new List<SelectListItem>())
+            {
+                <option value="@a.Value">@a.Text</option>
+            }
+        </select>
+        @Html.AntiForgeryToken()
+    </div>
 </div>
 
+
 @section Scripts {
-    <script>$(function(){ lucide.createIcons(); });</script>
+    <script>
+        $(function() {
+            lucide.createIcons();
+
+            var currentAccountId = null;
+            var isEditMode = false;
+
+            // --- Account card click -> View Modal ---
+            $('.wal-card').on('click', function() {
+                var id = $(this).data('id');
+                currentAccountId = id;
+                isEditMode = false;
+
+                $('#viewAccountTitle').text('Account Details');
+                $('#viewAccountNameDisplay').text($(this).data('name') || '-');
+                $('#editAccountName').val($(this).data('name') || '');
+
+                var type = $(this).data('type') || '';
+                $('#viewAccountTypeDisplay').text(type);
+                $('#editAccountType').val(type);
+                $('#editAccountType2').val(type);
+
+                var balance = $(this).data('balance') || 0;
+                $('#viewAccountBalanceDisplay').text('₹' + parseFloat(balance).toFixed(2));
+                $('#editAccountBalance').val(balance);
+
+                var initial = $(this).data('initial') || 0;
+                $('#viewAccountInitialDisplay').text('₹' + parseFloat(initial).toFixed(2));
+                $('#editAccountInitial').val(initial);
+                var isActive = String($(this).data('active')) === 'true';
+                $('#viewAccountStatusDisplay').text(isActive ? 'Active' : 'Inactive');
+                $('#editAccountStatus').val(isActive ? 'true' : 'false');
+
+                var created = $(this).data('created');
+                if (created) {
+                    var d = new Date(created);
+                    $('#viewAccountCreated').text(d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric', }));
+                } else {
+                    $('#viewAccountCreated').text('-');
+                }
+
+                $('#viewAccountSub').text('View and manage this account');
+                $('.view-display').show();
+                $('.view-edit').hide();
+                $('#viewEditBtn').show();
+                $('#viewDeleteBtn').show();
+                $('#viewSaveBtn').hide();
+                $('#viewCancelBtn').hide();
+                $('#viewCloseBtn').show();
+                $('#viewEditBtn').data('id', id);
+                $('#viewDeleteBtn').data('id', id);
+
+                new bootstrap.Modal(document.getElementById('viewAccountModal')).show();
+            });
+
+            // --- View Modal: Edit button ---
+            $('#viewEditBtn').on('click', function() {
+                if (isEditMode) return;
+                isEditMode = true;
+                $('#viewAccountSub').text('Edit account details');
+                $('.view-display').hide();
+                $('.view-edit').show();
+                $('#viewEditBtn').hide();
+                $('#viewDeleteBtn').hide();
+                $('#viewSaveBtn').show();
+                $('#viewCancelBtn').show();
+            });
+
+            // --- View Modal: Cancel button ---
+            $('#viewCancelBtn').on('click', function() {
+                isEditMode = false;
+                $('#viewAccountSub').text('View and manage this account');
+                $('.view-display').show();
+                $('.view-edit').hide();
+                $('#viewEditBtn').show();
+                $('#viewDeleteBtn').show();
+                $('#viewSaveBtn').hide();
+                $('#viewCancelBtn').hide();
+            });
+
+            // --- View Modal: Save button ---
+            $('#viewSaveBtn').on('click', function() {
+                var btn = $(this);
+                if (btn.prop('disabled')) return;
+                btn.prop('disabled', true);
+
+                var id = $('#editAccountId').val() || currentAccountId;
+                var formData = new FormData();
+                formData.append('Id', id);
+                formData.append('Name', $('#editAccountName').val());
+                formData.append('Type', $('#editAccountType').val());
+                formData.append('CurrentBalance', $('#editAccountBalance').val());
+                formData.append('InitialBalance', $('#editAccountInitial').val());
+                formData.append('IsActive', $('#editAccountStatus').val());
+
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                if (token) formData.append('__RequestVerificationToken', token);
+
+                fetch('/Wallet/Edit', {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                }).then(function(response) {
+                    if (response.ok) {
+                        isEditMode = false;
+                        var modal = bootstrap.Modal.getInstance(document.getElementById('viewAccountModal'));
+                        if (modal) modal.hide();
+                        location.reload();
+                    } else {
+                        btn.prop('disabled', false);
+                        alert('Failed to save changes. Please try again.');
+                    }
+                }).catch(function() {
+                    btn.prop('disabled', false);
+                    alert('Failed to save changes. Please try again.');
+                });
+            });
+
+            // --- View Modal: Delete button ---
+            $('#viewDeleteBtn').on('click', function() {
+                var id = $(this).data('id') || currentAccountId;
+                var name = $('#viewAccountNameDisplay').text();
+                $('#deleteTargetName').text(name);
+                $('#confirmDeleteBtn').attr('href', '/Wallet/Delete/' + id);
+                var vm = bootstrap.Modal.getInstance(document.getElementById('viewAccountModal'));
+                if (vm) vm.hide();
+                new bootstrap.Modal(document.getElementById('deleteConfirmModal')).show();
+            });
+
+            // Close view modal
+            $('#viewCloseBtn').on('click', function() {
+                var modal = bootstrap.Modal.getInstance(document.getElementById('viewAccountModal'));
+                if (modal) modal.hide();
+            });
+
+            // --- Add Account button ---
+            $('.add-account-btn').on('click', function(e) {
+                e.preventDefault();
+                $('#addAccountName').val('');
+                $('#addAccountType').val('Cash');
+                $('#addAccountType2').val('Cash');
+                $('#addAccountBalance').val('');
+                $('#addError').hide().text('');
+                new bootstrap.Modal(document.getElementById('addAccountModal')).show();
+            });
+
+            $('#addCloseBtn').on('click', function() {
+                var modal = bootstrap.Modal.getInstance(document.getElementById('addAccountModal'));
+                if (modal) modal.hide();
+            });
+
+            $('#addSaveBtn').on('click', function() {
+                var btn = $(this);
+                if (btn.prop('disabled')) return;
+                btn.prop('disabled', true);
+                var formData = new FormData();
+                formData.append('Name', $('#addAccountName').val());
+                formData.append('Type', $('#addAccountType').val());
+                formData.append('InitialBalance', $('#addAccountBalance').val());
+
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                if (token) formData.append('__RequestVerificationToken', token);
+
+                $('#addError').hide().text('');
+
+                fetch('/Wallet/Create', {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                }).then(function(response) {
+                    if (response.ok) {
+                        var modal = bootstrap.Modal.getInstance(document.getElementById('addAccountModal'));
+                        if (modal) modal.hide();
+                        location.reload();
+                    } else {
+                        response.text().then(function() {
+                            $('#addError').text('Failed to add account. Please try again.').show();
+                            btn.prop('disabled', false);
+                        });
+                    }
+                }).catch(function() {
+                    $('#addError').text('Failed to add account. Please try again.').show();
+                    btn.prop('disabled', false);
+                });
+            });
+
+            $('#deleteCancelBtn').on('click', function() {
+                var modal = bootstrap.Modal.getInstance(document.getElementById('deleteConfirmModal'));
+                if (modal) modal.hide();
+            });
+        });
+    </script>
 }
+
+
+
+
+
