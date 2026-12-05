@@ -98,6 +98,48 @@
             .priv-card{padding:16px 14px;border-radius:14px}
         }
     </style>
+    <style>
+        body { background:var(--t-canvas); color:var(--t-ink); }
+        .ambient { display:none; }
+        .topbar { position:relative; padding:18px 0; background:var(--t-surface); border-bottom:1px solid var(--t-line); }
+        .topbar.scrolled { padding:18px 0; }
+        .wrap { width:100%; max-width:none; padding:0 24px; }
+        .back-btn { width:auto; height:42px; padding:0 15px; border-radius:12px; gap:8px; font-size:.78rem; font-weight:800; }
+        .priv-page { max-width:none; width:100%; padding:48px 24px 72px; }
+        .priv-header { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(220px,.7fr); align-items:end; gap:32px; padding:34px; margin:0 0 22px; border-radius:24px; background:var(--t-surface); border:1px solid var(--t-line); }
+        .priv-kicker { display:inline-flex; align-items:center; gap:7px; color:var(--t-accent); text-transform:uppercase; letter-spacing:.12em; font-size:.7rem; font-weight:800; margin-bottom:12px; }
+        .priv-header h1 { font-size:clamp(2rem,4vw,3.4rem); letter-spacing:-.05em; line-height:1.05; margin-bottom:14px; }
+        .priv-header p { max-width:620px; font-size:.95rem; }
+        .priv-summary { padding:20px; border-radius:16px; background:var(--t-canvas); border:1px solid var(--t-line); }
+        .priv-summary-label { font-size:.68rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--t-accent); margin-bottom:8px; }
+        .priv-summary strong { display:block; font-family:'Outfit',sans-serif; font-size:1.1rem; line-height:1.35; color:var(--t-ink); }
+        .priv-layout { display:block; }
+        .priv-nav { position:sticky; top:20px; padding:20px; background:var(--t-surface); border:1px solid var(--t-line); border-radius:18px; }
+        .priv-nav-title { font-size:.68rem; font-weight:800; text-transform:uppercase; letter-spacing:.1em; color:var(--t-ink-soft); margin-bottom:10px; }
+        .priv-nav a { display:block; padding:9px 10px; border-radius:9px; color:var(--t-ink-soft); font-size:.8rem; font-weight:700; }
+        .priv-nav a:hover,.priv-nav a:focus-visible { background:var(--accent-soft); color:var(--t-accent); }
+        .priv-card { padding:8px 30px; background:var(--t-surface); border-color:var(--t-line); box-shadow:0 8px 30px rgba(15,23,42,.04); }
+        .priv-section { padding:24px 0; scroll-margin-top:20px; }
+        .priv-section + .priv-section { border-top:1px solid var(--t-line); }
+        .priv-card h3 { font-size:1.05rem; margin:0 0 10px; }
+        .priv-card p { margin:0 0 0 46px; max-width:75ch; line-height:1.8; }
+        .priv-icon { background:var(--accent-soft) !important; color:var(--t-accent) !important; }
+        .footer { border-color:var(--t-line); }
+        @@media(max-width:767.98px) {
+            .wrap { padding:0 16px; }
+            .priv-page { padding:24px 16px 48px; }
+            .priv-header { grid-template-columns:1fr; gap:20px; padding:24px; border-radius:20px; }
+            .priv-header h1 { font-size:2.1rem; }
+            .priv-layout { grid-template-columns:1fr; gap:14px; }
+            .priv-nav { position:static; }
+            .priv-nav-links { display:flex; flex-wrap:wrap; gap:4px; }
+            .priv-nav a { background:var(--t-canvas); }
+            .priv-card { padding:4px 20px; }
+            .priv-card p { margin-left:0; }
+            .back-btn span { display:none; }
+            .back-btn { width:42px; padding:0; }
+        }
+    </style>
 </head>
 <body>
     <div class="ambient" aria-hidden="true">
@@ -117,6 +159,7 @@
             <div class="top-actions">
                 <a href="@backUrl" class="back-btn" title="@backText" aria-label="@backText">
                     <i data-lucide="arrow-left" style="width:16px;height:16px"></i>
+                    <span>@backText</span>
                 </a>
             </div>
         </div>
@@ -125,33 +168,31 @@
     <main>
         <div class="priv-page">
             <div class="priv-header">
-                <h1>Privacy Policy</h1>
-                <p>Your privacy is important to us. This policy explains how ExpenseTracker collects, uses, and protects your personal and financial data.</p>
+                <div><div class="priv-kicker"><i data-lucide="shield-check" style="width:15px;height:15px"></i> Your privacy matters</div>
+                <h1>Privacy, made clear.</h1>
+                <p>Your privacy is important to us. This policy explains how ExpenseTracker collects, uses, and protects your personal and financial data.</p></div>
+                <div class="priv-summary"><div class="priv-summary-label">Privacy policy</div><strong>Your financial information is personal.</strong></div>
             </div>
 
+            <div class="priv-layout">
             <div class="priv-card">
+                <section class="priv-section" id="data-protection">
                 <h3><span class="priv-icon sky"><i data-lucide="shield-check" style="width:18px;height:18px"></i></span> Data Protection</h3>
                 <p>All your financial data is stored securely in user-scoped databases. Your records are completely isolated from other users, ensuring absolute privacy. We use industry-standard encryption for data at rest and in transit.</p>
-
-                <hr class="priv-divider"/>
-
+                </section><section class="priv-section" id="security">
                 <h3><span class="priv-icon grn"><i data-lucide="lock" style="width:18px;height:18px"></i></span> Authentication & Security</h3>
                 <p>ExpenseTracker uses ASP.NET Core Identity for secure authentication. Passwords are hashed using PBKDF2 and never stored in plain text. Session tokens are managed securely with automatic expiration.</p>
-
-                <hr class="priv-divider"/>
-
+                </section><section class="priv-section" id="sharing">
                 <h3><span class="priv-icon amb"><i data-lucide="eye-off" style="width:18px;height:18px"></i></span> Third-Party Sharing</h3>
                 <p>We do not sell, trade, or share your personal financial data with any third parties. Your transaction records, account balances, and budget information remain strictly confidential within the application.</p>
-
-                <hr class="priv-divider"/>
-
+                </section><section class="priv-section" id="cookies">
                 <h3><span class="priv-icon vio"><i data-lucide="cookie" style="width:18px;height:18px"></i></span> Cookies & Local Storage</h3>
                 <p>We use essential cookies for authentication and session management. Theme preferences are stored in your browser's local storage for a personalized experience. No tracking or advertising cookies are used.</p>
-
-                <hr class="priv-divider"/>
-
+                </section><section class="priv-section" id="deletion">
                 <h3><span class="priv-icon red"><i data-lucide="user-x" style="width:18px;height:18px"></i></span> Account Deletion</h3>
                 <p>You may request deletion of your account at any time. Upon deletion, all associated financial records, categories, and personal data will be permanently removed from our servers.</p>
+                </section>
+            </div>
             </div>
         </div>
     </main>

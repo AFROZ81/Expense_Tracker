@@ -10,13 +10,10 @@
     @@keyframes pageIn { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
     @@keyframes cardIn { from{opacity:0;transform:translateY(10px) scale(0.98)} to{opacity:1;transform:translateY(0) scale(1)} }
 
-    /* Hero */
-    .rec-hero { background:linear-gradient(135deg,#1e293b 0%,#0f172a 100%); border-radius:22px; padding:30px 34px; color:#f8fafc; margin-bottom:28px; display:flex; justify-content:space-between; align-items:center; position:relative; overflow:hidden; box-shadow:0 16px 40px rgba(0,0,0,0.2); gap:20px; flex-wrap:wrap; }
-    .rec-hero::after { content:''; position:absolute; width:220px; height:220px; right:-80px; top:-100px; border-radius:50%; background:radial-gradient(circle,rgba(var(--t-accent-rgb),0.3),transparent 70%); pointer-events:none; }
-    .rec-hero h1 { font-size:1.5rem; font-weight:800; margin:0 0 6px; letter-spacing:-0.02em; color:#f8fafc; position:relative; z-index:2; }
-    .rec-hero p { font-size:0.84rem; color:rgba(226,232,240,0.85); margin:0; max-width:500px; position:relative; z-index:2; }
-    .btn-add { display:inline-flex; align-items:center; gap:8px; background:var(--brand-gradient); color:white; border:none; padding:12px 24px; border-radius:12px; font-weight:700; font-size:0.88rem; text-decoration:none; transition:all 0.22s; box-shadow:0 8px 20px rgba(var(--t-accent-rgb),0.3); position:relative; z-index:2; }
-    .btn-add:hover { transform:translateY(-2px); box-shadow:0 12px 28px rgba(var(--t-accent-rgb),0.4); color:white; }
+    .rec-hero { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:24px; }
+    .rec-hero h1 { font-size:1.35rem; font-weight:800; color:var(--text-main); margin:0; }
+    .btn-add { display:inline-flex; align-items:center; gap:8px; background:var(--accent); color:white; border:none; padding:11px 24px; border-radius:12px; font-weight:700; font-size:0.88rem; text-decoration:none; transition:all 0.22s; box-shadow:0 4px 16px rgba(var(--t-accent-rgb),0.2); }
+    .btn-add:hover { background:var(--accent-hover); transform:translateY(-1px); color:white; }
 
     .rec-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px,1fr)); gap:16px; }
 
@@ -75,7 +72,7 @@
     .modal-btn-cancel:hover { background:var(--border); color:var(--text-main); }
 
     @@media (max-width:767.98px) {
-        .rec-hero { padding:22px 20px; border-radius:18px; flex-direction:column; align-items:stretch; }
+        .rec-hero { flex-direction:column; align-items:stretch; margin-bottom:18px; }
         .rec-hero h1 { font-size:1.25rem; }
         .btn-add { justify-content:center; }
         .rec-grid { grid-template-columns:1fr; gap:12px; }
@@ -89,7 +86,7 @@
 <div class="rec-page">
     <div class="rec-hero">
         <div>
-            <div class="page-kicker" style="color:#fff;opacity:.8">Put your finances on autopilot</div>
+            <div class="page-kicker">Put your finances on autopilot</div>
             <h1>Recurring Rules</h1>
         </div>
         <a asp-action="Create" class="btn-add">New Rule</a>
@@ -102,7 +99,6 @@
                 <div class="empty-icon"><i data-lucide="refresh-cw" style="width:28px;height:28px"></i></div>
                 <h5>No Automations Yet</h5>
                 <p>Create your first recurring rule to automate scheduled entries.</p>
-                <a asp-action="Create" class="btn-add">Create First Rule</a>
             </div>
         }
         else
@@ -176,7 +172,7 @@
                 <div class="col-6"><label for="ruleExpenseCategory">Expense category</label><select id="ruleExpenseCategory" name="ExpenseCategoryId" class="form-select" asp-items="ViewBag.ExpenseCategoryList"></select></div>
                 <div class="col-6" id="incomeCategoryField" style="display:none"><label for="ruleIncomeCategory">Income category</label><select id="ruleIncomeCategory" name="IncomeCategoryId" class="form-select" asp-items="ViewBag.IncomeCategoryList"></select></div>
                 <div class="col-6"><label for="ruleAccount">Account</label><select id="ruleAccount" name="AccountId" class="form-select" asp-items="ViewBag.AccountList"></select></div>
-                <div class="col-12"><label for="ruleStart">Start date</label><input id="ruleStart" name="StartDate" type="date" value="@DateTime.Now.ToString("yyyy-MM-dd")" class="form-control" required /></div>
+                <div class="col-12"><label for="ruleStart">Start date</label><input id="ruleStart" name="StartDate" type="date" value="@DateTime.Now.ToString("yyyy-MM-dd")" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" required /></div>
             </div>
         </div><div class="modal-footer"><button type="button" data-bs-dismiss="modal">Close</button><button type="submit" class="primary">Create Rule</button></div>
     </form>

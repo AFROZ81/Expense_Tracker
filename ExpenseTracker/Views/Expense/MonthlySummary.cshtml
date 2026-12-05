@@ -16,6 +16,9 @@
     .report h1 { font-size:clamp(1.6rem,3vw,2.2rem); letter-spacing:-.045em; font-weight:800; margin:5px 0; }
     .report-muted { color:var(--muted); font-size:.86rem; margin:0; }
     .report-period { display:inline-flex; align-items:center; gap:8px; padding:10px 14px; border:1px solid var(--border); background:var(--card); border-radius:12px; font-size:.8rem; font-weight:700; }
+    .report-header-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    .report-export { display:inline-flex; align-items:center; gap:8px; padding:10px 15px; border-radius:12px; background:var(--accent); color:#fff; font-size:.8rem; font-weight:700; text-decoration:none; }
+    .report-export:hover { color:#fff; background:var(--accent-hover); }
     .report-overview { display:grid; grid-template-columns:2fr 1fr 1fr; gap:14px; margin-bottom:18px; }
     .report-feature,.report-stat,.report-panel { border:1px solid var(--border); border-radius:20px; background:var(--card); }
     .report-feature { padding:26px; background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#172033)); color:#fff; border:0; position:relative; overflow:hidden; }
@@ -58,7 +61,6 @@
 <div class="report">
     <header class="report-header">
         <div><div class="report-eyebrow">Your spending, clearly</div><h1>Monthly summary</h1></div>
-        <div class="report-period"><i data-lucide="calendar-days" style="width:16px;height:16px;color:var(--accent)"></i> @monthName @selectedYear</div>
     </header>
     <section class="report-overview" aria-label="Monthly overview">
         <div class="report-feature"><div class="report-feature-label">Total expenditure</div><div class="report-total">₹@total.ToString("N2")</div><div class="report-feature-note">Your spending in @monthName @selectedYear</div></div>
@@ -68,11 +70,11 @@
     <div class="report-layout">
         <section class="report-panel">
             <div class="report-panel-head">
-                <div><h2>Spending breakdown</h2><p class="report-muted">Your expenses by category · @categories.Count @(categories.Count == 1 ? "category" : "categories")</p></div>
+                <div><h2>Spending breakdown</h2></div>
                 <form class="report-filter" method="get" asp-action="MonthlySummary">
-                    <div><label for="reportMonth">Month</label><select id="reportMonth" name="month">@for (int m = 1; m <= 12; m++) { <option value="@m" selected="@(m == selectedMonth)">@CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)</option> }</select></div>
-                    <div><label for="reportYear">Year</label><select id="reportYear" name="year">@for (int y = DateTime.Now.Year - 5; y <= DateTime.Now.Year + 1; y++) { <option value="@y" selected="@(y == selectedYear)">@y</option> }</select></div>
-                    <button type="submit">View report</button>
+                    <div><label for="reportMonth">Month</label><select id="reportMonth" name="month" onchange="this.form.submit()">@for (int m = 1; m <= 12; m++) { <option value="@m" selected="@(m == selectedMonth)">@CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)</option> }</select></div>
+                    <div><label for="reportYear">Year</label><select id="reportYear" name="year" onchange="this.form.submit()">@for (int y = DateTime.Now.Year - 5; y <= DateTime.Now.Year + 1; y++) { <option value="@y" selected="@(y == selectedYear)">@y</option> }</select></div>
+                    <a class="report-export" asp-action="ExportMonthlySummary" asp-route-month="@selectedMonth" asp-route-year="@selectedYear"><i data-lucide="download" style="width:16px;height:16px"></i></a>
                 </form>
             </div>
             @if (categories.Count == 0)

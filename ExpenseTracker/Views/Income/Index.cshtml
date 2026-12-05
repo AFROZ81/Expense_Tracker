@@ -238,7 +238,6 @@
                 <div class="empty-icon"><i data-lucide="inbox" style="width:28px;height:28px"></i></div>
                 <h5>No Income Recorded</h5>
                 <p>Your income list is currently empty.</p>
-                <button type="button" class="btn-add add-income-btn"><i data-lucide="plus" style="width:18px;height:18px"></i> Add First Income</button>
             </div>
         }
         else
@@ -341,7 +340,7 @@
                     <div class="view-field">
                         <div class="view-label">Date</div>
                         <div class="view-display" id="viewDateDisplay">-</div>
-                        <div class="view-edit" style="display:none;"><input type="date" class="form-control" id="editDate"></div>
+                        <div class="view-edit" style="display:none;"><input type="date" class="form-control" id="editDate" max="@DateTime.Today.ToString("yyyy-MM-dd")"></div>
                     </div>
                     <div class="view-field">
                         <div class="view-label">Account</div>
@@ -393,7 +392,7 @@
                 <div class="view-grid" style="padding:20px 24px 24px;">
                     <div class="view-field"><div class="view-label">Category</div><select class="form-select" id="addCategory" required></select></div>
                     <div class="view-field"><div class="view-label">Amount</div><input type="number" class="form-control" id="addAmount" step="0.01" min="0" placeholder="0.00" required></div>
-                    <div class="view-field"><div class="view-label">Date</div><input type="date" class="form-control" id="addDate" required></div>
+                    <div class="view-field"><div class="view-label">Date</div><input type="date" class="form-control" id="addDate" max="@DateTime.Today.ToString("yyyy-MM-dd")" required></div>
                     <div class="view-field"><div class="view-label">Account</div><select class="form-select" id="addAccount"></select></div>
                     <div class="view-field" style="grid-column:1/-1;"><div class="view-label">Description</div><textarea class="form-control" id="addDesc" rows="2" placeholder="e.g. Monthly salary"></textarea></div>
                 </div>

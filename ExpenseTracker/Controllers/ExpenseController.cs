@@ -262,13 +262,10 @@ namespace ExpenseTracker.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        public IActionResult MonthlySummary(int? month, int? year)
+        private List<MonthlySummaryViewModel> GetMonthlySummary(int selectedMonth, int selectedYear)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            int selectedMonth = month ?? DateTime.Now.Month;
-            int selectedYear = year ?? DateTime.Now.Year;
-
-            var summary = _context.Expenses
+            return _context.Expenses
                 .Include(e => e.Category)
                 .Where(e =>
                     e.ExpenseDate.Month == selectedMonth &&
@@ -282,11 +279,149 @@ namespace ExpenseTracker.Controllers
                     TotalAmount = g.Sum(x => x.Amount)
                 })
                 .ToList();
+        }
 
+        public IActionResult MonthlySummary(int? month, int? year)
+        {
+            int selectedMonth = month ?? DateTime.Now.Month;
+            int selectedYear = year ?? DateTime.Now.Year;
+            if (selectedMonth is < 1 or > 12 || selectedYear is < 1 or > 9999) return BadRequest();
+            var summary = GetMonthlySummary(selectedMonth, selectedYear);
             ViewBag.Month = selectedMonth;
             ViewBag.Year = selectedYear;
 
             return View(summary);
+        }
+
+        [HttpGet]
+        public IActionResult ExportMonthlySummary(int month, int year)
+        {
+            if (month is < 1 or > 12 || year is < 1 or > 9999) return BadRequest();
+            var summary = GetMonthlySummary(month, year).OrderByDescending(x => x.TotalAmount).ToList();
+            var total = summary.Sum(x => x.TotalAmount);
+            using var workbook = new ClosedXML.Excel.XLWorkbook();
+            var sheet = workbook.Worksheets.Add("Monthly Summary");
+            sheet.ShowGridLines = false;
+            sheet.Column("A").Width = 8;
+            sheet.Column("B").Width = Math.Clamp(summary.Select(x => (x.CategoryName?.Length ?? 0) + 4).DefaultIfEmpty(20).Max(), 20, 30);
+            sheet.Column("C").Width = 19;
+            sheet.Column("D").Width = 12;
+            sheet.Range("A1:D2").Merge().Value = "MONTHLY SPENDING REPORT";
+            var title = sheet.Range("A1:D2");
+            title.Style.Fill.BackgroundColor = ClosedXML.Excel.XLColor.FromHtml("#174E54");
+            title.Style.Font.FontColor = ClosedXML.Excel.XLColor.White;
+            title.Style.Font.Bold = true;
+            title.Style.Font.FontSize = 18;
+            title.Style.Alignment.Vertical = ClosedXML.Excel.XLAlignmentVerticalValues.Center;
+            sheet.Range("A3:D3").Merge().Value = new DateTime(year, month, 1).ToString("MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture);
+            sheet.Range("A3:D3").Style.Font.FontColor = ClosedXML.Excel.XLColor.FromHtml("#52676A");
+            sheet.Range("A5:B5").Merge().Value = "TOTAL EXPENDITURE";
+            sheet.Range("C5:D5").Merge().Value = "CATEGORIES";
+            sheet.Range("A5:D5").Style.Font.Bold = true;
+            sheet.Range("A5:D5").Style.Font.FontColor = ClosedXML.Excel.XLColor.FromHtml("#52676A");
+            sheet.Range("A6:B6").Merge().Value = total;
+            sheet.Cell("A6").Style.NumberFormat.Format = "₹ #,##0.00";
+            sheet.Cell("A6").Style.Font.FontSize = 16;
+            sheet.Cell("A6").Style.Font.Bold = true;
+            sheet.Range("C6:D6").Merge().Value = summary.Count;
+            sheet.Cell("C6").Style.Font.FontSize = 16;
+            sheet.Cell("C6").Style.Font.Bold = true;
+            sheet.Cell("A8").Value = "S. NO.";
+            sheet.Cell("B8").Value = "CATEGORY";
+            sheet.Cell("C8").Value = "AMOUNT";
+            sheet.Cell("D8").Value = "SHARE";
+            var header = sheet.Range("A8:D8");
+            header.Style.Fill.BackgroundColor = ClosedXML.Excel.XLColor.FromHtml("#174E54");
+            header.Style.Font.FontColor = ClosedXML.Excel.XLColor.White;
+            header.Style.Font.Bold = true;
+            sheet.Row(8).Height = 24;
+            var row = 9;
+            foreach (var item in summary)
+            {
+                sheet.Cell(row, 1).Value = row - 8;
+                sheet.Cell(row, 2).Value = item.CategoryName;
+                sheet.Cell(row, 3).Value = item.TotalAmount;
+                sheet.Cell(row, 4).Value = total > 0 ? item.TotalAmount / total : 0;
+                sheet.Cell(row, 3).Style.NumberFormat.Format = "₹ #,##0.00";
+                sheet.Cell(row, 4).Style.NumberFormat.Format = "0.0%";
+                if ((row - 9) % 2 == 0) sheet.Range(row, 1, row, 4).Style.Fill.BackgroundColor = ClosedXML.Excel.XLColor.FromHtml("#F1F7F6");
+                sheet.Row(row).Height = 22;
+                row++;
+            }
+            if (summary.Count == 0) { sheet.Range(row, 1, row, 4).Merge().Value = "No expenses for this period."; row++; }
+            sheet.Cell(row, 2).Value = "TOTAL";
+            sheet.Cell(row, 3).Value = total;
+            sheet.Cell(row, 3).Style.NumberFormat.Format = "₹ #,##0.00";
+            sheet.Range(row, 1, row, 4).Style.Font.Bold = true;
+            sheet.Range(row, 1, row, 4).Style.Fill.BackgroundColor = ClosedXML.Excel.XLColor.FromHtml("#DFEDEA");
+            var reportRange = sheet.Range(1, 1, row, 4);
+            reportRange.Style.Alignment.Horizontal = ClosedXML.Excel.XLAlignmentHorizontalValues.Left;
+            reportRange.Style.Alignment.Vertical = ClosedXML.Excel.XLAlignmentVerticalValues.Center;
+            reportRange.Style.Alignment.Indent = 1;
+            sheet.Range("A3:D3").Style.Alignment.Horizontal = ClosedXML.Excel.XLAlignmentHorizontalValues.Center;
+            sheet.Range("A3:D3").Style.Alignment.Indent = 0;
+            sheet.Range(9, 2, Math.Max(9, row - 1), 2).Style.Alignment.WrapText = true;
+            for (var detailRow = 9; detailRow < row; detailRow++) sheet.Row(detailRow).AdjustToContents();
+
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var expenses = _context.Expenses
+                .Where(e => e.UserId == userId && e.ExpenseDate.Month == month &&
+                            e.ExpenseDate.Year == year && e.Category.Name != "To Cash")
+                .Select(e => new { Category = e.Category.Name, e.ExpenseDate, e.Description, e.Amount, Account = e.Account != null ? e.Account.Name : null })
+                .ToList();
+            var details = workbook.Worksheets.Add("Expense Details");
+            details.ShowGridLines = false;
+            details.Column("A").Width = 15;
+            details.Column("B").Width = 32;
+            details.Column("C").Width = 20;
+            details.Column("D").Width = 19;
+            details.Range("A1:D2").Merge().Value = "CATEGORY-WISE EXPENSES";
+            var detailTitle = details.Range("A1:D2");
+            detailTitle.Style.Fill.BackgroundColor = ClosedXML.Excel.XLColor.FromHtml("#174E54");
+            detailTitle.Style.Font.FontColor = ClosedXML.Excel.XLColor.White;
+            detailTitle.Style.Font.Bold = true;
+            detailTitle.Style.Font.FontSize = 18;
+            details.Range("A3:D3").Merge().Value = new DateTime(year, month, 1).ToString("MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture);
+            var detailRowIndex = 5;
+            foreach (var group in expenses.GroupBy(e => e.Category).OrderByDescending(g => g.Sum(e => e.Amount)))
+            {
+                details.Range(detailRowIndex, 1, detailRowIndex, 3).Merge().Value = group.Key;
+                details.Cell(detailRowIndex, 4).Value = group.Sum(e => e.Amount);
+                details.Cell(detailRowIndex, 4).Style.NumberFormat.Format = "₹ #,##0.00";
+                var groupHeader = details.Range(detailRowIndex, 1, detailRowIndex, 4);
+                groupHeader.Style.Fill.BackgroundColor = ClosedXML.Excel.XLColor.FromHtml("#DFEDEA");
+                groupHeader.Style.Font.Bold = true;
+                details.Row(detailRowIndex++).Height = 24;
+                details.Cell(detailRowIndex, 1).Value = "DATE";
+                details.Cell(detailRowIndex, 2).Value = "DESCRIPTION";
+                details.Cell(detailRowIndex, 3).Value = "ACCOUNT";
+                details.Cell(detailRowIndex, 4).Value = "AMOUNT";
+                details.Range(detailRowIndex, 1, detailRowIndex, 4).Style.Font.Bold = true;
+                details.Row(detailRowIndex++).Height = 22;
+                foreach (var expense in group.OrderBy(e => e.ExpenseDate))
+                {
+                    details.Cell(detailRowIndex, 1).Value = expense.ExpenseDate;
+                    details.Cell(detailRowIndex, 1).Style.DateFormat.Format = "dd mmm yyyy";
+                    details.Cell(detailRowIndex, 2).Value = expense.Description ?? "—";
+                    details.Cell(detailRowIndex, 3).Value = expense.Account ?? "—";
+                    details.Cell(detailRowIndex, 4).Value = expense.Amount;
+                    details.Cell(detailRowIndex, 4).Style.NumberFormat.Format = "₹ #,##0.00";
+                    details.Range(detailRowIndex, 2, detailRowIndex, 3).Style.Alignment.WrapText = true;
+                    details.Row(detailRowIndex++).AdjustToContents();
+                }
+                detailRowIndex++;
+            }
+            if (expenses.Count == 0) details.Range("A5:D5").Merge().Value = "No expenses for this period.";
+            var detailRange = details.Range(1, 1, Math.Max(5, detailRowIndex - 1), 4);
+            detailRange.Style.Alignment.Horizontal = ClosedXML.Excel.XLAlignmentHorizontalValues.Left;
+            detailRange.Style.Alignment.Vertical = ClosedXML.Excel.XLAlignmentVerticalValues.Center;
+            detailRange.Style.Alignment.Indent = 1;
+            details.Range("A3:D3").Style.Alignment.Horizontal = ClosedXML.Excel.XLAlignmentHorizontalValues.Center;
+            details.Range("A3:D3").Style.Alignment.Indent = 0;
+            using var stream = new MemoryStream();
+            workbook.SaveAs(stream);
+            var monthName = new DateTime(year, month, 1).ToString("MMMM", System.Globalization.CultureInfo.InvariantCulture);
+            return File(stream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"{monthName}_Expenditure.xlsx");
         }
 
         public async Task<IActionResult> Dashboard()

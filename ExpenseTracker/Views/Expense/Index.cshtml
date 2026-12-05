@@ -620,7 +620,6 @@
                 <div class="empty-icon"><i data-lucide="inbox" style="width:28px;height:28px"></i></div>
                 <h5>No Expenses Recorded</h5>
                 <p>Your transaction list is currently empty.</p>
-                <button type="button" class="btn-add add-expense-btn"><i data-lucide="plus" style="width:18px;height:18px"></i> Add First Expense</button>
             </div>
         }
         else
@@ -739,7 +738,7 @@
                         <div class="view-label">Date</div>
                         <div class="view-display" id="viewDateDisplay">-</div>
                         <div class="view-edit" style="display:none;">
-                            <input type="date" class="form-control" id="editDate">
+                            <input type="date" class="form-control" id="editDate" max="@DateTime.Today.ToString("yyyy-MM-dd")">
                         </div>
                     </div>
 
@@ -807,7 +806,7 @@
                     </div>
                     <div class="view-field">
                         <div class="view-label">Date</div>
-                        <input type="date" class="form-control" id="addDate" required>
+                        <input type="date" class="form-control" id="addDate" max="@DateTime.Today.ToString("yyyy-MM-dd")" required>
                     </div>
                     <div class="view-field">
                         <div class="view-label">Account</div>
