@@ -655,7 +655,7 @@
                         <div class="cat-body-inner">
                             @foreach (var item in group.Expenses)
                             {
-                                <div class="exp-row" data-id="@item.Id" data-desc="@(item.Description ?? "")" data-amount="@item.Amount" data-cat="@group.CategoryName" data-date="@item.ExpenseDate.Ticks" data-date-fmt="@item.ExpenseDate.ToString("dd MMM yyyy")" style="cursor:pointer;">
+                                <div class="exp-row" data-id="@item.Id" data-desc="@(item.Description ?? "")" data-amount="@item.Amount" data-cat="@group.CategoryName" data-category-id="@item.CategoryId" data-account-id="@item.AccountId" data-account-name="@(item.Account?.Name ?? "")" data-date="@item.ExpenseDate.Ticks" data-date-iso="@item.ExpenseDate.ToString("yyyy-MM-dd")" data-date-fmt="@item.ExpenseDate.ToString("dd MMM yyyy")" style="cursor:pointer;">
                                     <div class="exp-row-date">
                                         @item.ExpenseDate.ToString("MMM")
                                         <span class="day">@item.ExpenseDate.ToString("dd")</span>
@@ -770,13 +770,13 @@
     </div>
 </div>
 <div style="display:none;">
-    <select id="categoryOptions">
+    <select id="categoryOptions"><option value="">Select category</option>
         @foreach (var c in ViewBag.CategoryList as List<SelectListItem> ?? new List<SelectListItem>())
         {
             <option value="@c.Value">@c.Text</option>
         }
     </select>
-    <select id="accountOptions">
+    <select id="accountOptions"><option value="">Select account</option>
         @foreach (var a in ViewBag.AccountList as List<SelectListItem> ?? new List<SelectListItem>())
         {
             <option value="@a.Value">@a.Text</option>
@@ -798,7 +798,7 @@
                 <div class="view-grid" style="padding:20px 24px 24px;">
                     <div class="view-field">
                         <div class="view-label">Category</div>
-                        <select class="form-select" id="addCategory" required></select>
+                        <select class="form-select" id="addCategory" required><option value="">Select category</option></select>
                     </div>
                     <div class="view-field">
                         <div class="view-label">Amount</div>
@@ -810,7 +810,7 @@
                     </div>
                     <div class="view-field">
                         <div class="view-label">Account</div>
-                        <select class="form-select" id="addAccount" required></select>
+                        <select class="form-select" id="addAccount" required><option value="">Select account</option></select>
                     </div>
                     <div class="view-field" style="grid-column:1/-1;">
                         <div class="view-label">Description</div>
@@ -841,6 +841,8 @@
                 isEditMode = false;
 
                 $('#viewCategoryDisplay').text($(this).data('cat') || '-');
+                $('#editCategory').data('selected-id', $(this).attr('data-category-id'));
+                $('#editAccount').data('selected-id', $(this).attr('data-account-id'));
                 $('#viewAmountDisplay').text('₹' + parseFloat($(this).data('amount')).toFixed(2));
                 $('#viewDateDisplay').text($(this).data('date-fmt') || '-');
                 $('#viewAccountDisplay').text($(this).closest('.exp-row').find('.exp-row-meta').text() || '-');
@@ -863,20 +865,11 @@
                 var id = $(this).data('id') || currentExpenseId;
 
                 $('#editExpenseId').val(id);
-                $('#editCategory').val('');
+                var selectedCategoryId = $('.exp-row[data-id="' + id + '"]').attr('data-category-id');
+                var selectedAccountId = $('.exp-row[data-id="' + id + '"]').attr('data-account-id');
                 $('#editAmount').val($('#viewAmountDisplay').text().replace('₹', '').replace(/,/g, ''));
 
-                var dateStr = $('#viewDateDisplay').text();
-                var dateParts = dateStr.split(' ');
-                if (dateParts.length === 3) {
-                    var monthMap = { Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12' };
-                    var yyyy = dateParts[2];
-                    var mm = monthMap[dateParts[1]] || '01';
-                    var dd = dateParts[0].padStart(2, '0');
-                    $('#editDate').val(yyyy + '-' + mm + '-' + dd);
-                }
-
-                $('#editAccount').val('');
+                $('#editDate').val($('.exp-row[data-id="' + id + '"]').attr('data-date-iso'));
                 var desc = $('#viewDescDisplay').text();
                 $('#editDesc').val(desc === '-' ? '' : desc);
 
@@ -888,6 +881,8 @@
                 $('#accountOptions option').each(function() {
                     $accSelect.append('<option value="' + this.value + '">' + this.text + '</option>');
                 });
+                $catSelect.val(selectedCategoryId);
+                $accSelect.val(selectedAccountId || '');
 
                 isEditMode = true;
                 $('#viewSubtitle').text('Edit expense details');

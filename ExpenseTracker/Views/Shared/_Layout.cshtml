@@ -54,6 +54,12 @@
         @@media (max-width: 360px) {
             .modal .view-grid { grid-template-columns:minmax(0,1fr) !important; }
         }
+        /* Let an unmatched final field use the full row in two-column modal layouts. */
+        .modal .view-grid:has(> .view-field:nth-of-type(odd):last-of-type) > .view-field:last-of-type,
+        .modal .budget-view-grid:has(> div:nth-of-type(odd):last-of-type) > div:last-of-type,
+        .modal .rec-details:has(> div:nth-of-type(odd):last-of-type) > div:last-of-type {
+            grid-column:1 / -1;
+        }
     </style>
 </head>
 

@@ -190,7 +190,7 @@
     .trend-filter button { border:0; border-radius:8px; padding:7px 10px; color:var(--muted); background:transparent; font-size:.72rem; font-weight:700; }
     .trend-filter button[aria-pressed="true"] { color:#fff; background:var(--accent); }
     @@media(max-width:991.98px) { .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .stat-card.hero { grid-column:1/-1; } .quick-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-    @@media(max-width:575.98px) { .stats-grid { grid-template-columns:minmax(0,1fr); } .stat-card.hero { grid-column:auto; } .quick-grid { grid-template-columns:1fr; } .welcome-card { padding:4px 0 18px; } .section-card { padding:18px; } .chart-wrap { width:180px; height:180px; } .dash-page > .row { margin-left:0; margin-right:0; } .dash-page > .row > * { padding-left:0; padding-right:0; } .trend-filter { max-width:100%; flex-wrap:wrap; } }
+    @@media(max-width:575.98px) { .stats-grid { grid-template-columns:minmax(0,1fr); } .stat-card.hero { grid-column:auto; } .quick-grid { grid-template-columns:1fr; } .welcome-card { padding:4px 0 18px; } .section-card { padding:18px; } .chart-wrap { width:180px; height:180px; } .dash-page > .row { margin-left:0; margin-right:0; } .dash-page > .row > * { padding-left:0; padding-right:0; } .trend-filter { max-width:100%; flex-wrap:wrap; } .wallet-grid,.budget-grid { grid-template-columns:minmax(0,1fr); } .wallet-card,.budget-card { width:100%; max-width:none; } }
     @@media(max-width:991.98px) {
         .dash-page { width:100%; max-width:100%; }
         .dash-page .section-card { width:100%; max-width:100%; }
@@ -199,6 +199,12 @@
         .dash-page .wallet-grid, .dash-page .budget-grid { grid-template-columns:repeat(auto-fit,minmax(0,280px)); max-width:100%; }
         .dash-page .welcome-card > div { min-width:0; max-width:100%; }
         .dash-page .welcome-card h1 { overflow-wrap:anywhere; }
+    }
+    @@media(max-width:575.98px) {
+        .dash-page .wallet-grid,
+        .dash-page .budget-grid { grid-template-columns:minmax(0,1fr); }
+        .dash-page .wallet-card,
+        .dash-page .budget-card { width:100%; max-width:none; }
     }
 </style>
 

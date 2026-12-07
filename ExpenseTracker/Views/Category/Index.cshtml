@@ -329,7 +329,7 @@
         {
             foreach (var item in Model)
             {
-                <div class="cat-card" style="cursor:pointer; --cat-color:@(item.Color ?? "#6366f1"); --cat-bg:color-mix(in oklab, @(item.Color ?? "#6366f1") 15%, white);" data-id="@item.Id" data-name="@item.Name" data-isactive="@item.IsActive.ToString().ToLower()" data-icon="@item.Icon" data-color="@item.Color" data-created="@item.CreatedOn.ToString("o")">
+                <div class="cat-card" style="cursor:pointer; --cat-color:@(item.Color ?? "#6366f1"); --cat-bg:color-mix(in oklab, @(item.Color ?? "#6366f1") 15%, white);" data-id="@item.Id" data-name="@item.Name" data-isactive="@item.IsActive.ToString().ToLower()" data-icon="@item.Icon" data-color="@item.Color">
                     <div class="cat-card-icon" style="background:var(--cat-bg); color:var(--cat-color)">
                         <i data-lucide="@(item.Icon ?? "shopping-bag")" style="width:18px;height:18px"></i>
                         
@@ -405,15 +405,15 @@
                         <div class="view-display" id="viewCategoryIconDisplay">-</div>
                         <div class="view-edit" style="display:none;">
                             <select class="form-select" id="editCategoryIcon">
-                                <option value="shopping-bag">🛍 Shopping Bag</option>
-                                <option value="utensils">🍽 Utensils</option>
-                                <option value="car">🚗 Car</option>
-                                <option value="heart-pulse">❤️ Health</option>
-                                <option value="film">🎬 Entertainment</option>
-                                <option value="book-open">📚 Education</option>
-                                <option value="home">🏠 Home</option>
-                                <option value="gift">🎁 Gifts</option>
-                                <option value="tag">🏷 Tag</option>
+                                <option value="shopping-bag">Shopping Bag</option>
+                                <option value="utensils">Utensils</option>
+                                <option value="car">Car</option>
+                                <option value="heart-pulse">Health</option>
+                                <option value="film">Entertainment</option>
+                                <option value="book-open">Education</option>
+                                <option value="home">Home</option>
+                                <option value="gift">Gifts</option>
+                                <option value="tag">Tag</option>
                             </select>
                         </div>
                     </div>
@@ -430,11 +430,6 @@
                         </div>
                     </div>
 
-                    <!-- Created (read-only) -->
-                    <div class="view-field">
-                        <div class="view-label">Created</div>
-                        <div class="view-value" id="viewCategoryCreated">-</div>
-                    </div>
                 </div>
                 <div class="view-actions">
                     <button type="button" class="btn close" id="viewCloseBtn">Close</button>
@@ -466,15 +461,16 @@
                     <div class="view-field">
                         <div class="view-label">Icon</div>
                         <select class="form-select" id="addCategoryIcon">
-                            <option value="shopping-bag">🛍 Shopping Bag</option>
-                            <option value="utensils">🍽 Utensils</option>
-                            <option value="car">🚗 Car</option>
-                            <option value="heart-pulse">❤️ Health</option>
-                            <option value="film">🎬 Entertainment</option>
-                            <option value="book-open">📚 Education</option>
-                            <option value="home">🏠 Home</option>
-                            <option value="gift">🎁 Gifts</option>
-                            <option value="tag">🏷 Tag</option>
+                            <option value="">Select icon</option>
+                            <option value="shopping-bag">Shopping Bag (shopping-bag)</option>
+                            <option value="utensils">Utensils (utensils)</option>
+                            <option value="car">Car (car)</option>
+                            <option value="heart-pulse">Health (heart-pulse)</option>
+                            <option value="film">Entertainment (film)</option>
+                            <option value="book-open">Education (book-open)</option>
+                            <option value="home">Home (home)</option>
+                            <option value="gift">Gifts (gift)</option>
+                            <option value="tag">Tag (tag)</option>
                         </select>
                     </div>
                     <div class="view-field">
@@ -547,14 +543,6 @@
             $('.color-swatch').css('background-color', color);
             $('#editCategoryColor').val(color);
 
-            var created = $(this).data('created');
-            if (created) {
-                var d = new Date(created);
-                $('#viewCategoryCreated').text(d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }));
-            } else {
-                $('#viewCategoryCreated').text('-');
-            }
-
             // Reset UI to view mode
             $('#viewCategorySub').text('View and manage this category');
             $('.view-display').show();
@@ -600,6 +588,8 @@
         $('#viewSaveBtn').on('click', function() {
             var btn = $(this);
             if (btn.prop('disabled')) return;
+            var icon = $('#addCategoryIcon').val();
+            if (!icon) { $('#addError').text('Please select an icon.').show(); return; }
             btn.prop('disabled', true);
 
             var id = $('#editCategoryId').val() || currentCategoryId;
@@ -653,7 +643,7 @@
         $('.add-category-btn').on('click', function(e) {
             e.preventDefault();
             $('#addCategoryName').val('');
-            $('#addCategoryIcon').val('shopping-bag');
+            $('#addCategoryIcon').val('');
             $('#addCategoryColor').val('#6366f1');
             $('#addError').hide().text('');
             new bootstrap.Modal(document.getElementById('addCategoryModal')).show();

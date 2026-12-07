@@ -366,13 +366,13 @@
 </div>
 
 <div style="display:none;">
-    <select id="categoryOptions">
+    <select id="categoryOptions"><option value="">Select category</option>
         @foreach (var c in ViewBag.IncomeCategoryList as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>())
         {
             <option value="@c.Value">@c.Text</option>
         }
     </select>
-    <select id="accountOptions">
+    <select id="accountOptions"><option value="">Select account</option>
         @foreach (var a in ViewBag.AccountList as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>())
         {
             <option value="@a.Value">@a.Text</option>
@@ -390,10 +390,10 @@
                     <div class="mb-2"><h4 class="view-title">Add Income</h4><p class="view-sub">Record a new income transaction</p></div>
                 </div>
                 <div class="view-grid" style="padding:20px 24px 24px;">
-                    <div class="view-field"><div class="view-label">Category</div><select class="form-select" id="addCategory" required></select></div>
+                    <div class="view-field"><div class="view-label">Category</div><select class="form-select" id="addCategory" required><option value="">Select category</option></select></div>
                     <div class="view-field"><div class="view-label">Amount</div><input type="number" class="form-control" id="addAmount" step="0.01" min="0" placeholder="0.00" required></div>
                     <div class="view-field"><div class="view-label">Date</div><input type="date" class="form-control" id="addDate" max="@DateTime.Today.ToString("yyyy-MM-dd")" required></div>
-                    <div class="view-field"><div class="view-label">Account</div><select class="form-select" id="addAccount"></select></div>
+                    <div class="view-field"><div class="view-label">Account</div><select class="form-select" id="addAccount"><option value="">Select account</option></select></div>
                     <div class="view-field" style="grid-column:1/-1;"><div class="view-label">Description</div><textarea class="form-control" id="addDesc" rows="2" placeholder="e.g. Monthly salary"></textarea></div>
                 </div>
                 <div class="view-actions">

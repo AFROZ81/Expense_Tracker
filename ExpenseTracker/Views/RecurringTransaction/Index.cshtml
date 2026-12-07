@@ -165,13 +165,13 @@
     <form asp-action="Create" method="post" id="createRuleForm">
         <div class="modal-body"><div id="ruleError" class="text-danger mb-2" role="alert"></div>
             <div class="row g-3">
-                <div class="col-6"><label for="ruleType">Type</label><select id="ruleType" name="Type" class="form-select" asp-items="Html.GetEnumSelectList<ExpenseTracker.Models.Entities.TransactionType>()"></select></div>
-                <div class="col-6"><label for="ruleFrequency">Frequency</label><select id="ruleFrequency" name="Frequency" class="form-select" asp-items="Html.GetEnumSelectList<ExpenseTracker.Models.Entities.Frequency>()"></select></div>
+                <div class="col-6"><label for="ruleType">Type</label><select id="ruleType" name="Type" class="form-select" asp-items="Html.GetEnumSelectList<ExpenseTracker.Models.Entities.TransactionType>()" required><option value="">Select type</option></select></div>
+                <div class="col-6"><label for="ruleFrequency">Frequency</label><select id="ruleFrequency" name="Frequency" class="form-select" asp-items="Html.GetEnumSelectList<ExpenseTracker.Models.Entities.Frequency>()" required><option value="">Select frequency</option></select></div>
                 <div class="col-12"><label for="ruleDescription">Description</label><input id="ruleDescription" name="Description" class="form-control" required /></div>
                 <div class="col-12"><label for="ruleAmount">Amount</label><input id="ruleAmount" name="Amount" type="number" min="0.01" step="0.01" class="form-control" required /></div>
-                <div class="col-6"><label for="ruleExpenseCategory">Expense category</label><select id="ruleExpenseCategory" name="ExpenseCategoryId" class="form-select" asp-items="ViewBag.ExpenseCategoryList"></select></div>
-                <div class="col-6" id="incomeCategoryField" style="display:none"><label for="ruleIncomeCategory">Income category</label><select id="ruleIncomeCategory" name="IncomeCategoryId" class="form-select" asp-items="ViewBag.IncomeCategoryList"></select></div>
-                <div class="col-6"><label for="ruleAccount">Account</label><select id="ruleAccount" name="AccountId" class="form-select" asp-items="ViewBag.AccountList"></select></div>
+                <div class="col-6"><label for="ruleExpenseCategory">Expense category</label><select id="ruleExpenseCategory" name="ExpenseCategoryId" class="form-select" asp-items="ViewBag.ExpenseCategoryList"><option value="">Select category</option></select></div>
+                <div class="col-6" id="incomeCategoryField" style="display:none"><label for="ruleIncomeCategory">Income category</label><select id="ruleIncomeCategory" name="IncomeCategoryId" class="form-select" asp-items="ViewBag.IncomeCategoryList"><option value="">Select category</option></select></div>
+                <div class="col-6"><label for="ruleAccount">Account</label><select id="ruleAccount" name="AccountId" class="form-select" asp-items="ViewBag.AccountList"><option value="">Select account</option></select></div>
                 <div class="col-12"><label for="ruleStart">Start date</label><input id="ruleStart" name="StartDate" type="date" value="@DateTime.Now.ToString("yyyy-MM-dd")" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" required /></div>
             </div>
         </div><div class="modal-footer"><button type="button" data-bs-dismiss="modal">Close</button><button type="submit" class="primary">Create Rule</button></div>
@@ -204,7 +204,7 @@
         $(function() {
             lucide.createIcons();
             $('.btn-add').on('click', function(e) { e.preventDefault(); bootstrap.Modal.getOrCreateInstance(document.getElementById('createRuleModal')).show(); });
-            $('#ruleType').on('change', function() { var income = this.value === '1'; $('#ruleExpenseCategory').parent().toggle(!income); $('#incomeCategoryField').toggle(income); }).trigger('change');
+            $('#ruleType').on('change', function() { var income = this.value === '1'; $('#ruleExpenseCategory').parent().toggle(!income); $('#incomeCategoryField').toggle(income); }).val('').trigger('change');
             $('#createRuleForm').on('submit', async function(e) {
                 e.preventDefault(); var button = $(this).find('[type=submit]'); button.prop('disabled',true); $('#ruleError').text('');
                 try { var response = await fetch(this.action, {method:'POST',body:new FormData(this),headers:{'X-Requested-With':'XMLHttpRequest'}}); if (!response.ok) { $('#ruleError').text((await response.text()) || 'Unable to create rule.'); } else { location.reload(); } }

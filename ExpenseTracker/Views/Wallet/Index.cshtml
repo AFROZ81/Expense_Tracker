@@ -258,7 +258,7 @@
                     case ExpenseTracker.Models.Entities.AccountType.Savings: icon = "piggy-bank"; iconColor = "var(--success)"; break;
                     case ExpenseTracker.Models.Entities.AccountType.Investment: icon = "trending-up"; iconColor = "#8b5cf6"; break;
                 }
-                <div class="wal-card" data-id="@item.Id" data-name="@item.Name" data-type="@item.Type" data-icon="@icon" data-color="@iconColor" data-balance="@item.CurrentBalance" data-initial="@item.InitialBalance" data-active="@item.IsActive.ToString().ToLower()" data-created="@item.CreatedOn.ToString("o")" style="cursor:pointer;">
+                <div class="wal-card" data-id="@item.Id" data-name="@item.Name" data-type="@item.Type" data-icon="@icon" data-color="@iconColor" data-balance="@item.CurrentBalance" data-initial="@item.InitialBalance" data-active="@item.IsActive.ToString().ToLower()" style="cursor:pointer;">
                     <div class="wal-card-top">
                         <div class="wal-icon" style="color:@iconColor"><i data-lucide="@icon" style="width:22px;height:22px"></i></div>
                         <div style="min-width:0">
@@ -349,10 +349,6 @@
                             </div>
                         </div>
 
-                        <div class="view-field">
-                            <div class="view-label">Created</div>
-                            <div class="view-value" id="viewAccountCreated">-</div>
-                        </div>
                     </div>
                     <div class="view-actions">
                         <button type="button" class="btn close" id="viewCloseBtn">Close</button>
@@ -384,6 +380,7 @@
                         <div class="view-field">
                             <div class="view-label">Type</div>
                             <select class="form-select" id="addAccountType" required>
+                                <option value="">Select account type</option>
                                 <option value="Cash">Cash</option>
                                 <option value="Bank">Bank</option>
                                 <option value="CreditCard">Credit Card</option>
@@ -479,14 +476,6 @@
                 var isActive = String($(this).data('active')) === 'true';
                 $('#viewAccountStatusDisplay').text(isActive ? 'Active' : 'Inactive');
                 $('#editAccountStatus').val(isActive ? 'true' : 'false');
-
-                var created = $(this).data('created');
-                if (created) {
-                    var d = new Date(created);
-                    $('#viewAccountCreated').text(d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric', }));
-                } else {
-                    $('#viewAccountCreated').text('-');
-                }
 
                 $('#viewAccountSub').text('View and manage this account');
                 $('.view-display').show();
@@ -586,7 +575,7 @@
             $('.add-account-btn').on('click', function(e) {
                 e.preventDefault();
                 $('#addAccountName').val('');
-                $('#addAccountType').val('Cash');
+                $('#addAccountType').val('');
                 $('#addAccountType2').val('Cash');
                 $('#addAccountBalance').val('');
                 $('#addError').hide().text('');
@@ -601,6 +590,10 @@
             $('#addSaveBtn').on('click', function() {
                 var btn = $(this);
                 if (btn.prop('disabled')) return;
+                if (!$('#addAccountType').val()) {
+                    $('#addError').text('Please select an account type.').show();
+                    return;
+                }
                 btn.prop('disabled', true);
                 var formData = new FormData();
                 formData.append('Name', $('#addAccountName').val());
