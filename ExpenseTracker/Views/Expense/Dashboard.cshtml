@@ -186,9 +186,8 @@
     .chart-wrap { width:220px; height:220px; }
     .dashboard-chart { position:relative; height:300px; width:100%; }
     .dash-page, .dash-page .row > *, .section-card, .dashboard-chart { min-width:0; }
-    .trend-filter { display:flex; gap:4px; padding:4px; background:var(--bg); border:1px solid var(--border); border-radius:12px; }
-    .trend-filter button { border:0; border-radius:8px; padding:7px 10px; color:var(--muted); background:transparent; font-size:.72rem; font-weight:700; }
-    .trend-filter button[aria-pressed="true"] { color:#fff; background:var(--accent); }
+    .trend-filter { min-width:132px; padding:8px 34px 8px 12px; border:1px solid var(--border); border-radius:11px; background-color:var(--bg); color:var(--text-main); font:700 .78rem Inter,sans-serif; cursor:pointer; }
+    .trend-filter:focus { outline:0; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent); }
     @@media(max-width:991.98px) { .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .stat-card.hero { grid-column:1/-1; } .quick-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @@media(max-width:575.98px) { .stats-grid { grid-template-columns:minmax(0,1fr); } .stat-card.hero { grid-column:auto; } .quick-grid { grid-template-columns:1fr; } .welcome-card { padding:4px 0 18px; } .section-card { padding:18px; } .chart-wrap { width:180px; height:180px; } .dash-page > .row { margin-left:0; margin-right:0; } .dash-page > .row > * { padding-left:0; padding-right:0; } .trend-filter { max-width:100%; flex-wrap:wrap; } .wallet-grid,.budget-grid { grid-template-columns:minmax(0,1fr); } .wallet-card,.budget-card { width:100%; max-width:none; } }
     @@media(max-width:991.98px) {
@@ -248,7 +247,7 @@
 
     <div class="row g-4 mb-4">
         <div class="col-lg-8"><section class="section-card h-100">
-            <div class="section-header"><div><h5>Expenditure Trend</h5></div><div class="trend-filter" role="group" aria-label="Expenditure trend period"><button type="button" data-period="7" aria-pressed="true">7 days</button><button type="button" data-period="14" aria-pressed="false">14 days</button><button type="button" data-period="month" aria-pressed="false">1 month</button></div></div>
+            <div class="section-header"><div><h5>Expenditure Trend</h5></div><select class="trend-filter" id="trendPeriod" aria-label="Expenditure trend period"><option value="7">7 days</option><option value="14">14 days</option><option value="month">1 month</option></select></div>
             <div class="dashboard-chart"><canvas id="cashFlowChart" role="img" aria-label="Daily expenditure trend"></canvas></div>
         </section></div>
         <div class="col-lg-4"><section class="section-card h-100">
@@ -366,7 +365,7 @@
                 }
                 cashChart.data.labels=labels; cashChart.data.datasets[0].data=values; cashChart.update();
             }
-            $('.trend-filter button').on('click',function(){ $('.trend-filter button').attr('aria-pressed','false'); $(this).attr('aria-pressed','true'); updateTrend(this.dataset.period); });
+            $('#trendPeriod').on('change',function(){ updateTrend(this.value); });
             updateTrend('7');
             new MutationObserver(function(){ cashChart.options.scales.y.grid.color=dashboardToken('--t-line'); cashChart.options.scales.y.ticks.color=dashboardToken('--t-ink-soft'); cashChart.options.scales.x.ticks.color=dashboardToken('--t-ink-soft'); cashChart.options.plugins.tooltip.backgroundColor=dashboardToken('--t-ink'); cashChart.options.plugins.tooltip.titleColor=dashboardToken('--t-surface'); cashChart.options.plugins.tooltip.bodyColor=dashboardToken('--t-surface'); cashChart.update('none'); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
 

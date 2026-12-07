@@ -34,6 +34,21 @@ namespace ExpenseTracker.Controllers
                 account.UserId = UserId;
                 account.CurrentBalance = account.InitialBalance;
                 _context.Accounts.Add(account);
+
+                var hasToCashCategory = _context.Categories
+                    .Any(c => c.UserId == UserId && c.Name.ToLower() == "to cash");
+                if (!hasToCashCategory)
+                {
+                    _context.Categories.Add(new Category
+                    {
+                        Name = "To Cash",
+                        Icon = "arrow-left-right",
+                        Color = "#8B5CF6",
+                        IsActive = true,
+                        UserId = UserId
+                    });
+                }
+
                 _context.SaveChanges();
                 TempData["SuccessMessage"] = "Account created successfully!";
 

@@ -406,6 +406,42 @@
     </div>
 </div>
 
+<div class="modal fade view-modal" id="incomeSetupModal" tabindex="-1" aria-labelledby="incomeSetupTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:480px">
+        <div class="modal-content">
+            <div class="modal-body p-0">
+                <div class="view-header">
+                    <div class="mb-2">
+                        <h4 class="view-title" id="incomeSetupTitle">Set up income tracking</h4>
+                        <p class="view-sub">Before recording income, add at least one income category and one account.</p>
+                    </div>
+                </div>
+                <div class="view-grid" style="grid-template-columns:minmax(0,1fr);padding:20px 24px 12px;">
+                    @if (ViewBag.HasIncomeCategory != true)
+                    {
+                        <div class="view-field">
+                            <div class="view-label">Income category needed</div>
+                            <div>Create a category such as Salary, Freelance, or Gifts. The default Cash category does not count.</div>
+                            <a class="btn save mt-2" href="/IncomeCategory/Index">Add income category</a>
+                        </div>
+                    }
+                    @if (ViewBag.HasIncomeAccount != true)
+                    {
+                        <div class="view-field">
+                            <div class="view-label">Account needed</div>
+                            <div>Add an account where this income will be recorded.</div>
+                            <a class="btn save mt-2" href="/Wallet/Index">Add account</a>
+                        </div>
+                    }
+                </div>
+                <div class="view-actions">
+                    <button type="button" class="btn close" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
 <script>
 $(function() {
@@ -520,8 +556,10 @@ $(function() {
         if (m) m.hide();
     });
 
-    $('.add-income-btn').on('click', function(e) {
-        e.preventDefault();
+    var hasIncomeCategory = @(ViewBag.HasIncomeCategory == true ? "true" : "false");
+    var hasIncomeAccount = @(ViewBag.HasIncomeAccount == true ? "true" : "false");
+
+    function openAddIncomeModal() {
         $('#addCategory').empty().append($('#categoryOptions').html());
         $('#addAccount').empty().append($('#accountOptions').html());
         $('#addAmount').val('');
@@ -529,6 +567,15 @@ $(function() {
         $('#addDate').val(new Date().toISOString().split('T')[0]);
         $('#addError').hide().text('');
         new bootstrap.Modal(document.getElementById('addIncomeModal')).show();
+    }
+
+    $('.add-income-btn').on('click', function(e) {
+        e.preventDefault();
+        if (!hasIncomeCategory || !hasIncomeAccount) {
+            new bootstrap.Modal(document.getElementById('incomeSetupModal')).show();
+            return;
+        }
+        openAddIncomeModal();
     });
 
     $('#addCloseBtn').on('click', function() {

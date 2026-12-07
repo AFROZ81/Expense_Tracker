@@ -1,5 +1,6 @@
 using ExpenseTracker.Models.Entities;
 using ExpenseTracker.Models.ViewModels;
+using ExpenseTracker.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,11 +10,13 @@ namespace ExpenseTracker.Controllers
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly ApplicationDbContext _context;
 
-        public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager)
+        public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, ApplicationDbContext context)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _context = context;
         }
 
         // GET: Account/Register
@@ -41,6 +44,16 @@ namespace ExpenseTracker.Controllers
 
                 if (result.Succeeded)
                 {
+                    _context.Categories.Add(new Category
+                    {
+                        Name = "To Cash",
+                        Icon = "arrow-left-right",
+                        Color = "#8B5CF6",
+                        IsActive = true,
+                        UserId = user.Id
+                    });
+                    await _context.SaveChangesAsync();
+
                     // Add FullName claim
                     var claims = new List<System.Security.Claims.Claim>
                     {
@@ -48,9 +61,8 @@ namespace ExpenseTracker.Controllers
                     };
                     await _userManager.AddClaimsAsync(user, claims);
                     
-                    // await _signInManager.SignInAsync(user, isPersistent: false);
-                    TempData["RegistrationSuccess"] = "Account created successfully! Please log in.";
-                    return RedirectToAction("Login");
+                    await _signInManager.SignInAsync(user, isPersistent: false);
+                    return RedirectToAction("Dashboard", "Expense");
                 }
 
                 foreach (var error in result.Errors)

@@ -26,12 +26,23 @@ namespace ExpenseTracker.Controllers
                 .OrderByDescending(i => i.IncomeDate)
                 .ToList();
 
-            ViewBag.IncomeCategoryList = _context.IncomeCategories
+            var incomeCategories = _context.IncomeCategories
                 .Where(c => c.IsActive && c.UserId == UserId)
+                .ToList();
+            var usableIncomeCategories = incomeCategories
+                .Where(c => !string.Equals(c.Name?.Trim(), "Cash", StringComparison.OrdinalIgnoreCase)
+                    && !string.Equals(c.Name?.Trim(), "To Cash", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            var accounts = _context.Accounts
+                .Where(a => a.IsActive && a.UserId == UserId)
+                .ToList();
+
+            ViewBag.HasIncomeCategory = usableIncomeCategories.Count > 0;
+            ViewBag.HasIncomeAccount = accounts.Count > 0;
+            ViewBag.IncomeCategoryList = usableIncomeCategories
                 .Select(c => new SelectListItem { Value = c.Id.ToString(), Text = c.Name })
                 .ToList();
-            ViewBag.AccountList = _context.Accounts
-                .Where(a => a.IsActive && a.UserId == UserId)
+            ViewBag.AccountList = accounts
                 .Select(a => new SelectListItem { Value = a.Id.ToString(), Text = a.Name })
                 .ToList();
 

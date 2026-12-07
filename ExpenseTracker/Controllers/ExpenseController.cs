@@ -37,6 +37,9 @@ namespace ExpenseTracker.Controllers
         public IActionResult Index()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var prerequisites = GetExpensePrerequisites(userId);
+            ViewBag.HasExpenseCategory = prerequisites.HasCategories;
+            ViewBag.HasExpenseAccount = prerequisites.HasAccounts;
             var expenses = _context.Expenses
                 .Include(e => e.Category)
                 .Include(e => e.Account)
@@ -427,6 +430,18 @@ namespace ExpenseTracker.Controllers
         public async Task<IActionResult> Dashboard()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId != null && !_context.Categories.Any(c => c.UserId == userId && c.Name.ToLower() == "to cash"))
+            {
+                _context.Categories.Add(new Category
+                {
+                    Name = "To Cash",
+                    Icon = "arrow-left-right",
+                    Color = "#8B5CF6",
+                    IsActive = true,
+                    UserId = userId
+                });
+                await _context.SaveChangesAsync();
+            }
             if (userId != null) await _recurringService.ProcessPendingTransactions(userId);
 
             var now = DateTime.Now;

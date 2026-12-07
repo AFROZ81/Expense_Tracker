@@ -283,6 +283,16 @@
     .view-sub { display: none !important; }
 </style>
 <style>.modal-backdrop.show{opacity:.72;background:#08111f}.modal-dialog{max-width:min(92vw,520px)!important}.modal-content{position:relative;border:1px solid color-mix(in srgb,var(--accent) 16%,var(--border));border-radius:30px!important;background:var(--card)!important;overflow:hidden;box-shadow:0 30px 90px rgba(2,8,23,.34)}.modal-content:before{content:"";position:absolute;inset:0 0 auto;height:5px;z-index:2;background:linear-gradient(90deg,var(--accent),var(--t-accent-alt,#22c55e),#38bdf8)}.view-header{padding:30px 28px 18px!important;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 10%,var(--card)),var(--card) 68%)}.view-title{font-size:1.3rem!important;letter-spacing:-.035em!important}.view-grid{padding:20px 28px 26px!important;gap:16px!important}.view-field{padding:13px 14px;border:1px solid color-mix(in srgb,var(--border) 72%,transparent);border-radius:16px;background:color-mix(in srgb,var(--bg) 62%,transparent)}.view-field .form-select,.view-field .form-control{min-height:44px;border-radius:13px!important;background:var(--card)!important}.view-field .form-select:focus,.view-field .form-control:focus{border-color:var(--accent)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 14%,transparent)!important}.view-actions{padding:18px 28px 28px!important;gap:12px!important;background:color-mix(in srgb,var(--bg) 34%,transparent)}.view-actions .btn,.del-btn{min-height:48px;border-radius:15px!important}.del-modal-body{padding:38px 30px 28px!important}.del-modal-icon{width:68px!important;height:68px!important;border-radius:22px!important;box-shadow:0 14px 30px rgba(239,68,68,.18)!important}.del-modal-title{font-size:1.35rem!important}</style>
+<style>
+    #addCategoryModal .view-grid > .view-field:first-child { grid-column:1 / -1; }
+    #addCategoryModal .view-grid > .view-field:last-child { grid-column:auto; }
+    .category-color-picker { position:relative; display:flex; align-items:center; gap:12px; min-height:54px; padding:7px 12px 7px 8px; border:1px solid var(--border); border-radius:14px; background:var(--card); overflow:hidden; }
+    .category-color-preview { width:38px; height:38px; flex:0 0 38px; border-radius:10px; background:var(--chosen-color,#6366f1); box-shadow:inset 0 0 0 1px rgba(0,0,0,.1); }
+    .category-color-value { color:var(--text-main); font-size:.82rem; font-weight:750; letter-spacing:.045em; }
+    .category-color-hint { margin-left:auto; display:grid; place-items:center; width:32px; height:32px; border-radius:10px; color:var(--accent); background:color-mix(in srgb,var(--accent) 10%,var(--card)); }
+    .category-color-picker input[type="color"] { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+    .category-color-picker:focus-within { outline:3px solid color-mix(in srgb,var(--accent) 22%,transparent); border-color:var(--accent); }
+</style>
 
 <div class="cat-page">
     <!-- Header -->
@@ -426,7 +436,10 @@
                             <span id="viewCategoryColorHex">-</span>
                         </div>
                         <div class="view-edit" style="display:none;">
-                            <input type="color" class="form-control form-control-color" id="editCategoryColor" value="#6366f1">
+                            <div class="category-color-picker" style="--chosen-color:#6366f1">
+                                <span class="category-color-preview"></span><span class="category-color-value">#6366F1</span><span class="category-color-hint"><i class="bi bi-eyedropper"></i></span>
+                                <input type="color" id="editCategoryColor" value="#6366f1" aria-label="Choose category color">
+                            </div>
                         </div>
                     </div>
 
@@ -462,20 +475,23 @@
                         <div class="view-label">Icon</div>
                         <select class="form-select" id="addCategoryIcon">
                             <option value="">Select icon</option>
-                            <option value="shopping-bag">Shopping Bag (shopping-bag)</option>
-                            <option value="utensils">Utensils (utensils)</option>
-                            <option value="car">Car (car)</option>
-                            <option value="heart-pulse">Health (heart-pulse)</option>
-                            <option value="film">Entertainment (film)</option>
-                            <option value="book-open">Education (book-open)</option>
-                            <option value="home">Home (home)</option>
-                            <option value="gift">Gifts (gift)</option>
-                            <option value="tag">Tag (tag)</option>
+                            <option value="shopping-bag">Shopping Bag</option>
+                            <option value="utensils">Utensils</option>
+                            <option value="car">Car</option>
+                            <option value="heart-pulse">Health</option>
+                            <option value="film">Entertainment</option>
+                            <option value="book-open">Education</option>
+                            <option value="home">Home</option>
+                            <option value="gift">Gifts</option>
+                            <option value="tag">Tag</option>
                         </select>
                     </div>
                     <div class="view-field">
                         <div class="view-label">Color</div>
-                        <input type="color" class="form-control form-control-color" id="addCategoryColor" value="#6366f1" title="Choose accent color">
+                        <div class="category-color-picker" id="addCategoryColorPicker" style="--chosen-color:#6366f1">
+                            <span class="category-color-preview"></span><span class="category-color-value">#6366F1</span><span class="category-color-hint"><i class="bi bi-eyedropper"></i></span>
+                            <input type="color" id="addCategoryColor" value="#6366f1" aria-label="Choose category color">
+                        </div>
                     </div>
                 </div>
                 <div class="view-actions">
@@ -542,6 +558,7 @@
             $('#viewCategoryColorHex').text(colorHex.toUpperCase());
             $('.color-swatch').css('background-color', color);
             $('#editCategoryColor').val(color);
+            $('#editCategoryColor').closest('.category-color-picker').css('--chosen-color', colorHex).find('.category-color-value').text(colorHex.toUpperCase());
 
             // Reset UI to view mode
             $('#viewCategorySub').text('View and manage this category');
@@ -645,6 +662,7 @@
             $('#addCategoryName').val('');
             $('#addCategoryIcon').val('');
             $('#addCategoryColor').val('#6366f1');
+            $('#addCategoryColorPicker').css('--chosen-color', '#6366f1').find('.category-color-value').text('#6366F1');
             $('#addError').hide().text('');
             new bootstrap.Modal(document.getElementById('addCategoryModal')).show();
         });
@@ -702,6 +720,11 @@
             var modal = bootstrap.Modal.getInstance(document.getElementById('deleteConfirmModal'));
             if (modal) modal.hide();
         });
+    });
+
+    $('.category-color-picker input[type="color"]').on('input change', function() {
+        var color = this.value.toUpperCase();
+        $(this).closest('.category-color-picker').css('--chosen-color', color).find('.category-color-value').text(color);
     });
 </script>
 }

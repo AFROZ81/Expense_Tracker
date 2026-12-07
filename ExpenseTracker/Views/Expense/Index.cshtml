@@ -827,6 +827,57 @@
     </div>
 </div>
 
+<style>
+    #expenseSetupModal .view-header { display:flex; align-items:center; gap:14px; }
+    #expenseSetupModal .view-header::before { content:"\F615"; font-family:bootstrap-icons; display:grid; place-items:center; width:46px; height:46px; flex-shrink:0; border-radius:15px; background:var(--accent); color:white; font-size:1.3rem; }
+    #expenseSetupModal .view-header .mb-2 { margin:0 !important; }
+    #expenseSetupModal .view-grid { grid-template-columns:minmax(0,1fr) !important; gap:14px !important; }
+    #expenseSetupModal .view-field { padding:18px; gap:10px; border-radius:18px; }
+    #expenseSetupModal .view-label { color:var(--text-main); font-size:.93rem; font-weight:750; text-transform:none; letter-spacing:0; }
+    #expenseSetupModal .view-field > div:nth-child(2) { color:var(--muted); font-size:.82rem; line-height:1.65; }
+    #expenseSetupModal .view-field .btn { display:flex; align-items:center; justify-content:flex-end; min-height:44px; padding:12px 16px; border-radius:12px; background:var(--accent); color:#fff; font-weight:700; font-size:.8rem; text-decoration:none; transition:transform .2s; text-align:right; }
+    #expenseSetupModal .view-field .btn::after { content:"\F138"; font-family:bootstrap-icons; margin-left:auto; padding-left:16px; }
+    #expenseSetupModal .view-field .btn:hover { transform:translateY(-1px); background:var(--accent-hover,var(--accent)); }
+    #expenseSetupModal .view-field .btn:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+    #expenseSetupModal .view-actions { justify-content:flex-end; }
+    #expenseSetupModal .view-actions .btn { flex:0 0 auto; min-width:110px; }
+</style>
+<div class="modal fade view-modal" id="expenseSetupModal" tabindex="-1" aria-labelledby="expenseSetupTitle" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:480px">
+        <div class="modal-content">
+            <div class="modal-body p-0">
+                <div class="view-header">
+                    <div class="mb-2">
+                        <h4 class="view-title" id="expenseSetupTitle">Ready to track expenses?</h4>
+                        <p class="view-sub">Before recording an expense, add an expense category and an active account.</p>
+                    </div>
+                </div>
+                <div class="view-grid" style="grid-template-columns:minmax(0,1fr);padding:20px 24px 12px;">
+                    @if (ViewBag.HasExpenseCategory != true)
+                    {
+                        <div class="view-field">
+                            <div class="view-label"><i class="bi bi-tags me-2" aria-hidden="true"></i>Organize your spending</div>
+                            <div>Add a category such as Food, Transport, or Bills. “To Cash” is reserved for transfers and does not count.</div>
+                            <a class="btn save mt-2" href="/Category/Index">Add expense category</a>
+                        </div>
+                    }
+                    @if (ViewBag.HasExpenseAccount != true)
+                    {
+                        <div class="view-field">
+                            <div class="view-label"><i class="bi bi-bank me-2" aria-hidden="true"></i>Choose where you pay from</div>
+                            <div>Add or activate an account to record where the expense is paid from.</div>
+                            <a class="btn save mt-2" href="/Wallet/Index">Add account</a>
+                        </div>
+                    }
+                </div>
+                <div class="view-actions">
+                    <button type="button" class="btn close" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     <script>
         $(function() {
@@ -952,8 +1003,10 @@
                 if (modal) modal.hide();
             });
 
-            // Add Expense modal
-            $('.add-expense-btn').on('click', function(e) { e.preventDefault();
+            var hasExpenseCategory = @(ViewBag.HasExpenseCategory == true ? "true" : "false");
+            var hasExpenseAccount = @(ViewBag.HasExpenseAccount == true ? "true" : "false");
+
+            function openAddExpenseModal() {
                 $('#addCategory').empty().append($('#categoryOptions').html());
                 $('#addAccount').empty().append($('#accountOptions').html());
                 $('#addAmount').val('');
@@ -961,6 +1014,15 @@
                 $('#addDate').val(new Date().toISOString().split('T')[0]);
                 $('#addError').hide().text('');
                 new bootstrap.Modal(document.getElementById('addExpenseModal')).show();
+            }
+
+            // Add Expense modal
+            $('.add-expense-btn').on('click', function(e) { e.preventDefault();
+                if (!hasExpenseCategory || !hasExpenseAccount) {
+                    new bootstrap.Modal(document.getElementById('expenseSetupModal')).show();
+                    return;
+                }
+                openAddExpenseModal();
             });
 
             $('#addCloseBtn').on('click', function() {
