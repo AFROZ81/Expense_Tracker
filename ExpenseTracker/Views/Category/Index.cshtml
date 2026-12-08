@@ -415,15 +415,7 @@
                         <div class="view-display" id="viewCategoryIconDisplay">-</div>
                         <div class="view-edit" style="display:none;">
                             <select class="form-select" id="editCategoryIcon">
-                                <option value="shopping-bag">Shopping Bag</option>
-                                <option value="utensils">Utensils</option>
-                                <option value="car">Car</option>
-                                <option value="heart-pulse">Health</option>
-                                <option value="film">Entertainment</option>
-                                <option value="book-open">Education</option>
-                                <option value="home">Home</option>
-                                <option value="gift">Gifts</option>
-                                <option value="tag">Tag</option>
+                                <option value="">Select icon</option>
                             </select>
                         </div>
                     </div>
@@ -475,15 +467,6 @@
                         <div class="view-label">Icon</div>
                         <select class="form-select" id="addCategoryIcon">
                             <option value="">Select icon</option>
-                            <option value="shopping-bag">Shopping Bag</option>
-                            <option value="utensils">Utensils</option>
-                            <option value="car">Car</option>
-                            <option value="heart-pulse">Health</option>
-                            <option value="film">Entertainment</option>
-                            <option value="book-open">Education</option>
-                            <option value="home">Home</option>
-                            <option value="gift">Gifts</option>
-                            <option value="tag">Tag</option>
                         </select>
                     </div>
                     <div class="view-field">
@@ -529,6 +512,25 @@
     <script>
     $(function() {
         lucide.createIcons();
+
+        var categoryIconOptions = [
+            ['shopping-bag','Shopping bag'],['shopping-cart','Shopping cart'],['shopping-basket','Shopping basket'],['store','Store'],['receipt','Receipt'],
+            ['utensils','Food and dining'],['coffee','Coffee'],['pizza','Pizza'],['apple','Groceries'],['wine','Drinks'],
+            ['car','Car'],['bus','Bus'],['train-front','Train'],['plane','Travel'],['bike','Bicycle'],['fuel','Fuel'],['parking-circle','Parking'],
+            ['heart-pulse','Health'],['pill','Medicine'],['stethoscope','Medical care'],['dumbbell','Fitness'],['paw-print','Pets'],['baby','Childcare'],
+            ['film','Entertainment'],['music','Music'],['gamepad-2','Gaming'],['ticket','Events'],['party-popper','Celebrations'],
+            ['book-open','Books'],['graduation-cap','Education'],['briefcase-business','Work'],['laptop','Electronics'],['smartphone','Phone'],['wifi','Internet'],
+            ['house','Home'],['sofa','Furniture'],['lamp','Utilities'],['lightbulb','Electricity'],['droplet','Water'],['wrench','Repairs'],['hammer','DIY'],
+            ['shirt','Clothing'],['gem','Jewelry'],['watch','Accessories'],['scissors','Personal care'],['spray-can','Household supplies'],
+            ['wallet','Wallet'],['banknote','Cash'],['credit-card','Payments'],['piggy-bank','Savings'],['chart-no-axes-combined','Investments'],['landmark','Banking'],
+            ['gift','Gifts'],['heart','Charity'],['flower-2','Garden'],['tree-pine','Outdoors'],['repeat','Subscriptions'],['package','Packages'],
+            ['arrow-left-right','Transfers'],['tag','Other']
+        ];
+        categoryIconOptions.sort(function(a, b) { return a[1].localeCompare(b[1]); });
+        ['#editCategoryIcon','#addCategoryIcon'].forEach(function(selector) {
+            var select = $(selector);
+            categoryIconOptions.forEach(function(item) { select.append(new Option(item[1], item[0])); });
+        });
 
         var currentCategoryId = null;
         var isEditMode = false;
@@ -605,14 +607,17 @@
         $('#viewSaveBtn').on('click', function() {
             var btn = $(this);
             if (btn.prop('disabled')) return;
-            var icon = $('#addCategoryIcon').val();
-            if (!icon) { $('#addError').text('Please select an icon.').show(); return; }
+            var name = ($('#editCategoryName').val() || '').trim();
+            if (!name) {
+                $('#editCategoryName').trigger('focus');
+                return;
+            }
             btn.prop('disabled', true);
 
             var id = $('#editCategoryId').val() || currentCategoryId;
             var formData = new FormData();
             formData.append('Id', id);
-            formData.append('Name', $('#editCategoryName').val());
+            formData.append('Name', name);
             formData.append('IsActive', $('#editCategoryStatus').val());
             formData.append('Icon', $('#editCategoryIcon').val());
             formData.append('Color', $('#editCategoryColor').val());
@@ -632,7 +637,7 @@
                     location.reload();
                 } else {
                     btn.prop('disabled', false);
-                    alert('Failed to save changes. Please try again.');
+                    return response.text().then(function() { alert('Failed to save changes. Please try again.'); });
                 }
             }).catch(function() {
                 btn.prop('disabled', false);
