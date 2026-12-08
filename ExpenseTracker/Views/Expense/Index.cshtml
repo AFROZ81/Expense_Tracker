@@ -7,6 +7,7 @@
         .Select(g => new {
             g.Key.CategoryId,
             g.Key.CategoryName,
+            CategoryIcon = g.Select(x => x.Category?.Icon).FirstOrDefault(icon => !string.IsNullOrWhiteSpace(icon)) ?? "tag",
             Count = g.Count(),
             Total = g.Sum(x => x.Amount),
             Expenses = g.OrderByDescending(x => x.ExpenseDate).ToList()
@@ -16,31 +17,6 @@
     var grandTotal = Model.Sum(x => x.Amount);
     var totalCount = Model.Count();
 
-    string GetCategoryIcon(string name)
-    {
-        var n = (name ?? string.Empty).Trim().ToLowerInvariant();
-        if (n.Contains("food") || n.Contains("dining") || n.Contains("meal") || n.Contains("restaurant"))
-            return "bi-cup-hot-fill";
-        if (n.Contains("travel") || n.Contains("trip") || n.Contains("ride") || n.Contains("transport"))
-            return "bi-airplane-fill";
-        if (n.Contains("bill") || n.Contains("utilities") || n.Contains("electric") || n.Contains("water") || n.Contains("rent"))
-            return "bi-receipt-cutoff";
-        if (n.Contains("health") || n.Contains("medical") || n.Contains("doctor") || n.Contains("pharma"))
-            return "bi-heart-pulse-fill";
-        if (n.Contains("shopping") || n.Contains("grocery") || n.Contains("mart") || n.Contains("store"))
-            return "bi-bag-fill";
-        if (n.Contains("salary") || n.Contains("income") || n.Contains("bonus"))
-            return "bi-cash-coin";
-        if (n.Contains("education") || n.Contains("course") || n.Contains("book") || n.Contains("school"))
-            return "bi-book-fill";
-        if (n.Contains("entertain") || n.Contains("movie") || n.Contains("game") || n.Contains("fun"))
-            return "bi-film";
-        if (n.Contains("home") || n.Contains("house") || n.Contains("repair") || n.Contains("maintenance"))
-            return "bi-house-door-fill";
-        if (n.Contains("fuel") || n.Contains("gas") || n.Contains("auto") || n.Contains("car"))
-            return "bi-fuel-pump-fill";
-        return "bi-wallet2";
-    }
 }
 
 <style>
@@ -635,7 +611,7 @@
                 <div class="cat-section" data-category="@group.CategoryName.ToLower()" data-section-id="@sectionId" data-total="@group.Total" data-latest="@latestDateTicks">
                     <div class="cat-header" onclick="toggleCategory('@sectionId')">
                         <div class="cat-icon-wrap cat-c@colorIdx">
-                            <i class="bi @GetCategoryIcon(group.CategoryName)" aria-hidden="true"></i>
+                            <i data-lucide="@group.CategoryIcon" aria-hidden="true"></i>
                         </div>
                         <div class="cat-info">
                             <p class="cat-name">@group.CategoryName</p>
