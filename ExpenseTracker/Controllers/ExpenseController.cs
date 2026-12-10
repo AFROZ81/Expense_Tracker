@@ -45,6 +45,7 @@ namespace ExpenseTracker.Controllers
                 .Include(e => e.Account)
                 .Where(e => e.UserId == userId)
                 .OrderByDescending(e => e.ExpenseDate)
+                .ThenByDescending(e => e.CreatedOn)
                 .ToList();
 
             ViewBag.CategoryList = _context.Categories

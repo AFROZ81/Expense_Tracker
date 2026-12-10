@@ -137,8 +137,11 @@ html.sidebar-expanded #sidebar .nav-label-text { opacity: 1; transition: opacity
 .topbar-title {
     font-size: 1.4rem; font-weight: 800; color: var(--t-ink);
     letter-spacing: -0.02em; margin: 0;
+    min-width: 0; white-space: nowrap; overflow: visible;
+    text-overflow: clip;
 }
-.topbar-actions { display: flex; align-items: center; gap: 16px; }
+.modern-topbar > .d-flex { flex: 1 1 auto; min-width: 0; }
+.topbar-actions { display: flex; align-items: center; gap: 16px; flex: 0 0 auto; }
 
 /* --- Sidebar collapse toggle (chevron on the sidebar edge) --- */
 .sidebar-edge-toggle {

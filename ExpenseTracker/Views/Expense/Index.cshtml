@@ -10,9 +10,10 @@
             CategoryIcon = g.Select(x => x.Category?.Icon).FirstOrDefault(icon => !string.IsNullOrWhiteSpace(icon)) ?? "tag",
             Count = g.Count(),
             Total = g.Sum(x => x.Amount),
-            Expenses = g.OrderByDescending(x => x.ExpenseDate).ToList()
+            Expenses = g.OrderByDescending(x => x.ExpenseDate).ThenByDescending(x => x.CreatedOn).ToList()
         })
-        .OrderByDescending(g => g.Total)
+        .OrderByDescending(g => g.Expenses.First().ExpenseDate)
+        .ThenByDescending(g => g.Expenses.First().CreatedOn)
         .ToList();
     var grandTotal = Model.Sum(x => x.Amount);
     var totalCount = Model.Count();
@@ -565,7 +566,7 @@
                     <i data-lucide="arrow-up-down" class="sort-icon" style="width:16px;height:16px"></i>
                     <select id="sortField" class="styled-select" aria-label="Sort by field">
                         <option value="Category">Category</option>
-                        <option value="Date">Date</option>
+                        <option value="Date" selected>Date</option>
                         <option value="Amount">Amount</option>
                     </select>
                     <i data-lucide="chevron-down" class="select-arrow" style="width:16px;height:16px"></i>
@@ -574,8 +575,8 @@
                 <div class="sort-select-wrapper">
                     <i data-lucide="list-filter" class="sort-icon" style="width:16px;height:16px"></i>
                     <select id="sortOrder" class="styled-select" aria-label="Sort order">
-                    <option value="Asc">Ascending</option>
-                        <option value="Desc">Descending</option>
+                        <option value="Asc">Ascending</option>
+                        <option value="Desc" selected>Descending</option>
                     </select>
                     <i data-lucide="chevron-down" class="select-arrow" style="width:16px;height:16px"></i>
                 </div>
@@ -606,9 +607,11 @@
                 var colorIdx = idx % 8;
                 var pct = grandTotal > 0 ? Math.Round((group.Total / grandTotal) * 100, 1) : 0;
                 var sectionId = $"cat-{group.CategoryId}";
-                var latestDateTicks = group.Expenses.Any() ? group.Expenses.Max(e => e.ExpenseDate.Ticks) : 0;
+                var latestExpense = group.Expenses.FirstOrDefault();
+                var latestDateTicks = latestExpense?.ExpenseDate.Ticks ?? 0;
+                var latestCreatedTicks = latestExpense?.CreatedOn.Ticks ?? 0;
 
-                <div class="cat-section" data-category="@group.CategoryName.ToLower()" data-section-id="@sectionId" data-total="@group.Total" data-latest="@latestDateTicks">
+                <div class="cat-section" data-category="@group.CategoryName.ToLower()" data-section-id="@sectionId" data-total="@group.Total" data-latest="@latestDateTicks" data-latest-created="@latestCreatedTicks">
                     <div class="cat-header" onclick="toggleCategory('@sectionId')">
                         <div class="cat-icon-wrap cat-c@colorIdx">
                             <i data-lucide="@group.CategoryIcon" aria-hidden="true"></i>
@@ -631,7 +634,7 @@
                         <div class="cat-body-inner">
                             @foreach (var item in group.Expenses)
                             {
-                                <div class="exp-row" data-id="@item.Id" data-desc="@(item.Description ?? "")" data-amount="@item.Amount" data-cat="@group.CategoryName" data-category-id="@item.CategoryId" data-account-id="@item.AccountId" data-account-name="@(item.Account?.Name ?? "")" data-date="@item.ExpenseDate.Ticks" data-date-iso="@item.ExpenseDate.ToString("yyyy-MM-dd")" data-date-fmt="@item.ExpenseDate.ToString("dd MMM yyyy")" style="cursor:pointer;">
+                                <div class="exp-row" data-id="@item.Id" data-desc="@(item.Description ?? "")" data-amount="@item.Amount" data-cat="@group.CategoryName" data-category-id="@item.CategoryId" data-account-id="@item.AccountId" data-account-name="@(item.Account?.Name ?? "")" data-date="@item.ExpenseDate.Ticks" data-created="@item.CreatedOn.Ticks" data-date-iso="@item.ExpenseDate.ToString("yyyy-MM-dd")" data-date-fmt="@item.ExpenseDate.ToString("dd MMM yyyy")" style="cursor:pointer;">
                                     <div class="exp-row-date">
                                         @item.ExpenseDate.ToString("MMM")
                                         <span class="day">@item.ExpenseDate.ToString("dd")</span>
@@ -1060,6 +1063,10 @@
                     } else if (field === 'Date') {
                         aVal = parseFloat($(a).data('latest'));
                         bVal = parseFloat($(b).data('latest'));
+                        if (aVal === bVal) {
+                            aVal = parseFloat($(a).data('latest-created'));
+                            bVal = parseFloat($(b).data('latest-created'));
+                        }
                     } else if (field === 'Amount') {
                         aVal = parseFloat($(a).data('total'));
                         bVal = parseFloat($(b).data('total'));
@@ -1078,6 +1085,10 @@
                         if (field === 'Date') {
                             aVal = parseFloat($(a).data('date'));
                             bVal = parseFloat($(b).data('date'));
+                            if (aVal === bVal) {
+                                aVal = parseFloat($(a).data('created'));
+                                bVal = parseFloat($(b).data('created'));
+                            }
                         } else if (field === 'Amount') {
                             aVal = parseFloat($(a).data('amount'));
                             bVal = parseFloat($(b).data('amount'));
@@ -1100,6 +1111,8 @@
                     $.each(rows, function(i, row) { body.append(row); });
                 });
             }
+
+            sortPage();
 
             // Search functionality
             document.getElementById('searchInput')?.addEventListener('input', function() {
