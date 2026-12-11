@@ -12,7 +12,7 @@
 
     .rec-hero { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:24px; }
     .rec-hero h1 { font-size:1.35rem; font-weight:800; color:var(--text-main); margin:0; }
-    .btn-add { display:inline-flex; align-items:center; gap:8px; background:var(--accent); color:white; border:none; padding:11px 24px; border-radius:12px; font-weight:700; font-size:0.88rem; text-decoration:none; transition:all 0.22s; box-shadow:0 4px 16px rgba(var(--t-accent-rgb),0.2); }
+    .btn-add { display:inline-flex; align-items:center; gap:8px; background:var(--accent); color:white; border:none; padding:11px 24px; border-radius:12px; font:700 0.88rem inherit; text-decoration:none; transition:all 0.22s; box-shadow:0 4px 16px rgba(var(--t-accent-rgb),0.2); cursor:pointer; }
     .btn-add:hover { background:var(--accent-hover); transform:translateY(-1px); color:white; }
 
     .rec-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px,1fr)); gap:16px; }
@@ -56,6 +56,22 @@
     .rec-info-row + .rec-info-row { margin-top:8px; }
     .rec-info-row span:first-child { color:var(--muted); font-weight:600; }
     .rec-info-row span:last-child { color:var(--text-main); font-weight:700; text-align:right; }
+    .upcoming-section { position:relative; overflow:hidden; margin:0 0 20px; padding:17px 18px 16px; border:1px solid var(--border); border-radius:18px; background:linear-gradient(135deg,var(--card),var(--bg)); box-shadow:0 8px 24px rgba(30,35,45,.045); }
+    .upcoming-section::before { content:""; position:absolute; inset:0 auto 0 0; width:4px; background:var(--accent); }
+    .upcoming-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:13px; }
+    .upcoming-title-wrap { display:flex; align-items:center; gap:10px; min-width:0; }
+    .upcoming-icon { display:grid; place-items:center; width:36px; height:36px; flex:0 0 36px; border-radius:11px; color:var(--accent); background:var(--accent-soft); }
+    .upcoming-title { margin:0; color:var(--text-main); font-size:.92rem; font-weight:800; }
+    .upcoming-caption { margin:2px 0 0; color:var(--muted); font-size:.72rem; }
+    .upcoming-count { flex:0 0 auto; padding:5px 9px; border:1px solid var(--border); border-radius:999px; color:var(--muted); background:var(--card); font-size:.68rem; font-weight:750; }
+    .upcoming-strip { display:flex; gap:10px; overflow-x:auto; align-items:stretch; padding:1px 1px 5px; scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+    .upcoming-item { position:relative; flex:0 0 205px; min-width:0; padding:12px 13px 12px 15px; border:1px solid var(--border); border-radius:13px; background:var(--card); box-shadow:0 3px 10px rgba(30,35,45,.035); transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease; }
+    .upcoming-item:hover { transform:translateY(-2px); border-color:var(--accent); box-shadow:0 7px 17px rgba(30,35,45,.08); }
+    .upcoming-item::before { content:""; position:absolute; inset:12px auto 12px 0; width:3px; border-radius:0 4px 4px 0; background:var(--accent); }
+    .upcoming-item-date { color:var(--accent); font-size:.67rem; font-weight:800; letter-spacing:.025em; }
+    .upcoming-item-name { overflow:hidden; margin-top:5px; color:var(--text-main); font-size:.84rem; font-weight:800; text-overflow:ellipsis; white-space:nowrap; }
+    .upcoming-item-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; color:var(--muted); font-size:.69rem; }
+    .upcoming-item-meta strong { color:var(--text-main); font-size:.75rem; font-weight:800; white-space:nowrap; }
 
     /* Empty */
     .empty-card { grid-column:1/-1; text-align:center; padding:56px 24px; background:var(--card); border:1px dashed var(--border); border-radius:20px; }
@@ -96,21 +112,33 @@
             <div class="page-kicker">Put your finances on autopilot</div>
             <h1>Recurring Rules</h1>
         </div>
-        <a asp-action="Create" class="btn-add">New Rule</a>
+        <button type="button" class="btn-add" data-bs-toggle="modal" data-bs-target="#createRuleModal">New Rule</button>
     </div>
 
     @if (upcoming.Any())
     {
-        <div class="rec-info mb-3" style="display:flex;gap:12px;overflow:auto;align-items:stretch">
+        <section class="upcoming-section" aria-labelledby="upcomingHeading">
+            <div class="upcoming-head">
+                <div class="upcoming-title-wrap">
+                    <span class="upcoming-icon"><i data-lucide="calendar-clock" style="width:18px;height:18px"></i></span>
+                    <div>
+                        <h2 class="upcoming-title" id="upcomingHeading">Coming up</h2>
+                        <p class="upcoming-caption">Your next scheduled transactions</p>
+                    </div>
+                </div>
+                <span class="upcoming-count">@upcoming.Take(6).Count() upcoming</span>
+            </div>
+            <div class="upcoming-strip">
             @foreach (var upcomingItem in upcoming.Take(6))
             {
-                <div style="min-width:155px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px">
-                    <div style="font-size:.68rem;color:var(--muted);font-weight:700">@upcomingItem.Next.ToString("ddd, dd MMM")</div>
-                    <div style="font-size:.82rem;color:var(--text-main);font-weight:800;margin-top:4px">@upcomingItem.Item.Description</div>
+                <div class="upcoming-item">
+                    <div class="upcoming-item-date">@upcomingItem.Next.ToString("ddd, dd MMM")</div>
+                    <div class="upcoming-item-name" title="@upcomingItem.Item.Description">@upcomingItem.Item.Description</div>
                     <div style="font-size:.74rem;color:var(--muted)">@upcomingItem.Item.Type · @upcomingItem.Item.Amount.ToString("C2")</div>
                 </div>
             }
-        </div>
+            </div>
+        </section>
     }
     <div class="rec-grid">
         @if (!Model.Any())
@@ -239,7 +267,6 @@
     <script>
         $(function() {
             lucide.createIcons();
-            $('.btn-add').on('click', function(e) { e.preventDefault(); bootstrap.Modal.getOrCreateInstance(document.getElementById('createRuleModal')).show(); });
             $('#ruleType').on('change', function() { var income = this.value === '1'; $('#ruleExpenseCategory').parent().toggle(!income); $('#incomeCategoryField').toggle(income); }).val('').trigger('change');
             $('#createRuleForm').on('submit', async function(e) {
                 e.preventDefault(); var button = $(this).find('[type=submit]'); button.prop('disabled',true); $('#ruleError').text('');

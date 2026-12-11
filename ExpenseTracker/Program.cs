@@ -2,10 +2,21 @@ using ExpenseTracker.Data;
 using ExpenseTracker.Models.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.StaticFiles;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using ExpenseTracker.Services;
+using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var indianCulture = new CultureInfo("en-IN");
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    options.DefaultRequestCulture = new RequestCulture(indianCulture);
+    options.SupportedCultures = new[] { indianCulture };
+    options.SupportedUICultures = new[] { indianCulture };
+    options.RequestCultureProviders.Clear();
+});
 
 // Add services to the container
 builder.Services.AddControllersWithViews(options =>
@@ -55,6 +66,7 @@ builder.Services.AddScoped<IBudgetCalculationService, BudgetCalculationService>(
 builder.Services.AddHostedService<RecurringTransactionWorker>();
 
 var app = builder.Build();
+app.UseRequestLocalization();
 
 // Configure the HTTP request pipeline
 if (!app.Environment.IsDevelopment())

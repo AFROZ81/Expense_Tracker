@@ -31,11 +31,7 @@ namespace ExpenseTracker.Controllers
 
         public IActionResult Create()
         {
-            ViewBag.AccountList = new SelectList(_context.Accounts.Where(a => a.IsActive && a.UserId == UserId), "Id", "Name");
-            // For simplicity, we'll use existing categories for now
-            ViewBag.ExpenseCategoryList = new SelectList(_context.Categories.Where(c => c.IsActive && c.UserId == UserId), "Id", "Name");
-            ViewBag.IncomeCategoryList = new SelectList(_context.IncomeCategories.Where(c => c.IsActive && c.UserId == UserId), "Id", "Name");
-            return View();
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]
