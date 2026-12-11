@@ -61,7 +61,7 @@ namespace ExpenseTracker.Controllers
                     };
                     await _userManager.AddClaimsAsync(user, claims);
                     
-                    await _signInManager.SignInAsync(user, isPersistent: false);
+                    await _signInManager.SignInAsync(user, isPersistent: true);
                     return RedirectToAction("Dashboard", "Expense");
                 }
 
@@ -88,7 +88,7 @@ namespace ExpenseTracker.Controllers
         {
             if (ModelState.IsValid)
             {
-                var result = await _signInManager.PasswordSignInAsync(model.Email!, model.Password!, isPersistent: false, lockoutOnFailure: true);
+                var result = await _signInManager.PasswordSignInAsync(model.Email!, model.Password!, isPersistent: true, lockoutOnFailure: true);
 
                 if (result.Succeeded)
                 {
