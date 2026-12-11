@@ -126,6 +126,7 @@
     .profile-modal .modal-action { flex:1; height:40px; border-radius:12px; font-size:.8rem; font-weight:700; border:0; }
     .profile-modal .modal-action.secondary { background:var(--bg); color:var(--row-text-strong); border:1px solid var(--border); }
     .profile-modal .modal-action.primary { background:var(--accent); color:#fff; }
+    .profile-modal .modal-action.danger { background:var(--danger); color:#fff; }
 
     @@media (max-width: 767.98px) {
         .theme-grid { grid-template-columns: 1fr; }
@@ -381,6 +382,14 @@
                     <i data-lucide="shield"></i>
                     Privacy & Security
                 </a>
+                <a asp-action="ExportData" class="settings-item">
+                    <i data-lucide="download"></i>
+                    Download My Data
+                </a>
+                <a href="#deleteAccountModal" class="settings-item profile-delete-trigger" data-bs-target="#deleteAccountModal">
+                    <i data-lucide="user-round-x"></i>
+                    Delete Account
+                </a>
             </div>
         </div>
 
@@ -453,7 +462,7 @@
 
 <div class="modal fade profile-modal" id="editProfileModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
-        <div class="modal-header"><h5 class="modal-title">Edit Profile</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-header"><h5 class="modal-title">Edit Profile</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
         <form asp-action="Edit" method="post">
             <div class="modal-body">
                 <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
@@ -467,7 +476,7 @@
 
 <div class="modal fade profile-modal" id="changePasswordModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
-        <div class="modal-header"><h5 class="modal-title">Change Password</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-header"><h5 class="modal-title">Change Password</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
         <form asp-action="ChangePassword" method="post">
             <div class="modal-body">
                 <div class="mb-3"><label class="form-label" for="currentPassword">Current Password</label><input class="form-control" id="currentPassword" name="CurrentPassword" type="password" autocomplete="current-password"></div>
@@ -479,11 +488,41 @@
     </div></div>
 </div>
 
+<div class="modal fade profile-modal" id="deleteAccountModal" tabindex="-1" aria-labelledby="deleteAccountTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="deleteAccountTitle">Delete your account?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-action="DeleteAccount" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <p>This permanently removes your account and its financial records from the app database. Download your data first if you want a copy. Server backups may retain data until the hosting provider's backup retention period expires.</p>
+                    <div class="mb-3">
+                        <label class="form-label" for="deleteEmailConfirmation">Type your email address to confirm</label>
+                        <input class="form-control" id="deleteEmailConfirmation" name="EmailConfirmation" type="email" autocomplete="email" required />
+                    </div>
+                    <div>
+                        <label class="form-label" for="deleteAccountPassword">Current password</label>
+                        <input class="form-control" id="deleteAccountPassword" name="Password" type="password" autocomplete="current-password" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="modal-action secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="modal-action danger">Delete account permanently</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     <script>
         $(function () {
             lucide.createIcons();
             $('.profile-modal-trigger').on('click', function(e) { e.preventDefault(); new bootstrap.Modal(document.querySelector($(this).data('bs-target'))).show(); });
+            $('.profile-delete-trigger').on('click', function(e) { e.preventDefault(); bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteAccountModal')).show(); });
             // --- Theme card selector (Appearance panel) ---
             const cards = document.querySelectorAll('.theme-card');
             if (cards.length && window.ThemeController) {

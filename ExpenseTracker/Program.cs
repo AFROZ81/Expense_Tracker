@@ -15,6 +15,7 @@ builder.Services.AddControllersWithViews(options =>
     // [Required] and every create/edit POST fails validation with a hidden error.
     options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
 });
+builder.Services.AddMemoryCache();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
@@ -29,6 +30,9 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     options.Password.RequireNonAlphanumeric = false;
     options.Password.RequireUppercase = false;
     options.Password.RequireLowercase = false;
+    options.Lockout.AllowedForNewUsers = true;
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
@@ -37,9 +41,18 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
     options.AccessDeniedPath = "/Account/AccessDenied";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+        ? CookieSecurePolicy.SameAsRequest
+        : CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.SlidingExpiration = true;
 });
 
 builder.Services.AddScoped<IRecurringTransactionService, RecurringTransactionService>();
+builder.Services.AddScoped<IAccountBalanceService, AccountBalanceService>();
+builder.Services.AddScoped<IBudgetCalculationService, BudgetCalculationService>();
+builder.Services.AddHostedService<RecurringTransactionWorker>();
 
 var app = builder.Build();
 
@@ -76,11 +89,13 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Seed Data
-using (var scope = app.Services.CreateScope())
+// Development-only demo account. Never create a known credential in production.
+if (app.Environment.IsDevelopment())
 {
+    using var scope = app.Services.CreateScope();
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-    if (!userManager.Users.Any())
+    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    if (!await userManager.Users.AnyAsync())
     {
         var demoUser = new ApplicationUser
         {
@@ -93,6 +108,11 @@ using (var scope = app.Services.CreateScope())
         if (result.Succeeded)
         {
             await userManager.AddClaimAsync(demoUser, new System.Security.Claims.Claim("FullName", "Demo User"));
+        }
+        else
+        {
+            logger.LogWarning("Development demo account seed failed. Identity error codes: {ErrorCodes}",
+                string.Join(",", result.Errors.Select(error => error.Code)));
         }
     }
 }

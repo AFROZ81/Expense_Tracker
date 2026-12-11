@@ -1,0 +1,970 @@
+@model ExpenseTracker.Models.ViewModels.PlanningViewModel
+@using ExpenseTracker.Models.Entities
+
+@{
+    ViewData["Title"] = "Financial Planning";
+    var activePlanningTab = (string?)ViewData["ActivePlanningTab"] ?? "goals";
+
+    string Money(decimal value) => value.ToString("C2", System.Globalization.CultureInfo.CurrentCulture);
+
+    decimal MonthlyCost(Subscription subscription) => subscription.Frequency switch
+    {
+        BillingFrequency.Weekly => subscription.Amount * 52 / 12,
+        BillingFrequency.Quarterly => subscription.Amount / 3,
+        BillingFrequency.Yearly => subscription.Amount / 12,
+        _ => subscription.Amount
+    };
+}
+
+<style>
+    .planning {
+        color: var(--text-main);
+        padding-bottom: 28px;
+    }
+
+    .planning-head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 20px;
+        margin: 8px 0 22px;
+    }
+
+    .planning-head h1 {
+        margin: 0;
+        font-size: clamp(1.45rem, 2.5vw, 2rem);
+        font-weight: 800;
+        letter-spacing: -.04em;
+    }
+
+    .planning-head p {
+        color: var(--muted);
+        margin: 6px 0 0;
+        font-size: .9rem;
+    }
+
+    .plan-tabs {
+        display: flex;
+        gap: 8px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 18px;
+        overflow: auto;
+    }
+
+    .plan-tabs button {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        padding: 11px 14px;
+        font-weight: 700;
+        white-space: nowrap;
+        border-bottom: 2px solid transparent;
+    }
+
+    .plan-tabs button.active {
+        color: var(--accent);
+        border-color: var(--accent);
+    }
+
+    .plan-pane {
+        display: none;
+    }
+
+    .plan-pane.active {
+        display: block;
+    }
+
+    .plan-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+        gap: 14px;
+    }
+
+    .plan-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 20px;
+        min-width: 0;
+        box-shadow: 0 8px 24px rgba(35, 27, 15, .035);
+    }
+
+    .plan-card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .plan-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        display: grid;
+        place-items: center;
+        flex: none;
+    }
+
+    .plan-card h3 {
+        font-size: 1rem;
+        font-weight: 800;
+        margin: 0 0 4px;
+        overflow-wrap: anywhere;
+    }
+
+    .plan-meta {
+        color: var(--muted);
+        font-size: .78rem;
+    }
+
+    .plan-amount {
+        font-size: 1.45rem;
+        font-weight: 800;
+        letter-spacing: -.03em;
+        margin: 17px 0 2px;
+    }
+
+    .plan-sub {
+        color: var(--muted);
+        font-size: .8rem;
+    }
+
+    .plan-progress {
+        height: 8px;
+        background: var(--bg);
+        border-radius: 8px;
+        overflow: hidden;
+        margin: 14px 0 8px;
+    }
+
+    .plan-progress span {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+        border-radius: inherit;
+    }
+
+    .plan-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 16px;
+    }
+
+    .plan-actions .btn {
+        border-radius: 10px;
+        font-size: .8rem;
+        font-weight: 700;
+        padding: 8px 12px;
+    }
+
+    .plan-empty {
+        text-align: center;
+        padding: 42px 20px;
+        border: 1px dashed var(--border);
+        border-radius: 18px;
+        background: var(--card);
+        color: var(--muted);
+        grid-column: 1 / -1;
+    }
+
+    .plan-empty i {
+        display: block;
+        color: var(--accent);
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+    }
+
+    .plan-pill {
+        display: inline-flex;
+        padding: 5px 9px;
+        border-radius: 30px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: .69rem;
+        font-weight: 800;
+    }
+
+    .plan-pill.due {
+        background: var(--danger-soft);
+        color: var(--danger);
+    }
+
+    .plan-history {
+        border-top: 1px solid var(--border);
+        margin-top: 14px;
+        padding-top: 12px;
+    }
+
+    .plan-history summary {
+        cursor: pointer;
+        color: var(--accent);
+        font-size: .78rem;
+        font-weight: 700;
+    }
+
+    .plan-history-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: .77rem;
+    }
+
+    .plan-modal .modal-content {
+        background: var(--card);
+        color: var(--text-main);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .plan-modal .modal-header,
+    .plan-modal .modal-footer {
+        border-color: var(--border);
+        padding: 16px 20px;
+    }
+
+    .plan-modal .modal-title {
+        font-size: 1rem;
+        font-weight: 800;
+    }
+
+    .plan-modal .modal-body {
+        padding: 20px;
+    }
+
+    .plan-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .plan-form-grid .wide {
+        grid-column: 1 / -1;
+    }
+
+    .plan-modal label {
+        display: block;
+        font-size: .7rem;
+        font-weight: 800;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        margin-bottom: 6px;
+    }
+
+    .plan-modal .form-control,
+    .plan-modal .form-select {
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text-main);
+        border-radius: 10px;
+        min-height: 42px;
+    }
+
+    .plan-modal .btn {
+        min-width: 110px;
+        border-radius: 10px;
+        font-weight: 700;
+    }
+
+    @@media (max-width: 900px) {
+        .planning-head { align-items: flex-start; }
+        .plan-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+    }
+
+    @@media (max-width: 600px) {
+        .planning-head {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .planning-head > .btn {
+            width: 100%;
+        }
+
+        .plan-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .plan-form-grid .wide {
+            grid-column: auto;
+        }
+
+        .plan-card {
+            padding: 17px;
+        }
+    }
+</style>
+
+<main class="planning">
+    <div class="planning-head">
+        <div>
+            <div class="page-kicker">Plan with confidence</div>
+            <h1>Financial Planning</h1>
+        </div>
+        <button class="btn btn-primary" id="newPlanButton" type="button">
+            <span>
+                @(activePlanningTab == "obligations"
+                    ? "Add debt or lent"
+                    : activePlanningTab == "subscriptions"
+                        ? "Add subscription"
+                        : "New savings goal")
+            </span>
+        </button>
+    </div>
+
+    @if (TempData["PlanningError"] is string error)
+    {
+        <div class="alert alert-warning py-2">@error</div>
+    }
+
+    <div class="plan-tabs" role="tablist">
+        <button class="@(activePlanningTab == "goals" ? "active" : "")"
+                data-plan-tab="goals"
+                type="button">
+            Savings goals <span class="plan-pill ms-1">@Model.Goals.Count</span>
+        </button>
+        <button class="@(activePlanningTab == "obligations" ? "active" : "")"
+                data-plan-tab="obligations"
+                type="button">
+            Debt &amp; lent <span class="plan-pill ms-1">@Model.Obligations.Count</span>
+        </button>
+        <button class="@(activePlanningTab == "subscriptions" ? "active" : "")"
+                data-plan-tab="subscriptions"
+                type="button">
+            Subscriptions <span class="plan-pill ms-1">@Model.Subscriptions.Count</span>
+        </button>
+    </div>
+
+    <section class="plan-pane @(activePlanningTab == "goals" ? "active" : "")" id="pane-goals">
+        <div class="plan-grid">
+            @if (Model.Goals.Count == 0)
+            {
+                <div class="plan-empty">
+                    <i class="bi bi-bullseye"></i>
+                    <strong>No savings goals yet</strong>
+                    <div class="small mt-1">Create a goal and record progress as you save.</div>
+                </div>
+            }
+
+            @foreach (var row in Model.Goals)
+            {
+                var percentage = row.Goal.TargetAmount > 0
+                    ? Math.Min(100, row.Saved / row.Goal.TargetAmount * 100)
+                    : 0;
+                var remaining = Math.Max(0, row.Goal.TargetAmount - row.Saved);
+
+                <article class="plan-card">
+                    <div class="plan-card-top">
+                        <div class="d-flex gap-3">
+                            <div class="plan-icon"><i class="bi bi-bullseye"></i></div>
+                            <div>
+                                <h3>@row.Goal.Name</h3>
+                                <div class="plan-meta">
+                                    @(row.Goal.TargetDate?.ToString("dd MMM yyyy") ?? "No target date")
+                                </div>
+                            </div>
+                        </div>
+                        <span class="plan-pill">
+                            @(row.Goal.IsCompleted ? "Complete" : $"{percentage:0}%")
+                        </span>
+                    </div>
+
+                    <div class="plan-amount">@Money(row.Saved)</div>
+                    <div class="plan-sub">saved of @Money(row.Goal.TargetAmount)</div>
+                    <div class="plan-progress">
+                        <span style="width: @percentage.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></span>
+                    </div>
+                    <div class="d-flex justify-content-between plan-meta">
+                        <span>Remaining</span>
+                        <strong>@Money(remaining)</strong>
+                    </div>
+
+                    @if (!row.Goal.IsCompleted)
+                    {
+                        <div class="plan-actions">
+                            <button class="btn btn-primary"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#contributionModal"
+                                    data-goal-id="@row.Goal.Id"
+                                    data-goal-name="@row.Goal.Name"
+                                    data-remaining="@remaining.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                                Add contribution
+                            </button>
+                            <button class="btn btn-outline-secondary"
+                                    data-edit-goal
+                                    data-id="@row.Goal.Id"
+                                    data-name="@row.Goal.Name"
+                                    data-target="@row.Goal.TargetAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                    data-date="@row.Goal.TargetDate?.ToString("yyyy-MM-dd")"
+                                    data-notes="@row.Goal.Notes">
+                                Edit
+                            </button>
+                        </div>
+                    }
+
+                    @if (row.Contributions.Count > 0)
+                    {
+                        <details class="plan-history">
+                            <summary>Contribution history (@row.Contributions.Count)</summary>
+                            @foreach (var contribution in row.Contributions)
+                            {
+                                <div class="plan-history-row">
+                                    <span>
+                                        @contribution.ContributionDate.ToString("dd MMM yyyy") ·
+                                        @(contribution.Note ?? "Contribution")
+                                    </span>
+                                    <strong>@Money(contribution.Amount)</strong>
+                                </div>
+                            }
+                        </details>
+                    }
+                </article>
+            }
+        </div>
+    </section>
+
+    <section class="plan-pane @(activePlanningTab == "obligations" ? "active" : "")" id="pane-obligations">
+        <div class="plan-grid">
+            @if (Model.Obligations.Count == 0)
+            {
+                <div class="plan-empty">
+                    <i class="bi bi-arrow-left-right"></i>
+                    <strong>No tracked balances</strong>
+                    <div class="small mt-1">Keep money you owe or have lent visible here.</div>
+                </div>
+            }
+
+            @foreach (var row in Model.Obligations)
+            {
+                var obligation = row.Obligation;
+                var repaymentPercentage = obligation.Principal == 0
+                    ? 0
+                    : row.Repaid / obligation.Principal * 100;
+
+                <article class="plan-card">
+                    <div class="plan-card-top">
+                        <div class="d-flex gap-3">
+                            <div class="plan-icon">
+                                <i class="bi @(obligation.Kind == ObligationKind.Debt ? "bi-arrow-up-right" : "bi-arrow-down-left")"></i>
+                            </div>
+                            <div>
+                                <h3>@obligation.Counterparty</h3>
+                                <div class="plan-meta">
+                                    @(obligation.Kind == ObligationKind.Debt ? "You owe" : "Owed to you") ·
+                                    @(obligation.DueDate?.ToString("dd MMM yyyy") ?? "No due date")
+                                </div>
+                            </div>
+                        </div>
+                        <span class="plan-pill">@obligation.Kind</span>
+                    </div>
+
+                    <div class="plan-amount">@Money(row.Outstanding)</div>
+                    <div class="plan-sub">outstanding of @Money(obligation.Principal)</div>
+                    <div class="plan-progress">
+                        <span style="width: @repaymentPercentage.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></span>
+                    </div>
+                    <div class="d-flex justify-content-between plan-meta">
+                        <span>Recorded payments</span>
+                        <strong>@Money(row.Repaid)</strong>
+                    </div>
+                    <div class="plan-meta mt-2">
+                        Account: @(obligation.OpeningAccount?.Name ?? "Not linked")
+                    </div>
+
+                    <div class="plan-actions">
+                        <button class="btn btn-primary"
+                                data-payment-open
+                                data-id="@obligation.Id"
+                                data-name="@obligation.Counterparty"
+                                data-outstanding="@row.Outstanding.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                @(row.Outstanding <= 0 ? "disabled" : null)>
+                            Record payment
+                        </button>
+                        <button class="btn btn-outline-secondary"
+                                data-edit-obligation
+                                data-id="@obligation.Id"
+                                data-kind="@((int)obligation.Kind)"
+                                data-name="@obligation.Counterparty"
+                                data-principal="@obligation.Principal.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                data-opening-account="@(obligation.OpeningAccountId?.ToString() ?? "")"
+                                data-date="@obligation.DueDate?.ToString("yyyy-MM-dd")"
+                                data-notes="@obligation.Notes">
+                            Edit
+                        </button>
+                    </div>
+
+                    @if (row.Payments.Count > 0)
+                    {
+                        <details class="plan-history">
+                            <summary>Payment history (@row.Payments.Count)</summary>
+                            @foreach (var payment in row.Payments)
+                            {
+                                <div class="plan-history-row">
+                                    <span>@payment.PaymentDate.ToString("dd MMM yyyy") · @payment.Account.Name</span>
+                                    <strong>@Money(payment.Amount)</strong>
+                                </div>
+                            }
+                        </details>
+                    }
+                </article>
+            }
+        </div>
+    </section>
+
+    <section class="plan-pane @(activePlanningTab == "subscriptions" ? "active" : "")" id="pane-subscriptions">
+        <div class="plan-grid">
+            @if (Model.Subscriptions.Count == 0)
+            {
+                <div class="plan-empty">
+                    <i class="bi bi-arrow-repeat"></i>
+                    <strong>No subscriptions tracked</strong>
+                    <div class="small mt-1">See upcoming renewals and recurring costs at a glance.</div>
+                </div>
+            }
+
+            @foreach (var subscription in Model.Subscriptions)
+            {
+                var daysUntilDue = (subscription.NextDueDate.Date - DateTime.Today).Days;
+                var dueLabel = daysUntilDue < 0
+                    ? "Overdue"
+                    : daysUntilDue == 0
+                        ? "Due today"
+                        : $"Due in {daysUntilDue}d";
+
+                <article class="plan-card">
+                    <div class="plan-card-top">
+                        <div class="d-flex gap-3">
+                            <div class="plan-icon"><i class="bi bi-arrow-repeat"></i></div>
+                            <div>
+                                <h3>@subscription.Name</h3>
+                                <div class="plan-meta">
+                                    @subscription.Frequency · @(subscription.Account?.Name ?? "No account linked")
+                                </div>
+                            </div>
+                        </div>
+                        <span class="plan-pill @(daysUntilDue <= subscription.ReminderDays && subscription.IsActive ? "due" : "")">
+                            @(subscription.IsActive ? dueLabel : "Paused")
+                        </span>
+                    </div>
+
+                    <div class="plan-amount">@Money(subscription.Amount)</div>
+                    <div class="plan-sub">
+                        per @subscription.Frequency.ToString().ToLowerInvariant() ·
+                        @Money(MonthlyCost(subscription))/month ·
+                        @Money(MonthlyCost(subscription) * 12)/year
+                    </div>
+                    <div class="plan-history">
+                        <div class="d-flex justify-content-between plan-meta">
+                            <span>Next renewal</span>
+                            <strong>@subscription.NextDueDate.ToString("dd MMM yyyy")</strong>
+                        </div>
+                    </div>
+
+                    <div class="plan-actions">
+                        @if (subscription.IsActive)
+                        {
+                            <form asp-action="RenewSubscription" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@subscription.Id" />
+                                <button class="btn btn-primary" type="submit">Mark renewed</button>
+                            </form>
+                        }
+                        <button class="btn btn-outline-secondary"
+                                data-edit-subscription
+                                data-id="@subscription.Id"
+                                data-name="@subscription.Name"
+                                data-amount="@subscription.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                data-frequency="@((int)subscription.Frequency)"
+                                data-date="@subscription.NextDueDate.ToString("yyyy-MM-dd")"
+                                data-reminder="@subscription.ReminderDays"
+                                data-account="@(subscription.AccountId?.ToString() ?? "")"
+                                data-notes="@subscription.Notes">
+                            Edit
+                        </button>
+                        <form asp-action="ToggleSubscription" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@subscription.Id" />
+                            <button class="btn btn-outline-secondary" type="submit">
+                                @(subscription.IsActive ? "Pause" : "Resume")
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            }
+        </div>
+    </section>
+</main>
+
+<div class="modal fade plan-modal" id="goalModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" asp-action="SaveGoal" method="post">
+            @Html.AntiForgeryToken()
+            <div class="modal-header">
+                <h2 class="modal-title">Savings goal</h2>
+                <button class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="Id" id="goal-id" value="0" />
+                <div class="plan-form-grid">
+                    <div class="wide">
+                        <label for="goal-name">Name</label>
+                        <input class="form-control" name="Name" id="goal-name" required maxlength="120" />
+                    </div>
+                    <div>
+                        <label for="goal-target">Target amount</label>
+                        <input class="form-control" name="TargetAmount" id="goal-target" type="number" min="0.01" step="0.01" required />
+                    </div>
+                    <div>
+                        <label for="goal-date">Target date</label>
+                        <input class="form-control" name="TargetDate" id="goal-date" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="wide">
+                        <label for="goal-notes">Notes</label>
+                        <input class="form-control" name="Notes" id="goal-notes" maxlength="500" />
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary" type="submit">Save goal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade plan-modal" id="contributionModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" asp-action="AddContribution" method="post">
+            @Html.AntiForgeryToken()
+            <div class="modal-header">
+                <h2 class="modal-title">Add contribution</h2>
+                <button class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="goalId" id="contribution-goal-id" />
+                <div class="plan-meta mb-3" id="contribution-goal-name"></div>
+                <div class="plan-form-grid">
+                    <div>
+                        <label for="contribution-amount">Amount</label>
+                        <input class="form-control" name="amount" id="contribution-amount" type="number" min="0.01" step="0.01" required />
+                    </div>
+                    <div>
+                        <label for="contribution-date">Date</label>
+                        <input class="form-control" name="date" id="contribution-date" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" max="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="wide">
+                        <label for="contribution-note">Note</label>
+                        <input class="form-control" name="note" id="contribution-note" maxlength="250" />
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary" type="submit">Save contribution</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade plan-modal" id="obligationModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" asp-action="SaveObligation" method="post">
+            @Html.AntiForgeryToken()
+            <div class="modal-header">
+                <h2 class="modal-title">Debt or lent balance</h2>
+                <button class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="Id" id="obligation-id" value="0" />
+                <div class="plan-form-grid">
+                    <div>
+                        <label for="obligation-kind">Type</label>
+                        <select class="form-select" name="Kind" id="obligation-kind" required>
+                            <option value="" selected disabled>Select type</option>
+                            <option value="0">Debt · I owe</option>
+                            <option value="1">Lent · owed to me</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="obligation-name">Person or lender</label>
+                        <input class="form-control" name="Counterparty" id="obligation-name" required maxlength="120" />
+                    </div>
+                    <div>
+                        <label for="obligation-principal">Original amount</label>
+                        <input class="form-control" name="Principal" id="obligation-principal" type="number" min="0.01" step="0.01" required />
+                    </div>
+                    <div>
+                        <label for="obligation-account">Account</label>
+                        <select class="form-select" name="OpeningAccountId" id="obligation-account" required>
+                            <option value="">Select account</option>
+                            @foreach (var account in Model.Accounts)
+                            {
+                                <option value="@account.Id">@account.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div>
+                        <label for="obligation-date">Due date</label>
+                        <input class="form-control" name="DueDate" id="obligation-date" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="wide">
+                        <label for="obligation-notes">Notes</label>
+                        <input class="form-control" name="Notes" id="obligation-notes" maxlength="500" />
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary" type="submit">Save balance</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade plan-modal" id="paymentModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" asp-action="RecordPayment" method="post">
+            @Html.AntiForgeryToken()
+            <div class="modal-header">
+                <h2 class="modal-title">Record payment</h2>
+                <button class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="obligationId" id="payment-obligation-id" />
+                <div class="plan-meta mb-3" id="payment-name"></div>
+                <div class="plan-form-grid">
+                    <div>
+                        <label for="payment-amount">Amount</label>
+                        <input class="form-control" name="amount" id="payment-amount" type="number" min="0.01" step="0.01" required />
+                    </div>
+                    <div>
+                        <label for="payment-date">Date</label>
+                        <input class="form-control" name="date" id="payment-date" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="wide">
+                        <label for="payment-account">Account</label>
+                        <select class="form-select" name="accountId" id="payment-account" required>
+                            <option value="">Select account</option>
+                            @foreach (var account in Model.Accounts)
+                            {
+                                <option value="@account.Id">@account.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="wide">
+                        <label for="payment-note">Note</label>
+                        <input class="form-control" name="note" id="payment-note" maxlength="250" />
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary" type="submit">Record payment</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade plan-modal" id="subscriptionModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" asp-action="SaveSubscription" method="post">
+            @Html.AntiForgeryToken()
+            <div class="modal-header">
+                <h2 class="modal-title">Subscription</h2>
+                <button class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="Id" id="subscription-id" value="0" />
+                <div class="plan-form-grid">
+                    <div class="wide">
+                        <label for="subscription-name">Name</label>
+                        <input class="form-control" name="Name" id="subscription-name" required maxlength="120" />
+                    </div>
+                    <div>
+                        <label for="subscription-amount">Price</label>
+                        <input class="form-control" name="Amount" id="subscription-amount" type="number" min="0.01" step="0.01" required />
+                    </div>
+                    <div>
+                        <label for="subscription-frequency">Billing frequency</label>
+                        <select class="form-select" name="Frequency" id="subscription-frequency" required>
+                            <option value="" selected disabled>Select frequency</option>
+                            <option value="0">Weekly</option>
+                            <option value="1">Monthly</option>
+                            <option value="2">Quarterly</option>
+                            <option value="3">Yearly</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="subscription-date">Next due date</label>
+                        <input class="form-control" name="NextDueDate" id="subscription-date" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div>
+                        <label for="subscription-reminder">Reminder days</label>
+                        <input class="form-control" name="ReminderDays" id="subscription-reminder" type="number" min="0" max="60" value="3" required />
+                    </div>
+                    <div class="wide">
+                        <label for="subscription-account">Payment account</label>
+                        <select class="form-select" name="AccountId" id="subscription-account">
+                            <option value="">No linked account</option>
+                            @foreach (var account in Model.Accounts)
+                            {
+                                <option value="@account.Id">@account.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="wide">
+                        <label for="subscription-notes">Notes</label>
+                        <input class="form-control" name="Notes" id="subscription-notes" maxlength="500" />
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary" type="submit">Save subscription</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const modal = id => bootstrap.Modal.getOrCreateInstance(document.getElementById(id));
+        const today = '@DateTime.Today.ToString("yyyy-MM-dd")';
+        const initialTab = '@activePlanningTab';
+
+        document.querySelectorAll('form[method="post"]').forEach(form => {
+            let tabField = form.querySelector('input[name="tab"]');
+
+            if (!tabField) {
+                tabField = document.createElement('input');
+                tabField.type = 'hidden';
+                tabField.name = 'tab';
+                form.appendChild(tabField);
+            }
+
+            tabField.value = initialTab;
+        });
+
+        document.querySelectorAll('[data-plan-tab]').forEach(button => {
+            button.addEventListener('click', () => {
+                const selectedTab = button.dataset.planTab;
+
+                document.querySelectorAll('[data-plan-tab]').forEach(tabButton => {
+                    tabButton.classList.toggle('active', tabButton === button);
+                });
+
+                document.querySelectorAll('.plan-pane').forEach(pane => {
+                    pane.classList.toggle('active', pane.id === `pane-${selectedTab}`);
+                });
+
+                const buttonLabels = {
+                    goals: 'New savings goal',
+                    obligations: 'Add debt or lent',
+                    subscriptions: 'Add subscription'
+                };
+                document.querySelector('#newPlanButton span').textContent = buttonLabels[selectedTab];
+
+                document.querySelectorAll('form[method="post"] input[name="tab"]').forEach(tabField => {
+                    tabField.value = selectedTab;
+                });
+
+                const url = new URL(window.location.href);
+                url.searchParams.set('tab', selectedTab);
+                window.history.replaceState({}, '', url);
+            });
+        });
+
+        document.getElementById('newPlanButton').addEventListener('click', () => {
+            const selectedTab = document.querySelector('[data-plan-tab].active').dataset.planTab;
+
+            if (selectedTab === 'goals') {
+                const form = document.querySelector('#goalModal form');
+                form.reset();
+                document.getElementById('goal-id').value = '0';
+                modal('goalModal').show();
+            }
+
+            if (selectedTab === 'obligations') {
+                const form = document.querySelector('#obligationModal form');
+                form.reset();
+                document.getElementById('obligation-id').value = '0';
+                modal('obligationModal').show();
+            }
+
+            if (selectedTab === 'subscriptions') {
+                const form = document.querySelector('#subscriptionModal form');
+                form.reset();
+                document.getElementById('subscription-id').value = '0';
+                document.getElementById('subscription-date').value = today;
+                modal('subscriptionModal').show();
+            }
+        });
+
+        document.querySelectorAll('[data-edit-goal]').forEach(button => {
+            button.addEventListener('click', () => {
+                const data = button.dataset;
+                document.getElementById('goal-id').value = data.id;
+                document.getElementById('goal-name').value = data.name;
+                document.getElementById('goal-target').value = data.target;
+                document.getElementById('goal-date').value = data.date;
+                document.getElementById('goal-notes').value = data.notes;
+                modal('goalModal').show();
+            });
+        });
+
+        document.querySelectorAll('[data-bs-target="#contributionModal"]').forEach(button => {
+            button.addEventListener('click', () => {
+                document.getElementById('contribution-goal-id').value = button.dataset.goalId;
+                document.getElementById('contribution-goal-name').textContent =
+                    `${button.dataset.goalName} · ${button.dataset.remaining} remaining`;
+                document.getElementById('contribution-amount').max = button.dataset.remaining;
+            });
+        });
+
+        document.querySelectorAll('[data-edit-obligation]').forEach(button => {
+            button.addEventListener('click', () => {
+                const data = button.dataset;
+                document.getElementById('obligation-id').value = data.id;
+                document.getElementById('obligation-kind').value = data.kind;
+                document.getElementById('obligation-name').value = data.name;
+                document.getElementById('obligation-principal').value = data.principal;
+                document.getElementById('obligation-account').value = data.openingAccount;
+                document.getElementById('obligation-date').value = data.date;
+                document.getElementById('obligation-notes').value = data.notes;
+                modal('obligationModal').show();
+            });
+        });
+
+        document.querySelectorAll('[data-payment-open]').forEach(button => {
+            button.addEventListener('click', () => {
+                const data = button.dataset;
+                document.getElementById('payment-obligation-id').value = data.id;
+                document.getElementById('payment-name').textContent =
+                    `${data.name} · ${data.outstanding} outstanding`;
+                document.getElementById('payment-amount').max = data.outstanding;
+                modal('paymentModal').show();
+            });
+        });
+
+        document.querySelectorAll('[data-edit-subscription]').forEach(button => {
+            button.addEventListener('click', () => {
+                const data = button.dataset;
+                document.getElementById('subscription-id').value = data.id;
+                document.getElementById('subscription-name').value = data.name;
+                document.getElementById('subscription-amount').value = data.amount;
+                document.getElementById('subscription-frequency').value = data.frequency;
+                document.getElementById('subscription-date').value = data.date;
+                document.getElementById('subscription-reminder').value = data.reminder;
+                document.getElementById('subscription-account').value = data.account;
+                document.getElementById('subscription-notes').value = data.notes;
+                modal('subscriptionModal').show();
+            });
+        });
+    })();
+</script>

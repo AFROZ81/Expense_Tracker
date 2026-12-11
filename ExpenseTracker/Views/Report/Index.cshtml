@@ -1,5 +1,6 @@
 @{
     ViewData["Title"] = "Financial Reports";
+    var savedReportFilterKey = $"expenseTracker.reportFilters.{User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value}";
 }
 
 <div class="container-fluid py-4 animate-fade-in">
@@ -30,21 +31,36 @@
                     </div>
                 </div>
 
-                <form asp-action="GetFullReport" method="get" class="needs-validation">
+                <form asp-action="GetFullReport" method="get" class="needs-validation" id="customReportForm">
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <label class="form-label fw-700 small text-muted text-uppercase tracking-wider">Start Date</label>
                             <div class="input-group">
                                 <span class="input-group-text border-end-0 bg-transparent text-muted"><i data-lucide="calendar" size="16"></i></span>
-                                <input type="date" name="startDate" class="form-control border-start-0 rounded-end-3" value="@DateTime.Now.AddMonths(-1).ToString("yyyy-MM-dd")" max="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                                <input type="date" id="reportStartDate" name="startDate" class="form-control border-start-0 rounded-end-3" value="@DateTime.Now.AddMonths(-1).ToString("yyyy-MM-dd")" max="@DateTime.Today.ToString("yyyy-MM-dd")" required />
                             </div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-700 small text-muted text-uppercase tracking-wider">End Date</label>
                             <div class="input-group">
                                 <span class="input-group-text border-end-0 bg-transparent text-muted"><i data-lucide="calendar" size="16"></i></span>
-                                <input type="date" name="endDate" class="form-control border-start-0 rounded-end-3" value="@DateTime.Now.ToString("yyyy-MM-dd")" max="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                                <input type="date" id="reportEndDate" name="endDate" class="form-control border-start-0 rounded-end-3" value="@DateTime.Now.ToString("yyyy-MM-dd")" max="@DateTime.Today.ToString("yyyy-MM-dd")" required />
                             </div>
+                        </div>
+                    </div>
+                    <div class="row g-2 align-items-end mb-3">
+                        <div class="col-md-5">
+                            <label for="savedReportFilters" class="form-label fw-700 small text-muted text-uppercase tracking-wider">Saved filters</label>
+                            <select id="savedReportFilters" class="form-select">
+                                <option value="">Choose a saved date range</option>
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label for="savedReportFilterName" class="form-label fw-700 small text-muted text-uppercase tracking-wider">Save current range as</label>
+                            <input id="savedReportFilterName" class="form-control" maxlength="40" placeholder="e.g. Last quarter" />
+                        </div>
+                        <div class="col-md-2 d-grid">
+                            <button id="saveReportFilter" type="button" class="btn btn-outline-secondary">Save range</button>
                         </div>
                     </div>
                     <button type="submit" class="btn btn-primary w-100 py-3 rounded-3 fw-700 shadow-md btn-interactive">
@@ -173,4 +189,73 @@
             box-shadow: 0 0 0 0 rgba(var(--t-accent-alt-rgb), 0);
         }
     }
+
+    @@media (max-width: 767.98px) {
+        .container-fluid { padding-top: 1rem !important; }
+        .container-fluid > .row:first-child { margin-bottom: 1.5rem !important; }
+        .container-fluid h1 { font-size: clamp(1.8rem, 8vw, 2.5rem); }
+        .container-fluid .glass-card { padding: 1.15rem !important; }
+        .container-fluid .d-flex.align-items-center.gap-3.mb-4 { align-items: flex-start !important; }
+        #customReportForm .row > [class*="col-"] { min-width: 0; }
+        #saveReportFilter { min-height: 44px; }
+    }
+
+    @@media (max-width: 420px) {
+        .container-fluid .glass-card { border-radius: 16px !important; }
+        .container-fluid .icon-glow { width: 42px; height: 42px; padding: 10px !important; flex: 0 0 42px; }
+        .container-fluid h4 { font-size: 1rem; }
+    }
 </style>
+
+@section Scripts {
+    <script>
+        (() => {
+            const storageKey = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(savedReportFilterKey));
+            const savedFilters = document.getElementById('savedReportFilters');
+            const startDate = document.getElementById('reportStartDate');
+            const endDate = document.getElementById('reportEndDate');
+            const nameInput = document.getElementById('savedReportFilterName');
+            let filters = [];
+
+            try {
+                const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+                if (Array.isArray(saved)) filters = saved.filter(item => item && item.name && item.start && item.end);
+            } catch { }
+
+            function renderFilters() {
+                savedFilters.querySelectorAll('option:not(:first-child)').forEach(option => option.remove());
+                filters.forEach((filter, index) => {
+                    const option = document.createElement('option');
+                    option.value = String(index);
+                    option.textContent = filter.name;
+                    savedFilters.appendChild(option);
+                });
+            }
+
+            renderFilters();
+            savedFilters.addEventListener('change', () => {
+                const filter = filters[Number(savedFilters.value)];
+                if (!filter) return;
+                startDate.value = filter.start;
+                endDate.value = filter.end;
+            });
+
+            document.getElementById('saveReportFilter').addEventListener('click', () => {
+                const name = nameInput.value.trim();
+                if (!name || !startDate.value || !endDate.value || startDate.value > endDate.value) {
+                    nameInput.setCustomValidity('Enter a name and a valid date range.');
+                    nameInput.reportValidity();
+                    return;
+                }
+                nameInput.setCustomValidity('');
+                filters = filters.filter(filter => filter.name.toLowerCase() !== name.toLowerCase());
+                filters.unshift({ name, start: startDate.value, end: endDate.value });
+                filters = filters.slice(0, 10);
+                localStorage.setItem(storageKey, JSON.stringify(filters));
+                nameInput.value = '';
+                renderFilters();
+                savedFilters.value = '0';
+            });
+        })();
+    </script>
+}

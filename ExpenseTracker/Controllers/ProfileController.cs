@@ -1,6 +1,7 @@
 using ExpenseTracker.Data;
 using ExpenseTracker.Models.Entities;
 using ExpenseTracker.Models.ViewModels;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -61,6 +62,129 @@ namespace ExpenseTracker.Controllers
             };
 
             return View(vm);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ExportData()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return NotFound();
+            var userId = user.Id;
+
+            var export = new
+            {
+                ExportedAtUtc = DateTime.UtcNow,
+                Profile = new { user.FullName, user.Email, user.CreatedOn },
+                Accounts = await _context.Accounts.Where(item => item.UserId == userId)
+                    .Select(item => new { item.Id, item.Name, item.Type, item.InitialBalance, item.CurrentBalance, item.IsActive, item.CreatedOn })
+                    .ToListAsync(),
+                ExpenseCategories = await _context.Categories.Where(item => item.UserId == userId)
+                    .Select(item => new { item.Id, item.Name, item.IsActive, item.Icon, item.Color, item.CreatedOn })
+                    .ToListAsync(),
+                IncomeCategories = await _context.IncomeCategories.Where(item => item.UserId == userId)
+                    .Select(item => new { item.Id, item.Name, item.IsActive })
+                    .ToListAsync(),
+                Expenses = await _context.Expenses.Where(item => item.UserId == userId)
+                    .Select(item => new { item.Id, item.CategoryId, Category = item.Category.Name, item.Amount, item.ExpenseDate, item.Description, item.AccountId, Account = item.Account == null ? null : item.Account.Name, item.CreatedOn, item.ImportBatchId })
+                    .ToListAsync(),
+                Incomes = await _context.Incomes.Where(item => item.UserId == userId)
+                    .Select(item => new { item.Id, item.IncomeCategoryId, Category = item.IncomeCategory == null ? null : item.IncomeCategory.Name, item.Amount, item.IncomeDate, item.Description, item.AccountId, Account = item.Account == null ? null : item.Account.Name, item.CreatedOn, item.ImportBatchId })
+                    .ToListAsync(),
+                Budgets = await _context.Budgets.Where(item => item.UserId == userId)
+                    .Select(item => new { item.Id, item.CategoryId, Category = item.Category.Name, item.Amount, item.PeriodType, item.PeriodStart, item.PeriodEnd, item.RolloverEnabled, item.AlertThresholdPercent })
+                    .ToListAsync(),
+                AccountReconciliations = await _context.AccountReconciliations.Where(item => item.UserId == userId)
+                    .Select(item => new { item.Id, item.AccountId, item.CalculatedBalance, item.ActualBalance, item.Adjustment, item.Reason, item.CreatedOn })
+                    .ToListAsync(),
+                ImportBatches = await _context.TransactionImportBatches.Where(item => item.UserId == userId)
+                    .Select(item => new { item.Id, item.Type, item.ImportedCount, item.CreatedOn, item.UndoneOn })
+                    .ToListAsync(),
+                RecurringTransactions = await _context.RecurringTransactions.Where(item => item.UserId == userId)
+                    .Select(item => new { item.Id, item.Description, item.Amount, item.Frequency, item.Type, item.StartDate, item.LastProcessedDate, item.EndDate, item.IsActive, item.CategoryId, item.AccountId })
+                    .ToListAsync(),
+                RecurringOccurrences = await _context.RecurringTransactionOccurrences.Where(item => item.UserId == userId)
+                    .Select(item => new { item.Id, item.RecurringTransactionId, item.ScheduledDate, item.CreatedOn })
+                    .ToListAsync(),
+                SavingsGoals = await _context.SavingsGoals.Where(item => item.UserId == userId)
+                    .Select(item => new
+                    {
+                        Goal = new { item.Id, item.Name, item.TargetAmount, item.TargetDate, item.Notes, item.IsCompleted, item.CreatedOn },
+                        Contributions = item.Contributions.Select(contribution => new
+                        {
+                            contribution.Id, contribution.Amount, contribution.ContributionDate, contribution.Note, contribution.CreatedOn
+                        }).ToList()
+                    }).ToListAsync(),
+                DebtAndLent = await _context.TrackedObligations.Where(item => item.UserId == userId)
+                    .Select(item => new
+                    {
+                        Obligation = new { item.Id, item.Kind, item.Counterparty, item.Principal, item.OpeningAccountId, item.DueDate, item.Notes, item.CreatedOn },
+                        Payments = item.Payments.Select(payment => new
+                        {
+                            payment.Id, payment.Amount, payment.PaymentDate, payment.AccountId, payment.Note, payment.CreatedOn
+                        }).ToList()
+                    }).ToListAsync(),
+                Subscriptions = await _context.Subscriptions.Where(item => item.UserId == userId)
+                    .Select(item => new { item.Id, item.Name, item.Amount, item.Frequency, item.NextDueDate, item.ReminderDays, item.AccountId, item.IsActive, item.Notes, item.CreatedOn })
+                    .ToListAsync(),
+                ExpectedCashFlows = await _context.ExpectedCashFlows.Where(item => item.UserId == userId)
+                    .Select(item => new { item.Id, item.Type, item.Description, item.Amount, item.ExpectedDate, item.AccountId, item.CreatedOn })
+                    .ToListAsync()
+            };
+
+            var bytes = JsonSerializer.SerializeToUtf8Bytes(export, new JsonSerializerOptions { WriteIndented = true });
+            return File(bytes, "application/json", $"ExpenseTracker_Data_{DateTime.Today:yyyyMMdd}.json");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteAccount(DeleteAccountViewModel model)
+        {
+            if (!ModelState.IsValid) return RedirectToAction(nameof(Index));
+
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return NotFound();
+            if (!string.Equals(user.Email, model.EmailConfirmation.Trim(), StringComparison.OrdinalIgnoreCase)
+                || !await _userManager.CheckPasswordAsync(user, model.Password))
+            {
+                TempData["ErrorMessage"] = "The email or password did not match. Your account was not deleted.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                var userId = user.Id;
+                await _context.Expenses.Where(item => item.UserId == userId).ExecuteDeleteAsync();
+                await _context.Incomes.Where(item => item.UserId == userId).ExecuteDeleteAsync();
+                await _context.TransactionImportBatches.Where(item => item.UserId == userId).ExecuteDeleteAsync();
+                await _context.ObligationPayments.Where(item => item.UserId == userId).ExecuteDeleteAsync();
+                await _context.TrackedObligations.Where(item => item.UserId == userId).ExecuteDeleteAsync();
+                await _context.SavingsGoalContributions.Where(item => item.UserId == userId).ExecuteDeleteAsync();
+                await _context.SavingsGoals.Where(item => item.UserId == userId).ExecuteDeleteAsync();
+                await _context.RecurringTransactionOccurrences.Where(item => item.UserId == userId).ExecuteDeleteAsync();
+                await _context.RecurringTransactions.Where(item => item.UserId == userId).ExecuteDeleteAsync();
+                await _context.Subscriptions.Where(item => item.UserId == userId).ExecuteDeleteAsync();
+                await _context.ExpectedCashFlows.Where(item => item.UserId == userId).ExecuteDeleteAsync();
+                await _context.AccountReconciliations.Where(item => item.UserId == userId).ExecuteDeleteAsync();
+                await _context.Budgets.Where(item => item.UserId == userId).ExecuteDeleteAsync();
+                await _context.Categories.Where(item => item.UserId == userId).ExecuteDeleteAsync();
+                await _context.IncomeCategories.Where(item => item.UserId == userId).ExecuteDeleteAsync();
+                await _context.Accounts.Where(item => item.UserId == userId).ExecuteDeleteAsync();
+
+                var deleteResult = await _userManager.DeleteAsync(user);
+                if (!deleteResult.Succeeded)
+                    throw new InvalidOperationException("Identity could not complete the account deletion.");
+
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+
+            await _signInManager.SignOutAsync();
+            return RedirectToAction("Index", "Home");
         }
 
         // GET: Change Password

@@ -31,7 +31,9 @@ namespace ExpenseTracker.Controllers
         {
             if (ModelState.IsValid)
             {
+                category.Id = 0;
                 category.UserId = UserId;
+                category.CreatedOn = DateTime.UtcNow;
                 _context.Categories.Add(category);
                 _context.SaveChanges();
                 TempData["SuccessMessage"] = "Category added successfully!";
@@ -50,8 +52,13 @@ namespace ExpenseTracker.Controllers
         {
             if (ModelState.IsValid)
             {
-                category.UserId = UserId;
-                _context.Categories.Update(category);
+                var existing = _context.Categories.FirstOrDefault(c => c.Id == category.Id && c.UserId == UserId);
+                if (existing == null) return NotFound();
+                var isTransferCategory = string.Equals(existing.Name?.Trim(), "To Cash", StringComparison.OrdinalIgnoreCase);
+                existing.Name = isTransferCategory ? "To Cash" : category.Name;
+                existing.IsActive = isTransferCategory || category.IsActive;
+                existing.Icon = category.Icon;
+                existing.Color = category.Color;
                 _context.SaveChanges();
                 TempData["SuccessMessage"] = "Category updated successfully!";
                 if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
@@ -77,6 +84,21 @@ namespace ExpenseTracker.Controllers
             if (category == null)
             {
                 return NotFound();
+            }
+
+            if (string.Equals(category.Name?.Trim(), "To Cash", StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["ErrorMessage"] = "The To Cash transfer category is required and cannot be deleted.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (_context.Expenses.Any(expense => expense.CategoryId == category.Id && expense.UserId == UserId)
+                || _context.Budgets.Any(budget => budget.CategoryId == category.Id && budget.UserId == UserId)
+                || _context.RecurringTransactions.Any(rule => rule.UserId == UserId
+                    && rule.Type == TransactionType.Expense && rule.CategoryId == category.Id))
+            {
+                TempData["ErrorMessage"] = "This category is used by existing expenses or budgets and cannot be deleted.";
+                return RedirectToAction(nameof(Index));
             }
 
             try

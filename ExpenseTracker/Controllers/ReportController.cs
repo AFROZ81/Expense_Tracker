@@ -23,27 +23,28 @@ namespace ExpenseTracker.Controllers
 
         public IActionResult GetFullReport(DateTime? startDate, DateTime? endDate)
         {
-            var start = startDate ?? DateTime.Now.AddMonths(-1);
-            var end = endDate ?? DateTime.Now;
+            var start = startDate?.Date ?? DateTime.Now.AddMonths(-1);
+            var endExclusive = endDate?.Date.AddDays(1) ?? DateTime.Now;
+            if (start >= endExclusive) return BadRequest("The report start date must be earlier than its end date.");
 
             var expenses = _context.Expenses
                 .Include(e => e.Category)
                 .Include(e => e.Account)
-                .Where(e => e.ExpenseDate >= start && e.ExpenseDate <= end && e.UserId == UserId)
+                .Where(e => e.ExpenseDate >= start && e.ExpenseDate < endExclusive && e.UserId == UserId)
                 .OrderBy(e => e.ExpenseDate)
                 .ToList();
 
             var incomes = _context.Incomes
                 .Include(i => i.IncomeCategory)
                 .Include(i => i.Account)
-                .Where(i => i.IncomeDate >= start && i.IncomeDate <= end && i.UserId == UserId)
+                .Where(i => i.IncomeDate >= start && i.IncomeDate < endExclusive && i.UserId == UserId)
                 .OrderBy(i => i.IncomeDate)
                 .ToList();
 
             var model = new FullReportViewModel
             {
                 StartDate = start,
-                EndDate = end,
+                EndDate = endDate?.Date ?? DateTime.Now,
                 Expenses = expenses,
                 Incomes = incomes,
                 TotalExpense = expenses.Sum(e => e.Amount),

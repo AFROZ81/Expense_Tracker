@@ -178,19 +178,19 @@
             <div class="priv-card">
                 <section class="priv-section" id="data-protection">
                 <h3><span class="priv-icon sky"><i data-lucide="shield-check" style="width:18px;height:18px"></i></span> Data Protection</h3>
-                <p>All your financial data is stored securely in user-scoped databases. Your records are completely isolated from other users, ensuring absolute privacy. We use industry-standard encryption for data at rest and in transit.</p>
+                <p>Your profile, accounts, categories, transactions, budgets, recurring rules, reconciliations, imports, savings goals, debt and lent records, subscriptions, and expected cash-flow items are stored in the app database and scoped to your account. Passwords are stored as Identity password hashes. The app does not connect directly to your bank or card provider. Transport and database protection depend on the server and hosting configuration used to deploy this application.</p>
                 </section><section class="priv-section" id="security">
                 <h3><span class="priv-icon grn"><i data-lucide="lock" style="width:18px;height:18px"></i></span> Authentication & Security</h3>
-                <p>ExpenseTracker uses ASP.NET Core Identity for secure authentication. Passwords are hashed using PBKDF2 and never stored in plain text. Session tokens are managed securely with automatic expiration.</p>
+                <p>Sign-in is handled by ASP.NET Core Identity. Passwords are hashed and are not stored as plain text. After five consecutive failed sign-in attempts, sign-in is locked for 15 minutes. Email verification and self-service password reset are not configured because this application has no outgoing email service; if you can sign in, you can change your password from Profile.</p>
                 </section><section class="priv-section" id="sharing">
                 <h3><span class="priv-icon amb"><i data-lucide="eye-off" style="width:18px;height:18px"></i></span> Third-Party Sharing</h3>
-                <p>We do not sell, trade, or share your personal financial data with any third parties. Your transaction records, account balances, and budget information remain strictly confidential within the application.</p>
+                <p>The app has no advertising or analytics integration and does not intentionally send transaction details to third parties. The browser does request fonts and JavaScript libraries from Google Fonts and public content delivery networks; those providers may receive standard connection metadata such as your IP address and browser information. No bank connection or payment processing is performed.</p>
                 </section><section class="priv-section" id="cookies">
                 <h3><span class="priv-icon vio"><i data-lucide="cookie" style="width:18px;height:18px"></i></span> Cookies & Local Storage</h3>
-                <p>We use essential cookies for authentication and session management. Theme preferences are stored in your browser's local storage for a personalized experience. No tracking or advertising cookies are used.</p>
+                <p>Authentication uses an HTTP-only session cookie. Theme choice, dashboard card visibility, and forecast visibility are kept in this browser's local storage. Report date filters are kept in session storage and clear when that browser tab session ends. The service worker caches public app assets only; it does not cache signed-in pages or financial records. Creating and changing records requires an internet connection, and offline submissions are not queued.</p>
                 </section><section class="priv-section" id="deletion">
                 <h3><span class="priv-icon red"><i data-lucide="user-x" style="width:18px;height:18px"></i></span> Account Deletion</h3>
-                <p>You may request deletion of your account at any time. Upon deletion, all associated financial records, categories, and personal data will be permanently removed from our servers.</p>
+                <p>From Profile, you can download a JSON export of your records or delete your account after confirming your email and password. Deletion removes the account and its associated records from the live application database. Copies held in deployment backups may remain until the hosting provider's backup retention period expires.</p>
                 </section>
             </div>
             </div>

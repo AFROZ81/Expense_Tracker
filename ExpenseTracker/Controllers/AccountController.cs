@@ -88,14 +88,16 @@ namespace ExpenseTracker.Controllers
         {
             if (ModelState.IsValid)
             {
-                var result = await _signInManager.PasswordSignInAsync(model.Email!, model.Password!, isPersistent: false, lockoutOnFailure: false);
+                var result = await _signInManager.PasswordSignInAsync(model.Email!, model.Password!, isPersistent: false, lockoutOnFailure: true);
 
                 if (result.Succeeded)
                 {
                     return RedirectToAction("Dashboard", "Expense");
                 }
-                
-                ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+
+                ModelState.AddModelError(string.Empty, result.IsLockedOut
+                    ? "Too many failed sign-in attempts. Your account is locked for 15 minutes. Please try again later."
+                    : "Invalid login attempt.");
             }
             return View(model);
         }

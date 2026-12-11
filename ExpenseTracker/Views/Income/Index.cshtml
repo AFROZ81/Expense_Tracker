@@ -406,6 +406,14 @@
     </div>
 </div>
 
+<div class="modal fade" id="duplicateIncomeModal" tabindex="-1" aria-labelledby="duplicateIncomeTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:420px"><div class="modal-content" style="border:1px solid var(--border);border-radius:18px;background:var(--card);color:var(--text-main)">
+        <div class="modal-header" style="border-color:var(--border)"><h2 class="modal-title fs-5 fw-bold" id="duplicateIncomeTitle">Possible duplicate</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+        <div class="modal-body"><p class="mb-0" id="duplicateIncomeMessage"></p><div class="small text-muted mt-2">You can still save it if these are separate income entries.</div></div>
+        <div class="modal-footer" style="border-color:var(--border)"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Review</button><button type="button" class="btn btn-primary" id="duplicateIncomeContinue">Save anyway</button></div>
+    </div></div>
+</div>
+
 <div class="modal fade view-modal" id="incomeSetupModal" tabindex="-1" aria-labelledby="incomeSetupTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" style="max-width:480px">
         <div class="modal-content">
@@ -449,6 +457,40 @@ $(function() {
 
     var currentIncomeId = null;
     var isEditMode = false;
+    var pendingIncomeSave = null;
+
+    function postIncomeForm(formData, endpoint, mode) {
+        fetch(endpoint, { method:'POST', body:formData, headers:{'X-Requested-With':'XMLHttpRequest'} })
+        .then(function(response) {
+            if (response.ok) { location.reload(); return; }
+            if (mode === 'add') $('#addError').text('Failed to save income. Please try again.').show();
+            else alert('Failed to save income. Please try again.');
+        }).catch(function() { alert('Failed to save income. Please try again.'); });
+    }
+
+    function checkIncomeDuplicate(formData, excludeId, onContinue) {
+        var query = new URLSearchParams({
+            categoryId: formData.get('IncomeCategoryId'), amount: formData.get('Amount'), date: formData.get('IncomeDate'),
+            accountId: formData.get('AccountId'), description: formData.get('Description') || ''
+        });
+        if (excludeId) query.set('excludeId', excludeId);
+        fetch('/Income/CheckDuplicate?' + query.toString())
+        .then(function(response) { return response.json(); })
+        .then(function(result) {
+            if (!result.duplicate) { onContinue(); return; }
+            pendingIncomeSave = onContinue;
+            $('#duplicateIncomeMessage').text(result.message);
+            new bootstrap.Modal(document.getElementById('duplicateIncomeModal')).show();
+        }).catch(function() { onContinue(); });
+    }
+
+    $('#duplicateIncomeContinue').on('click', function() {
+        var save = pendingIncomeSave;
+        pendingIncomeSave = null;
+        bootstrap.Modal.getInstance(document.getElementById('duplicateIncomeModal'))?.hide();
+        if (save) save();
+    });
+    $('#duplicateIncomeModal').on('hidden.bs.modal', function() { pendingIncomeSave = null; });
 
     $('.inc-row').on('click', function() {
         var id = $(this).data('id');
@@ -471,6 +513,9 @@ $(function() {
         $('#viewDeleteBtn').data('id', id);
         new bootstrap.Modal(document.getElementById('viewIncomeModal')).show();
     });
+
+    var requestedIncomeId = new URLSearchParams(window.location.search).get('openId');
+    if (requestedIncomeId) $('.inc-row[data-id="' + requestedIncomeId + '"]').trigger('click');
 
     $('#viewEditBtn').on('click', function() {
         if (isEditMode) return;
@@ -534,9 +579,8 @@ $(function() {
         var token = $('input[name="__RequestVerificationToken"]').val();
         if (token) formData.append('__RequestVerificationToken', token);
 
-        fetch('/Income/Edit', { method:'POST', body:formData, headers:{'X-Requested-With':'XMLHttpRequest'} })
-        .then(function(r){ if(r.ok){ location.reload(); } else { btn.prop('disabled', false); alert('Failed to save changes. Please try again.'); } })
-        .catch(function(){ btn.prop('disabled', false); alert('Failed to save changes. Please try again.'); });
+        checkIncomeDuplicate(formData, $('#editIncomeId').val(), function() { postIncomeForm(formData, '/Income/Edit', 'edit'); });
+        btn.prop('disabled', false);
     });
 
     $('#viewDeleteBtn').on('click', function() {
@@ -597,9 +641,8 @@ $(function() {
         if (token) formData.append('__RequestVerificationToken', token);
         $('#addError').hide().text('');
 
-        fetch('/Income/Create', { method:'POST', body:formData, headers:{'X-Requested-With':'XMLHttpRequest'} })
-        .then(function(r){ if(r.ok){ location.reload(); } else { $('#addError').text('Failed to add income. Please try again.').show(); btn.prop('disabled', false); } })
-        .catch(function(){ $('#addError').text('Failed to add income. Please try again.').show(); btn.prop('disabled', false); });
+        checkIncomeDuplicate(formData, null, function() { postIncomeForm(formData, '/Income/Create', 'add'); });
+        btn.prop('disabled', false);
     });
 
     $('#sortField, #sortOrder').on('change', sortPage);

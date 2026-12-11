@@ -14,12 +14,14 @@ namespace ExpenseTracker.Controllers
     public class ExpenseController : BaseController
     {
         private readonly ApplicationDbContext _context;
-        private readonly IRecurringTransactionService _recurringService;
+        private readonly IAccountBalanceService _balances;
+        private readonly IBudgetCalculationService _budgetCalculations;
 
-        public ExpenseController(ApplicationDbContext context, IRecurringTransactionService recurringService)
+        public ExpenseController(ApplicationDbContext context, IAccountBalanceService balances, IBudgetCalculationService budgetCalculations)
         {
             _context = context;
-            _recurringService = recurringService;
+            _balances = balances;
+            _budgetCalculations = budgetCalculations;
         }
 
         private ExpenseSetupViewModel GetExpensePrerequisites(string? userId)
@@ -60,6 +62,22 @@ namespace ExpenseTracker.Controllers
             return View(expenses);
         }
 
+        [HttpGet]
+        public IActionResult CheckDuplicate(int categoryId, decimal amount, DateTime? date, int? accountId, string? description, int? excludeId)
+        {
+            if (!date.HasValue || categoryId <= 0 || amount <= 0 || !accountId.HasValue)
+                return Json(new { duplicate = false });
+            var day = date.Value.Date;
+            var nextDay = day.AddDays(1);
+            var normalizedDescription = description?.Trim() ?? string.Empty;
+            var duplicate = _context.Expenses.Any(expense => expense.UserId == UserId
+                && expense.CategoryId == categoryId && expense.AccountId == accountId
+                && expense.Amount == amount && expense.ExpenseDate >= day && expense.ExpenseDate < nextDay
+                && (expense.Description ?? string.Empty) == normalizedDescription
+                && (!excludeId.HasValue || expense.Id != excludeId.Value));
+            return Json(new { duplicate, message = "A matching expense with the same date, category, account, amount, and description already exists." });
+        }
+
         // POST: Expense/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -69,29 +87,38 @@ namespace ExpenseTracker.Controllers
             var prerequisites = GetExpensePrerequisites(userId);
             if (!prerequisites.HasAccounts || !prerequisites.HasCategories)
             {
-                TempData["ErrorMessage"] = "Please add both an account and an expense category before recording expenses.";
-                return View("SetupRequired", prerequisites);
+                const string message = "Please add an active account and an expense category before recording expenses.";
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                    return BadRequest(new { success = false, errors = new[] { message } });
+                TempData["ErrorMessage"] = message;
+                return RedirectToAction(nameof(Index));
             }
+
+            var category = _context.Categories.FirstOrDefault(c => c.Id == expense.CategoryId && c.UserId == userId && c.IsActive);
+            var account = expense.AccountId.HasValue
+                ? _context.Accounts.FirstOrDefault(a => a.Id == expense.AccountId.Value && a.UserId == userId && a.IsActive)
+                : null;
+            if (expense.Amount <= 0) ModelState.AddModelError(nameof(expense.Amount), "Amount must be greater than zero.");
+            if (expense.ExpenseDate == default) ModelState.AddModelError(nameof(expense.ExpenseDate), "Select an expense date.");
+            else if (expense.ExpenseDate.Date > DateTime.Today) ModelState.AddModelError(nameof(expense.ExpenseDate), "Expense date cannot be in the future.");
+            if (category == null) ModelState.AddModelError(nameof(expense.CategoryId), "Select an active expense category.");
+            if (account == null) ModelState.AddModelError(nameof(expense.AccountId), "Select an active account that belongs to you.");
 
             if (ModelState.IsValid)
             {
                 using var transaction = _context.Database.BeginTransaction();
                 try
                 {
+                    expense.Id = 0;
                     expense.UserId = userId;
+                    expense.CreatedOn = DateTime.Now;
                     _context.Expenses.Add(expense);
 
                     // Update Account Balance (deduct from selected account)
-                    var account = _context.Accounts.Find(expense.AccountId);
-                    if (account != null)
-                    {
-                        account.CurrentBalance -= expense.Amount;
-                        _context.Accounts.Update(account);
-                    }
+                    _balances.Adjust(userId!, account!.Id, -expense.Amount, requireActive: true);
 
                     // If expense is categorized as "To Cash", ensure a cash account exists and credit it
-                    var category = _context.Categories.Find(expense.CategoryId);
-                    if (category != null && category.Name == "To Cash")
+                    if (category!.Name == "To Cash")
                     {
                         var cashAccount = _context.Accounts.FirstOrDefault(a => a.Type == AccountType.Cash && a.UserId == userId);
                         if (cashAccount == null)
@@ -101,18 +128,15 @@ namespace ExpenseTracker.Controllers
                             {
                                 Name = "Cash",
                                 Type = AccountType.Cash,
-                                InitialBalance = expense.Amount,
-                                CurrentBalance = expense.Amount,
+                                InitialBalance = 0,
+                                CurrentBalance = 0,
                                 UserId = userId,
                                 IsActive = true
                             };
                             _context.Accounts.Add(cashAccount);
+                            _context.SaveChanges();
                         }
-                        else
-                        {
-                            cashAccount.CurrentBalance += expense.Amount;
-                            _context.Accounts.Update(cashAccount);
-                        }
+                        _balances.Adjust(userId!, cashAccount.Id, expense.Amount, requireActive: true);
                     }
 
                     _context.SaveChanges();
@@ -138,46 +162,44 @@ namespace ExpenseTracker.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Edit(Expense expense)
         {
+            var existingExpense = _context.Expenses.Include(e => e.Category)
+                .FirstOrDefault(e => e.Id == expense.Id && e.UserId == UserId);
+            if (existingExpense == null) return NotFound();
+
+            var newCategory = _context.Categories.FirstOrDefault(c => c.Id == expense.CategoryId && c.UserId == UserId && c.IsActive);
+            var newAccount = expense.AccountId.HasValue
+                ? _context.Accounts.FirstOrDefault(a => a.Id == expense.AccountId.Value && a.UserId == UserId && a.IsActive)
+                : null;
+            if (expense.Amount <= 0) ModelState.AddModelError(nameof(expense.Amount), "Amount must be greater than zero.");
+            if (expense.ExpenseDate == default) ModelState.AddModelError(nameof(expense.ExpenseDate), "Select an expense date.");
+            else if (expense.ExpenseDate.Date > DateTime.Today) ModelState.AddModelError(nameof(expense.ExpenseDate), "Expense date cannot be in the future.");
+            if (newCategory == null) ModelState.AddModelError(nameof(expense.CategoryId), "Select an active expense category.");
+            if (newAccount == null) ModelState.AddModelError(nameof(expense.AccountId), "Select an active account that belongs to you.");
+
             if (ModelState.IsValid)
             {
                 using var transaction = _context.Database.BeginTransaction();
                 try
                 {
-                    var oldExpense = _context.Expenses.AsNoTracking()
-                        .Include(e => e.Category)
-                        .FirstOrDefault(e => e.Id == expense.Id && e.UserId == UserId);
-                    if (oldExpense == null) return NotFound();
-
                     // Revert old balance
-                    var oldAccount = _context.Accounts.FirstOrDefault(a => a.Id == oldExpense.AccountId && a.UserId == UserId);
-                    if (oldAccount != null)
-                    {
-                        oldAccount.CurrentBalance += oldExpense.Amount;
-                        _context.Accounts.Update(oldAccount);
-                    }
+                    if (existingExpense.AccountId.HasValue)
+                        _balances.Adjust(UserId!, existingExpense.AccountId, existingExpense.Amount);
 
                     // Revert old cash account if old category was "To Cash"
-                    if (oldExpense.Category?.Name == "To Cash")
+                    if (existingExpense.Category?.Name == "To Cash")
                     {
                         var oldCashAccount = _context.Accounts.FirstOrDefault(a => a.Type == AccountType.Cash && a.UserId == UserId);
                         if (oldCashAccount != null)
                         {
-                            oldCashAccount.CurrentBalance -= oldExpense.Amount;
-                            _context.Accounts.Update(oldCashAccount);
+                            _balances.Adjust(UserId!, oldCashAccount.Id, -existingExpense.Amount);
                         }
                     }
 
                     // Apply new balance
-                    var newAccount = _context.Accounts.FirstOrDefault(a => a.Id == expense.AccountId && a.UserId == UserId);
-                    if (newAccount != null)
-                    {
-                        newAccount.CurrentBalance -= expense.Amount;
-                        _context.Accounts.Update(newAccount);
-                    }
+                    _balances.Adjust(UserId!, newAccount!.Id, -expense.Amount, requireActive: true);
 
                     // Apply new cash account if new category is "To Cash"
-                    var newCategory = _context.Categories.Find(expense.CategoryId);
-                    if (newCategory != null && newCategory.Name == "To Cash")
+                    if (newCategory!.Name == "To Cash")
                     {
                         var cashAccount = _context.Accounts.FirstOrDefault(a => a.Type == AccountType.Cash && a.UserId == UserId);
                         if (cashAccount == null)
@@ -186,22 +208,22 @@ namespace ExpenseTracker.Controllers
                             {
                                 Name = "Cash",
                                 Type = AccountType.Cash,
-                                InitialBalance = expense.Amount,
-                                CurrentBalance = expense.Amount,
+                                InitialBalance = 0,
+                                CurrentBalance = 0,
                                 UserId = UserId,
                                 IsActive = true
                             };
                             _context.Accounts.Add(cashAccount);
+                            _context.SaveChanges();
                         }
-                        else
-                        {
-                            cashAccount.CurrentBalance += expense.Amount;
-                            _context.Accounts.Update(cashAccount);
-                        }
+                        _balances.Adjust(UserId!, cashAccount.Id, expense.Amount, requireActive: true);
                     }
 
-                    expense.UserId = UserId;
-                    _context.Expenses.Update(expense);
+                    existingExpense.CategoryId = expense.CategoryId;
+                    existingExpense.Amount = expense.Amount;
+                    existingExpense.ExpenseDate = expense.ExpenseDate;
+                    existingExpense.Description = expense.Description;
+                    existingExpense.AccountId = expense.AccountId;
                     _context.SaveChanges();
                     transaction.Commit();
                     TempData["SuccessMessage"] = "Expense updated successfully!";
@@ -234,12 +256,8 @@ namespace ExpenseTracker.Controllers
             try
             {
                 // Revert account balance
-                var account = _context.Accounts.FirstOrDefault(a => a.Id == expense.AccountId && a.UserId == userId);
-                if (account != null)
-                {
-                    account.CurrentBalance += expense.Amount;
-                    _context.Accounts.Update(account);
-                }
+                if (expense.AccountId.HasValue)
+                    _balances.Adjust(userId!, expense.AccountId, expense.Amount);
 
                 // Revert cash account if category was "To Cash"
                 if (expense.Category?.Name == "To Cash")
@@ -247,8 +265,7 @@ namespace ExpenseTracker.Controllers
                     var cashAccount = _context.Accounts.FirstOrDefault(a => a.Type == AccountType.Cash && a.UserId == userId);
                     if (cashAccount != null)
                     {
-                        cashAccount.CurrentBalance -= expense.Amount;
-                        _context.Accounts.Update(cashAccount);
+                        _balances.Adjust(userId!, cashAccount.Id, -expense.Amount);
                     }
                 }
 
@@ -443,8 +460,6 @@ namespace ExpenseTracker.Controllers
                 });
                 await _context.SaveChangesAsync();
             }
-            if (userId != null) await _recurringService.ProcessPendingTransactions(userId);
-
             var now = DateTime.Now;
             var trendStart = now.Date.AddMonths(-1);
             var trendEnd = now.Date.AddDays(1);
@@ -503,23 +518,23 @@ namespace ExpenseTracker.Controllers
                 })
                 .ToList();
 
-            // Budget logic for current month
+            // Show budgets whose configured period includes today, using spending excluding transfers.
             var budgetSummary = _context.Budgets
                 .Include(b => b.Category)
-                .Where(b => b.Month == now.Month && b.Year == now.Year && b.UserId == userId && b.Category.Name != "To Cash")
+                .Where(b => b.PeriodStart <= now.Date && b.PeriodEnd >= now.Date && b.UserId == userId && b.Category.Name != "To Cash")
                 .ToList()
-                .Select(b => new BudgetStatusViewModel
+                .Select(b =>
                 {
-                    CategoryName = b.Category?.Name ?? "Unknown",
-                    BudgetAmount = b.Amount,
-                    ActualSpent = _context.Expenses
-                        .Include(e => e.Category)
-                        .Where(e => e.CategoryId == b.CategoryId &&
-                                    e.ExpenseDate.Month == now.Month &&
-                                    e.ExpenseDate.Year == now.Year &&
-                                    e.UserId == userId &&
-                                    e.Category.Name != "To Cash")
-                        .Sum(e => (decimal?)e.Amount) ?? 0
+                    var carryover = _budgetCalculations.GetCarryover(b, userId!);
+                    return new BudgetStatusViewModel
+                    {
+                        CategoryName = b.Category?.Name ?? "Unknown",
+                        BudgetAmount = b.Amount + carryover,
+                        BaseBudgetAmount = b.Amount,
+                        CarryoverAmount = carryover,
+                        AlertThresholdPercent = b.AlertThresholdPercent,
+                        ActualSpent = _budgetCalculations.GetActualSpending(b, userId!)
+                    };
                 })
                 .ToList();
 

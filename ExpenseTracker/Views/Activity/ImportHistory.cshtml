@@ -1,0 +1,93 @@
+@model IEnumerable<ExpenseTracker.Models.Entities.TransactionImportBatch>
+@{
+    ViewData["Title"] = "Import history";
+}
+
+<style>
+    .import-history { display:grid; gap:18px; min-width:0; }
+    .import-history-head { display:flex; align-items:flex-end; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+    .import-history-head h1 { margin:0; color:var(--text-main); font-size:clamp(1.7rem,3vw,2.3rem); font-weight:850; letter-spacing:-.04em; }
+    .import-history-head p { margin:6px 0 0; color:var(--muted); font-size:.86rem; }
+    .import-history-panel { overflow:hidden; border:1px solid var(--border); border-radius:17px; background:var(--card); box-shadow:var(--shadow-sm); }
+    .import-history-table-wrap { overflow:auto; }
+    .import-history-table { width:100%; min-width:650px; border-collapse:collapse; }
+    .import-history-table th { padding:12px 16px; background:var(--bg); color:var(--muted); text-align:left; font-size:.64rem; letter-spacing:.07em; text-transform:uppercase; }
+    .import-history-table td { padding:14px 16px; border-top:1px solid var(--border); color:var(--text-main); font-size:.82rem; vertical-align:middle; }
+    .import-history-badge { display:inline-flex; padding:5px 9px; border:1px solid var(--border); border-radius:999px; background:var(--bg); font-size:.7rem; font-weight:750; }
+    .import-history-undo { border:1px solid color-mix(in srgb,var(--danger) 35%,var(--border)); border-radius:9px; background:transparent; color:var(--danger); padding:7px 10px; font-size:.74rem; font-weight:750; }
+    .import-history-undo:hover { background:color-mix(in srgb,var(--danger) 8%,var(--card)); }
+    .import-history-empty { padding:45px 18px; color:var(--muted); text-align:center; }
+    .import-undo-modal { border:1px solid var(--border); border-radius:17px; background:var(--card); color:var(--text-main); }
+    .import-undo-modal .modal-header,.import-undo-modal .modal-footer { border-color:var(--border); }
+    @@media(max-width:600px) {
+        .import-history { gap:14px; }
+        .import-history-head { align-items:stretch; flex-direction:column; }
+        .import-history-head > a { align-self:flex-start; }
+        .import-history-panel { border-radius:13px; }
+        .import-history-table { min-width:590px; }
+        .import-history-table th,.import-history-table td { padding:11px 12px; }
+        .import-undo-modal .modal-footer { display:flex; gap:8px; }
+        .import-undo-modal .modal-footer > * { flex:1; margin:0; }
+    }
+</style>
+
+<main class="import-history">
+    <header class="import-history-head">
+        <div><div class="page-kicker">Your data changes</div><h1>Import history</h1><p>Review imported batches and undo a batch if needed.</p></div>
+        <a class="btn btn-outline-secondary" asp-controller="Activity" asp-action="Index">Back to activity</a>
+    </header>
+    <section class="import-history-panel">
+        @if (!Model.Any())
+        {
+            <div class="import-history-empty">No imports have been recorded yet.</div>
+        }
+        else
+        {
+            <div class="import-history-table-wrap"><table class="import-history-table mobile-card-table">
+                <thead><tr><th>Imported</th><th>Type</th><th>Transactions</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var batch in Model)
+                {
+                    <tr>
+                        <td>@batch.CreatedOn.ToString("dd MMM yyyy, HH:mm")</td>
+                        <td>@batch.Type</td>
+                        <td>@batch.ImportedCount</td>
+                        <td><span class="import-history-badge">@(batch.UndoneOn.HasValue ? $"Undone {batch.UndoneOn.Value:dd MMM yyyy}" : "Imported")</span></td>
+                        <td class="text-end">
+                            @if (!batch.UndoneOn.HasValue)
+                            {
+                                <form asp-action="UndoImport" method="post" class="import-undo-form" data-count="@batch.ImportedCount" data-type="@batch.Type">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@batch.Id" />
+                                    <button class="import-history-undo" type="submit">Undo import</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table></div>
+        }
+    </section>
+</main>
+
+<div class="modal fade" id="undoImportModal" tabindex="-1" aria-labelledby="undoImportTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:430px"><div class="modal-content import-undo-modal">
+        <div class="modal-header"><h2 class="modal-title fs-5 fw-bold" id="undoImportTitle">Undo this import?</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+        <div class="modal-body" id="undoImportMessage"></div>
+        <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep import</button><button type="button" class="btn btn-danger" id="undoImportConfirm">Undo transactions</button></div>
+    </div></div>
+</div>
+
+@section Scripts {
+    <script>
+        let selectedImportForm = null;
+        document.querySelectorAll('.import-undo-form').forEach(form => form.addEventListener('submit', event => {
+            event.preventDefault();
+            selectedImportForm = form;
+            document.getElementById('undoImportMessage').textContent = `This will remove ${form.dataset.count} ${form.dataset.type.toLowerCase()} transaction(s) from this import and reverse their account balance effects. This cannot be undone.`;
+            new bootstrap.Modal(document.getElementById('undoImportModal')).show();
+        }));
+        document.getElementById('undoImportConfirm').addEventListener('click', () => { if (selectedImportForm) selectedImportForm.submit(); });
+    </script>
+}

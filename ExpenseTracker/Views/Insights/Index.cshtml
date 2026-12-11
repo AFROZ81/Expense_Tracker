@@ -1,0 +1,398 @@
+@model ExpenseTracker.Models.ViewModels.InsightsViewModel
+@using ExpenseTracker.Models.Entities
+@{
+    ViewData["Title"] = "Insights & Forecasts";
+    var forecastPreferenceKey = $"expenseTracker.insights.forecast.{User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value}";
+    string Money(decimal value) => value.ToString("C2", System.Globalization.CultureInfo.CurrentCulture);
+    string Comparison(decimal current, decimal comparison) => comparison == 0
+        ? (current == 0 ? "No change" : "No prior-period baseline")
+        : $"{Math.Abs((current - comparison) / comparison * 100):0.#}% {(current > comparison ? "higher" : "lower")}";
+}
+
+<style>
+    .insights-page { min-width: 0; padding: 8px 0 36px; color: var(--text-main); }
+    .insights-header { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+    .insights-header h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800; letter-spacing: -.045em; }
+    .insights-header p { margin: 6px 0 0; color: var(--muted); font-size: .85rem; }
+    .insight-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .insight-card, .insight-panel { min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 6px 22px rgba(20, 25, 35, .04); }
+    .insight-card { padding: 18px; }
+    .insight-label { color: var(--muted); font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .insight-value { margin: 8px 0 3px; font-size: clamp(1.1rem, 1.9vw, 1.55rem); font-weight: 800; overflow-wrap: anywhere; }
+    .insight-note { color: var(--muted); font-size: .76rem; }
+    .insight-card-meta { display:grid; gap:4px; margin-top:8px; }
+    .insight-card-meta span { color:var(--muted); font-size:.73rem; line-height:1.4; }
+    .insight-card-meta strong { color:var(--text-main); font-weight:750; }
+    .insight-panel { padding: 22px; margin-bottom: 16px; }
+    .insight-panel h2 { margin: 0; font-size: 1rem; font-weight: 800; }
+    .panel-description { color: var(--muted); font-size: .78rem; margin: 4px 0 0; }
+    .insight-panel-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 16px; }
+    .insight-chart { height: 270px; width: 100%; position: relative; }
+    .insight-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .insight-table { width: 100%; border-collapse: collapse; font-size: .81rem; }
+    .insight-table th, .insight-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    .insight-table th { color: var(--muted); font-size: .67rem; text-transform: uppercase; letter-spacing: .06em; }
+    .insight-table td:last-child, .insight-table th:last-child { text-align: right; }
+    .insight-progress { width: 100%; height: 7px; background: var(--bg); border-radius: 9px; overflow: hidden; margin-top: 6px; }
+    .insight-progress span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+    .insight-warning { color: var(--danger); font-weight: 700; }
+    .insight-positive { color: var(--success); font-weight: 700; }
+    .explain-note { border-radius: 10px; background: var(--bg); padding: 10px 12px; color: var(--muted); font-size: .74rem; line-height: 1.5; }
+    .flow-table td:first-child { white-space: nowrap; }
+    .flow-amount.income { color: var(--success); font-weight: 700; }
+    .flow-amount.expense { color: var(--danger); font-weight: 700; }
+    .insight-modal .modal-content { color: var(--text-main); background: var(--card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
+    .insight-modal .modal-header, .insight-modal .modal-footer { border-color: var(--border); padding: 16px 20px; }
+    .insight-modal .modal-title { font-weight: 800; font-size: 1rem; }
+    .insight-modal .modal-body { padding: 20px; }
+    .insight-modal label { display: block; margin-bottom: 6px; color: var(--muted); font-size: .7rem; font-weight: 800; text-transform: uppercase; }
+    .insight-modal .form-control, .insight-modal .form-select { min-height: 42px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text-main); }
+    @@media (max-width: 950px) { .insight-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @@media (max-width: 650px) { .insights-header { align-items: stretch; flex-direction: column; } .insights-header .btn { width: 100%; } .insight-columns { grid-template-columns: 1fr; } .insight-panel { padding: 17px 14px; } .insight-table { font-size: .75rem; } .insight-chart { height: 230px; } }
+    @@media (max-width: 420px) { .insight-grid { grid-template-columns: 1fr; gap: 9px; } .insight-card { padding: 15px; } .insight-panel-head { align-items: stretch; flex-direction: column; } }
+</style>
+
+<main class="insights-page">
+    <header class="insights-header">
+        <div>
+            <div class="page-kicker">Financial overview</div>
+            <h1>Insights &amp; Forecasts</h1>
+            <p>Updated through @Model.AsOfDate.ToString("dd MMM yyyy")</p>
+        </div>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#expectedFlowModal" type="button">
+            Add expected item
+        </button>
+    </header>
+
+    @if (TempData["InsightsError"] is string error)
+    {
+        <div class="alert alert-warning">@error</div>
+    }
+
+    <section class="insight-grid" aria-label="Financial comparisons">
+        <article class="insight-card">
+            <div class="insight-label">Spending this month</div>
+            <div class="insight-value">@Money(Model.CurrentMonthExpense)</div>
+            <div class="insight-card-meta"><span>vs last month <strong>@Comparison(Model.CurrentMonthExpense, Model.PreviousMonthExpense)</strong></span><span>vs last year <strong>@Comparison(Model.CurrentMonthExpense, Model.YearAgoExpense)</strong></span></div>
+        </article>
+        <article class="insight-card">
+            <div class="insight-label">Income this month</div>
+            <div class="insight-value">@Money(Model.CurrentMonthIncome)</div>
+            <div class="insight-card-meta"><span>vs last month <strong>@Comparison(Model.CurrentMonthIncome, Model.PreviousMonthIncome)</strong></span><span>vs last year <strong>@Comparison(Model.CurrentMonthIncome, Model.YearAgoIncome)</strong></span></div>
+        </article>
+        <article class="insight-card">
+            <div class="insight-label">Savings rate</div>
+            <div class="insight-value">@Model.CurrentSavingsRate.ToString("0.#")%</div>
+            <div class="insight-card-meta"><span>vs last month <strong>@Comparison(Model.CurrentSavingsRate, Model.PreviousSavingsRate)</strong></span><span>vs last year <strong>@Comparison(Model.CurrentSavingsRate, Model.YearAgoSavingsRate)</strong></span></div>
+        </article>
+        <article class="insight-card">
+            <div class="insight-label">Account balances</div>
+            <div class="insight-value">@Money(Model.CurrentBalance)</div>
+            <div class="insight-card-meta"><span>since month start <strong>@(Model.CurrentBalance - Model.PreviousMonthBalance >= 0 ? "+" : "−")@Money(Math.Abs(Model.CurrentBalance - Model.PreviousMonthBalance))</strong></span><span>vs last year <strong>@(Model.CurrentBalance - Model.PreviousYearBalance >= 0 ? "+" : "−")@Money(Math.Abs(Model.CurrentBalance - Model.PreviousYearBalance))</strong></span></div>
+        </article>
+    </section>
+
+    <section class="insight-panel">
+        <div class="insight-panel-head">
+            <div>
+                <h2>Recurring spending</h2>
+                <p class="panel-description">Posted by recurring rules</p>
+            </div>
+            <span class="plan-pill">@Comparison(Model.CurrentRecurringSpend, Model.PreviousRecurringSpend) vs same days last month</span>
+        </div>
+        <div class="insight-value">@Money(Model.CurrentRecurringSpend)</div>
+        <div class="insight-note">Previous period: @Money(Model.PreviousRecurringSpend)</div>
+    </section>
+
+    <section class="insight-panel">
+        <div class="insight-panel-head">
+            <div>
+                <h2>Income and spending trend</h2>
+                <p class="panel-description">12 months · current month to date</p>
+            </div>
+            <label class="d-flex align-items-center gap-2 insight-note mb-0">
+                <input id="showForecastEstimate" type="checkbox" checked /> Show estimate
+            </label>
+        </div>
+        <div class="insight-chart"><canvas id="insightTrendChart" role="img" aria-label="Monthly income and expense trend"></canvas></div>
+        <div class="explain-note mt-3" id="forecastEstimate">
+            <strong>Monthly estimate: @Money(Model.ForecastMonthlySpend)</strong>
+            <span> · likely range @Money(Model.ForecastLow)–@Money(Model.ForecastHigh) · based on the last 3 complete months</span>
+        </div>
+    </section>
+
+    <div class="insight-columns">
+        <section class="insight-panel">
+            <div class="insight-panel-head">
+                <div>
+                    <h2>Category changes</h2>
+                    <p class="panel-description">Month to date vs last month and last year</p>
+                </div>
+            </div>
+            @if (Model.Categories.Count == 0)
+            {
+                <div class="explain-note">No category comparisons yet</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="insight-table insight-category-table mobile-card-table">
+                        <thead><tr><th>Category</th><th>This month</th><th>Last month</th><th>Last year</th><th>MoM</th><th>YoY</th></tr></thead>
+                        <tbody>
+                            @foreach (var category in Model.Categories)
+                            {
+                                <tr>
+                                    <td>@category.Name</td>
+                                    <td>@Money(category.Current)</td>
+                                    <td>@Money(category.Previous)</td>
+                                    <td>@Money(category.YearAgo)</td>
+                                    <td class="@(category.Current > category.Previous ? "insight-warning" : "insight-positive")">
+                                        @(category.Previous == 0 && category.Current > 0 ? "New" : $"{category.ChangePercent:+0.#;-0.#;0}%")
+                                    </td>
+                                    <td class="@(category.Current > category.YearAgo ? "insight-warning" : "insight-positive")">
+                                        @(category.YearAgo == 0 && category.Current > 0 ? "New" : $"{category.YearChangePercent:+0.#;-0.#;0}%")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            <div class="insight-note mt-3">Transfers are excluded from spending comparisons.</div>
+        </section>
+
+        <section class="insight-panel">
+            <div class="insight-panel-head">
+                <div>
+                    <h2>Budget pace</h2>
+                    <p class="panel-description">Spending so far vs expected pace</p>
+                </div>
+            </div>
+            @if (Model.Budgets.Count == 0)
+            {
+                <div class="explain-note">No active budgets</div>
+            }
+            else
+            {
+                @foreach (var budget in Model.Budgets)
+                {
+                    var used = Math.Min(100, budget.UsedPercent);
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between gap-2 small">
+                            <strong>@budget.Category</strong>
+                            <span class="@(budget.AheadOfPace ? "insight-warning" : "")">@budget.UsedPercent.ToString("0.#")% of budget</span>
+                        </div>
+                        <div class="insight-progress"><span style="width: @used.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></span></div>
+                        <div class="insight-note mt-1">
+                            Spent @Money(budget.Spent) · @Money(budget.ExpectedByToday) expected
+                            @(budget.AheadOfPace ? " · Ahead of pace" : "")
+                        </div>
+                    </div>
+                }
+            }
+        </section>
+    </div>
+
+    <div class="insight-columns">
+        <section class="insight-panel">
+            <div class="insight-panel-head">
+                <div>
+                    <h2>Unusually large expenses</h2>
+                    <p class="panel-description">2.5× the 90-day category average · minimum ₹1,000</p>
+                </div>
+            </div>
+            @if (Model.UnusualExpenses.Count == 0)
+            {
+                <div class="explain-note">No unusual expenses</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="insight-table insight-unusual-table mobile-card-table">
+                        <thead><tr><th>Expense</th><th>Category average</th><th>Amount</th></tr></thead>
+                        <tbody>
+                            @foreach (var expense in Model.UnusualExpenses)
+                            {
+                                <tr>
+                                    <td>@expense.Date.ToString("dd MMM") · @(expense.Description ?? expense.Category)<small class="d-block text-muted">@expense.Category</small></td>
+                                    <td>@Money(expense.CategoryAverage)</td>
+                                    <td class="insight-warning">@Money(expense.Amount)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section class="insight-panel">
+            <div class="insight-panel-head">
+                <div>
+                    <h2>Next 30 days</h2>
+                </div>
+            </div>
+            @if (Model.Upcoming.Count == 0)
+            {
+                <div class="explain-note">Nothing scheduled in the next 30 days</div>
+            }
+            else
+            {
+                var projectedBalance = Model.CurrentBalance;
+                <div class="table-responsive">
+                    <table class="insight-table flow-table insight-flow-table mobile-card-table">
+                        <thead><tr><th>Date</th><th>Item</th><th>Amount</th><th>Projected balance</th></tr></thead>
+                        <tbody>
+                            @foreach (var item in Model.Upcoming)
+                            {
+                                projectedBalance += item.IsIncome ? item.Amount : -item.Amount;
+                                <tr>
+                                    <td>@item.Date.ToString("dd MMM")</td>
+                                    <td>@item.Description<small class="d-block text-muted">@item.Source</small></td>
+                                    <td class="flow-amount @(item.IsIncome ? "income" : "expense")">@(item.IsIncome ? "+" : "−")@Money(item.Amount)</td>
+                                    <td>@Money(projectedBalance)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="insight-note mt-3">Projection includes active balances and scheduled items. Budget allowances may overlap scheduled spending.</div>
+            }
+        </section>
+    </div>
+
+    <section class="insight-panel">
+        <div class="insight-panel-head">
+            <div>
+                <h2>Expected items</h2>
+                <p class="panel-description">Planned income and spending not yet recorded</p>
+            </div>
+        </div>
+        @if (Model.ExpectedItems.Count == 0)
+        {
+                <div class="explain-note">No planned items</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="insight-table insight-expected-table mobile-card-table">
+                    <thead><tr><th>Date</th><th>Item</th><th>Account</th><th>Amount</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var item in Model.ExpectedItems)
+                        {
+                            <tr>
+                                <td>@(item.ExpectedDate.Date < DateTime.Today ? "Overdue · " : "")@item.ExpectedDate.ToString("dd MMM yyyy")</td>
+                                <td>@item.Description<small class="d-block text-muted">@item.Type</small></td>
+                                <td>@(item.Account?.Name ?? "Not linked")</td>
+                                <td>@Money(item.Amount)</td>
+                                <td>
+                                    <form asp-action="DeleteExpected" method="post" onsubmit="return confirm('Remove this expected item?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <button class="btn btn-sm btn-outline-secondary" type="submit">Remove</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</main>
+
+<div class="modal fade insight-modal" id="expectedFlowModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" asp-action="AddExpected" method="post">
+            @Html.AntiForgeryToken()
+            <div class="modal-header">
+                <h2 class="modal-title">Add expected item</h2>
+                <button class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label for="expected-type">Type</label>
+                        <select class="form-select" id="expected-type" name="Type" required>
+                            <option value="" selected disabled>Select type</option>
+                            <option value="0">Expense</option>
+                            <option value="1">Income</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="expected-date">Expected date</label>
+                        <input class="form-control" id="expected-date" name="ExpectedDate" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="expected-description">Description</label>
+                        <input class="form-control" id="expected-description" name="Description" maxlength="120" required />
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="expected-amount">Amount</label>
+                        <input class="form-control" id="expected-amount" name="Amount" type="number" min="0.01" step="0.01" required />
+                    </div>
+                    <div class="col-12">
+                        <label for="expected-account">Account (optional)</label>
+                        <select class="form-select" id="expected-account" name="AccountId">
+                            <option value="">No linked account</option>
+                            @foreach (var account in Model.Accounts)
+                            {
+                                <option value="@account.Id">@account.Name</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="insight-note mt-3">Forecast only; this does not change balances or create transactions.</div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary" type="submit">Add to forecast</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const forecastPreferenceKey = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(forecastPreferenceKey));
+            const forecastToggle = document.getElementById('showForecastEstimate');
+            const forecastEstimate = document.getElementById('forecastEstimate');
+            try {
+                const savedForecastPreference = localStorage.getItem(forecastPreferenceKey);
+                if (savedForecastPreference !== null) forecastToggle.checked = savedForecastPreference === 'true';
+            } catch { }
+            forecastEstimate.hidden = !forecastToggle.checked;
+            forecastToggle.addEventListener('change', () => {
+                forecastEstimate.hidden = !forecastToggle.checked;
+                try { localStorage.setItem(forecastPreferenceKey, String(forecastToggle.checked)); } catch { }
+            });
+
+            const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyTrend.Select(point => point.Label)));
+            const incomes = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyTrend.Select(point => point.Income)));
+            const expenses = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyTrend.Select(point => point.Expense)));
+            const canvas = document.getElementById('insightTrendChart');
+            if (!canvas || typeof Chart === 'undefined') return;
+
+            new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        { label: 'Income', data: incomes, backgroundColor: '#548b72', borderRadius: 6 },
+                        { label: 'Spending', data: expenses, backgroundColor: '#b57a4b', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: value => Number(value).toLocaleString() } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        })();
+    </script>
+}

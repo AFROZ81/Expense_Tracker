@@ -1,0 +1,45 @@
+@model ExpenseTracker.Models.ViewModels.ActivityImportViewModel
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="activity-import-alert" role="alert">@Model.Message</div>
+}
+else if (Model.Rows.Count == 0)
+{
+    <div class="activity-import-alert" role="alert">No transaction rows were found. Add at least one row below the template headers.</div>
+}
+else
+{
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div><strong>Review @Model.FileName</strong><div class="small text-muted mt-1">Only rows marked Ready will be imported.</div></div>
+        <div class="activity-import-summary">
+            <span>@Model.Rows.Count(row => row.Status == "Ready") ready</span>
+            <span>@Model.Rows.Count(row => row.Status == "Duplicate") duplicates</span>
+            <span>@Model.Rows.Count(row => row.Status == "Invalid") need attention</span>
+        </div>
+    </div>
+    <div class="activity-import-table-wrap">
+        <table class="activity-import-table mobile-card-table">
+            <thead><tr><th>Row</th><th>Date</th><th>Category</th><th>Description</th><th>Account</th><th>Amount</th><th>Review</th></tr></thead>
+            <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                <tr>
+                    <td>@row.RowNumber</td><td>@(row.Date == default ? "—" : row.Date.ToString("dd MMM yyyy"))</td><td>@row.Category</td>
+                    <td>@(string.IsNullOrWhiteSpace(row.Description) ? "—" : row.Description)</td><td>@row.Account</td>
+                    <td>@(row.Amount > 0 ? $"₹{row.Amount:N2}" : "—")</td>
+                    <td><span class="activity-import-status @row.Status.ToLowerInvariant()">@row.Status</span>@if (!string.IsNullOrWhiteSpace(row.Issue)){<div class="small text-muted mt-1">@row.Issue</div>}</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Rows.Any(row => row.Status == "Ready"))
+    {
+        <form asp-action="CommitImport" method="post" data-import-confirm class="activity-import-confirm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="token" value="@Model.Token" />
+            <button class="btn btn-primary" type="submit">Confirm @Model.Rows.Count(row => row.Status == "Ready") @Model.Type.ToLowerInvariant() transaction(s)</button>
+        </form>
+    }
+}

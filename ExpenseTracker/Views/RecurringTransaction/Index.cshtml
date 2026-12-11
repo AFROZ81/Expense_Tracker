@@ -83,6 +83,13 @@
     }
 </style>
 
+@{
+    var upcoming = Model.Where(item => item.IsActive).Select(item => {
+        var next = item.LastProcessedDate ?? item.StartDate;
+        if (item.LastProcessedDate.HasValue) next = item.Frequency switch { ExpenseTracker.Models.Entities.Frequency.Daily => next.AddDays(1), ExpenseTracker.Models.Entities.Frequency.Weekly => next.AddDays(7), ExpenseTracker.Models.Entities.Frequency.Monthly => next.AddMonths(1), ExpenseTracker.Models.Entities.Frequency.Yearly => next.AddYears(1), _ => next };
+        return new { Item = item, Next = next };
+    }).Where(x => !x.Item.EndDate.HasValue || x.Next.Date <= x.Item.EndDate.Value.Date).OrderBy(x => x.Next).ToList();
+}
 <div class="rec-page">
     <div class="rec-hero">
         <div>
@@ -92,6 +99,19 @@
         <a asp-action="Create" class="btn-add">New Rule</a>
     </div>
 
+    @if (upcoming.Any())
+    {
+        <div class="rec-info mb-3" style="display:flex;gap:12px;overflow:auto;align-items:stretch">
+            @foreach (var upcomingItem in upcoming.Take(6))
+            {
+                <div style="min-width:155px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px">
+                    <div style="font-size:.68rem;color:var(--muted);font-weight:700">@upcomingItem.Next.ToString("ddd, dd MMM")</div>
+                    <div style="font-size:.82rem;color:var(--text-main);font-weight:800;margin-top:4px">@upcomingItem.Item.Description</div>
+                    <div style="font-size:.74rem;color:var(--muted)">@upcomingItem.Item.Type · @upcomingItem.Item.Amount.ToString("C2")</div>
+                </div>
+            }
+        </div>
+    }
     <div class="rec-grid">
         @if (!Model.Any())
         {
@@ -110,8 +130,20 @@
                 var iconName = isExpense ? "arrow-down-right" : "arrow-up-right";
                 var stateClass = item.IsActive ? "active" : "paused";
                 var stateText = item.IsActive ? "Active" : "Paused";
+                var nextRun = item.LastProcessedDate ?? item.StartDate;
+                if (item.LastProcessedDate.HasValue)
+                {
+                    nextRun = item.Frequency switch
+                    {
+                        ExpenseTracker.Models.Entities.Frequency.Daily => nextRun.AddDays(1),
+                        ExpenseTracker.Models.Entities.Frequency.Weekly => nextRun.AddDays(7),
+                        ExpenseTracker.Models.Entities.Frequency.Monthly => nextRun.AddMonths(1),
+                        ExpenseTracker.Models.Entities.Frequency.Yearly => nextRun.AddYears(1),
+                        _ => nextRun
+                    };
+                }
 
-                <div class="rec-card" role="button" tabindex="0" data-id="@item.Id" data-description="@item.Description" data-amount="@item.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-frequency="@item.Frequency" data-account="@item.Account?.Name" data-status="@stateText" data-type="@item.Type" data-start="@item.StartDate.ToString("dd MMM yyyy")">
+                <div class="rec-card" role="button" tabindex="0" data-id="@item.Id" data-description="@item.Description" data-amount="@item.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-frequency="@item.Frequency" data-account="@item.Account?.Name" data-status="@stateText" data-type="@item.Type" data-start="@item.StartDate.ToString("dd MMM yyyy")" data-next="@(item.EndDate.HasValue && nextRun.Date > item.EndDate.Value.Date ? "Final occurrence passed" : nextRun.ToString("dd MMM yyyy"))">
                     <div class="rec-card-top">
                         <div class="rec-type-icon @iconClass">
                             <i data-lucide="@iconName" style="width:22px;height:22px"></i>
@@ -135,6 +167,10 @@
                         <div class="rec-info-row">
                             <span>Last Processed</span>
                             <span>@(item.LastProcessedDate?.ToString("dd MMM yyyy") ?? "Never")</span>
+                        </div>
+                        <div class="rec-info-row">
+                            <span>Next occurrence</span>
+                            <span>@(item.EndDate.HasValue && nextRun.Date > item.EndDate.Value.Date ? "Final occurrence passed" : nextRun.ToString("dd MMM yyyy"))</span>
                         </div>
                     </div>
                 </div>
@@ -180,7 +216,7 @@
 <div class="modal fade rec-modal" id="viewRuleModal" tabindex="-1" aria-labelledby="viewRuleTitle" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
     <div class="modal-header"><h2 class="modal-title" id="viewRuleTitle">Rule details</h2></div>
     <div class="modal-body"><div class="rec-details" id="ruleDetails"></div></div>
-    <div class="modal-footer"><button type="button" data-bs-dismiss="modal">Close</button><button type="button" class="danger" id="viewRuleDelete">Delete</button></div>
+    <div class="modal-footer"><button type="button" data-bs-dismiss="modal">Close</button><form asp-action="Toggle" method="post" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="id" id="toggleRuleId"/><button type="submit" class="primary" id="toggleRuleButton">Pause</button></form><button type="button" class="danger" id="viewRuleDelete">Delete</button></div>
 </div></div></div>
 
 <div class="modal fade del-modal" id="deleteRuleModal" tabindex="-1" aria-hidden="true">
@@ -215,7 +251,8 @@
             $('.rec-card').on('click keydown', function(e) {
                 if(e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
                 e.preventDefault(); currentRule = $(this); var details = $('#ruleDetails').empty();
-                [['Description','description'],['Type','type'],['Amount','amount'],['Frequency','frequency'],['Account','account'],['Status','status'],['Start date','start']].forEach(function(pair) { var box=$('<div>'); $('<span>').text(pair[0]).appendTo(box); $('<strong>').text(currentRule.attr('data-'+pair[1]) || '—').appendTo(box); details.append(box); });
+                [['Description','description'],['Type','type'],['Amount','amount'],['Frequency','frequency'],['Account','account'],['Status','status'],['Start date','start'],['Next occurrence','next']].forEach(function(pair) { var box=$('<div>'); $('<span>').text(pair[0]).appendTo(box); $('<strong>').text(currentRule.attr('data-'+pair[1]) || '—').appendTo(box); details.append(box); });
+                #toggleRuleId.val(currentRule.data('id')); #toggleRuleButton.text(currentRule.attr('data-status') === 'Active' ? 'Pause' : 'Resume');
                 bootstrap.Modal.getOrCreateInstance(document.getElementById('viewRuleModal')).show();
             });
             $('#viewRuleDelete').on('click', function() { $('#confirmDeleteRuleBtn').attr('href','/RecurringTransaction/Delete/'+currentRule.data('id')); var view=document.getElementById('viewRuleModal'); view.addEventListener('hidden.bs.modal',function() { bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteRuleModal')).show(); },{once:true}); bootstrap.Modal.getInstance(view).hide(); });

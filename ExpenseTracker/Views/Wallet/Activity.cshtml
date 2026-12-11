@@ -1,0 +1,149 @@
+@model ExpenseTracker.Models.ViewModels.AccountActivityViewModel
+@{
+    ViewData["Title"] = $"{Model.Account.Name} Activity";
+    var firstRow = Model.TotalCount == 0 ? 0 : (Model.Page - 1) * Model.PageSize + 1;
+    var lastRow = Math.Min(Model.Page * Model.PageSize, Model.TotalCount);
+    var hasMismatch = Math.Abs(Model.BalanceDifference) >= 0.01m;
+}
+
+<style>
+    .account-activity { display:grid; gap:18px; min-width:0; }
+    .account-activity-head { display:flex; align-items:flex-end; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+    .account-activity-head h1 { margin:0; color:var(--text-main); font-size:clamp(1.7rem,3vw,2.35rem); font-weight:850; letter-spacing:-.045em; }
+    .account-activity-head p { margin:6px 0 0; color:var(--muted); font-size:.88rem; }
+    .account-activity-head-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .account-activity-head-actions .btn { border-radius:10px; font-size:.78rem; font-weight:750; }
+    .account-activity-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .account-activity-stat,.account-activity-panel { border:1px solid var(--border); border-radius:16px; background:var(--card); box-shadow:var(--shadow-sm); }
+    .account-activity-stat { padding:15px 17px; }
+    .account-activity-stat span { display:block; color:var(--muted); font-size:.65rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; }
+    .account-activity-stat strong { display:block; margin-top:6px; color:var(--text-main); font-size:1.2rem; font-weight:850; }
+    .account-activity-status { padding:12px 15px; border:1px solid var(--border); border-radius:12px; background:var(--card); color:var(--text-main); font-size:.82rem; }
+    .account-activity-status.ok { border-color:color-mix(in srgb,var(--success) 40%,var(--border)); }
+    .account-activity-status.mismatch { border-color:color-mix(in srgb,var(--danger) 40%,var(--border)); }
+    .account-activity-panel { overflow:hidden; }
+    .account-activity-panel-head { display:flex; justify-content:space-between; gap:10px; align-items:center; padding:15px 18px; border-bottom:1px solid var(--border); }
+    .account-activity-panel-head h2 { margin:0; color:var(--text-main); font-size:.94rem; font-weight:800; }
+    .account-activity-table-wrap { overflow:auto; }
+    .account-activity-table { width:100%; min-width:620px; border-collapse:collapse; }
+    .account-activity-table th { padding:10px 15px; background:var(--bg); color:var(--muted); text-align:left; font-size:.62rem; letter-spacing:.07em; text-transform:uppercase; }
+    .account-activity-table td { padding:12px 15px; border-top:1px solid var(--border); color:var(--text-main); font-size:.8rem; }
+    .account-activity-table .amount { text-align:right; font-weight:800; white-space:nowrap; }
+    .account-activity-table .positive { color:var(--success); }.account-activity-table .negative { color:var(--danger); }
+    .account-activity-empty { padding:30px 16px; text-align:center; color:var(--muted); font-size:.84rem; }
+    .account-activity-pagination { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-top:1px solid var(--border); color:var(--muted); font-size:.75rem; }
+    .account-activity-pagination .btn { border:1px solid var(--border); color:var(--text-main); font-size:.73rem; }
+    .reconcile-modal-content { border:1px solid var(--border); border-radius:18px; background:var(--card); color:var(--text-main); }
+    .reconcile-modal-content .modal-header,.reconcile-modal-content .modal-footer { border-color:var(--border); }
+    .reconcile-modal-content .form-control { min-height:42px; border-color:var(--border); border-radius:10px; background:var(--bg); color:var(--text-main); }
+    @@media(max-width:650px) { .account-activity-summary { grid-template-columns:1fr; gap:8px; } .account-activity-stat { padding:12px 14px; } .account-activity-stat strong { font-size:1.05rem; } .account-activity-head-actions { width:100%; } .account-activity-head-actions .btn { flex:1; } }
+</style>
+
+<main class="account-activity">
+    <header class="account-activity-head">
+        <div>
+            <div class="page-kicker">Account ledger</div>
+            <h1>@Model.Account.Name</h1>
+        </div>
+        <div class="account-activity-head-actions">
+            <a class="btn btn-outline-secondary" asp-action="Index">Back to accounts</a>
+            <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#reconcileAccountModal">Reconcile balance</button>
+        </div>
+    </header>
+
+    <section class="account-activity-summary" aria-label="Account balance summary">
+        <div class="account-activity-stat"><span>Stored balance</span><strong>₹@Model.Account.CurrentBalance.ToString("N2")</strong></div>
+        <div class="account-activity-stat"><span>Calculated from activity</span><strong>₹@Model.CalculatedBalance.ToString("N2")</strong></div>
+        <div class="account-activity-stat"><span>Difference</span><strong>@(Model.BalanceDifference < 0 ? "−" : "+")₹@Math.Abs(Model.BalanceDifference).ToString("N2")</strong></div>
+    </section>
+
+    <div class="account-activity-status @(hasMismatch ? "mismatch" : "ok")">
+        @if (hasMismatch)
+        { <span>The stored balance differs from the opening balance and recorded activity. Reconcile after checking your statement.</span> }
+        else
+        { <span>Stored balance matches the opening balance and recorded account activity.</span> }
+    </div>
+
+    <section class="account-activity-panel" aria-labelledby="accountLedgerTitle">
+        <div class="account-activity-panel-head"><h2 id="accountLedgerTitle">Activity ledger</h2><span class="text-muted small">@Model.TotalCount entries</span></div>
+        @if (Model.Rows.Count == 0)
+        {
+            <div class="account-activity-empty">No account activity is recorded yet.</div>
+        }
+        else
+        {
+            <div class="account-activity-table-wrap">
+                <table class="account-activity-table mobile-card-table">
+                    <thead><tr><th>Date</th><th>Activity</th><th>Description</th><th class="text-end">Amount</th></tr></thead>
+                    <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        var positive = row.Amount >= 0;
+                        <tr><td>@row.Date.ToString("dd MMM yyyy")</td><td>@row.Type</td><td>@row.Description</td><td class="amount @(positive ? "positive" : "negative")">@(positive ? "+" : "−")₹@Math.Abs(row.Amount).ToString("N2")</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <nav class="account-activity-pagination" aria-label="Account ledger pages">
+            <span>Showing @firstRow–@lastRow of @Model.TotalCount</span>
+            <div class="d-flex gap-2">
+                <a class="btn btn-sm @(Model.Page <= 1 ? "disabled" : "")" asp-action="Activity" asp-route-id="@Model.Account.Id" asp-route-page="@(Model.Page - 1)">Previous</a>
+                <a class="btn btn-sm @(Model.Page >= Model.TotalPages ? "disabled" : "")" asp-action="Activity" asp-route-id="@Model.Account.Id" asp-route-page="@(Model.Page + 1)">Next</a>
+            </div>
+        </nav>
+    </section>
+
+    @if (Model.Reconciliations.Count > 0)
+    {
+        <section class="account-activity-panel">
+            <div class="account-activity-panel-head"><h2>Recent reconciliations</h2></div>
+            <div class="account-activity-table-wrap"><table class="account-activity-table reconciliation-table mobile-card-table"><thead><tr><th>Date</th><th>Reason</th><th>Calculated</th><th>Actual</th><th>Adjustment</th></tr></thead><tbody>
+                @foreach (var reconciliation in Model.Reconciliations)
+                {
+                    <tr><td>@reconciliation.CreatedOn.ToString("dd MMM yyyy, HH:mm")</td><td>@reconciliation.Reason</td><td>₹@reconciliation.CalculatedBalance.ToString("N2")</td><td>₹@reconciliation.ActualBalance.ToString("N2")</td><td class="amount @(reconciliation.Adjustment >= 0 ? "positive" : "negative")">@(reconciliation.Adjustment >= 0 ? "+" : "−")₹@Math.Abs(reconciliation.Adjustment).ToString("N2")</td></tr>
+                }
+            </tbody></table></div>
+        </section>
+    }
+</main>
+
+<div class="modal fade" id="reconcileAccountModal" tabindex="-1" aria-labelledby="reconcileAccountTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:440px"><div class="modal-content reconcile-modal-content">
+        <form id="reconcileAccountForm" asp-action="Reconcile" asp-route-id="@Model.Account.Id" method="post">
+            @Html.AntiForgeryToken()
+            <div class="modal-header"><h2 class="modal-title fs-5 fw-bold" id="reconcileAccountTitle">Reconcile balance</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+            <div class="modal-body">
+                <div class="small text-muted mb-3">Calculated balance: <strong class="text-body">₹@Model.CalculatedBalance.ToString("N2")</strong></div>
+                <label class="form-label small fw-bold" for="actualBalance">Actual balance from your statement</label>
+                <input class="form-control" type="number" id="actualBalance" name="actualBalance" step="0.01" required />
+                <label class="form-label small fw-bold mt-3" for="reconcileReason">Reason for adjustment</label>
+                <input class="form-control" type="text" id="reconcileReason" name="reason" maxlength="250" placeholder="e.g. Bank fee not recorded" required />
+                <div id="reconcileError" class="small text-danger mt-2" role="alert"></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit">Save reconciliation</button></div>
+        </form>
+    </div></div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('reconcileAccountForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const button = form.querySelector('button[type="submit"]');
+            const error = document.getElementById('reconcileError');
+            button.disabled = true;
+            error.textContent = '';
+            try {
+                const response = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                const result = await response.json();
+                if (!response.ok || !result.success) throw new Error(result.message || 'Could not save reconciliation.');
+                window.location.href = result.redirectUrl;
+            } catch (exception) {
+                error.textContent = exception.message || 'Could not save reconciliation.';
+                button.disabled = false;
+            }
+        });
+    </script>
+}

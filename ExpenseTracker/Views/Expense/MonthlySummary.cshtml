@@ -56,7 +56,7 @@
     .report-empty { padding:50px 12px; text-align:center; }
     .report-empty-icon { width:58px; height:58px; display:grid; place-items:center; margin:0 auto 14px; background:var(--accent-soft); color:var(--accent); border-radius:18px; }
     @@media(max-width:850px) { .report-overview { grid-template-columns:1fr 1fr; } .report-feature { grid-column:1/-1; } .report-layout { grid-template-columns:1fr; } .report-filter-panel { grid-row:1; } }
-    @@media(max-width:480px) { .report-panel { padding:18px; } .report-category { grid-template-columns:32px minmax(0,1fr) auto; gap:9px; } .report-rank { width:32px; height:32px; } .report-amount { font-size:.78rem; } }
+    @@media(max-width:480px) { .report-panel { padding:18px; } .report-category { grid-template-columns:32px minmax(0,1fr) auto; gap:9px; } .report-rank { width:32px; height:32px; } .report-amount { font-size:.78rem; } .report-filter { width:100%; align-items:end; } .report-filter > div { flex:1; min-width:0; } .report-filter select { width:100%; min-width:0; } .report-filter .report-export { flex:0 0 40px; justify-content:center; padding:0; height:40px; } }
 </style>
 <div class="report">
     <header class="report-header">

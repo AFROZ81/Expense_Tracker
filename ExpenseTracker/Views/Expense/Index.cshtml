@@ -806,6 +806,14 @@
     </div>
 </div>
 
+<div class="modal fade" id="duplicateExpenseModal" tabindex="-1" aria-labelledby="duplicateExpenseTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:420px"><div class="modal-content" style="border:1px solid var(--border);border-radius:18px;background:var(--card);color:var(--text-main)">
+        <div class="modal-header" style="border-color:var(--border)"><h2 class="modal-title fs-5 fw-bold" id="duplicateExpenseTitle">Possible duplicate</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+        <div class="modal-body"><p class="mb-0" id="duplicateExpenseMessage"></p><div class="small text-muted mt-2">You can still save it if these are separate purchases.</div></div>
+        <div class="modal-footer" style="border-color:var(--border)"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Review</button><button type="button" class="btn btn-primary" id="duplicateExpenseContinue">Save anyway</button></div>
+    </div></div>
+</div>
+
 <style>
     #expenseSetupModal .view-header { display:flex; align-items:center; gap:14px; }
     #expenseSetupModal .view-header::before { content:"\F615"; font-family:bootstrap-icons; display:grid; place-items:center; width:46px; height:46px; flex-shrink:0; border-radius:15px; background:var(--accent); color:white; font-size:1.3rem; }
@@ -864,6 +872,43 @@
 
             var currentExpenseId = null;
             var isEditMode = false;
+            var pendingExpenseSave = null;
+
+            function postExpenseForm(formData, endpoint, mode) {
+                fetch(endpoint, { method: 'POST', body: formData, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(function(response) {
+                        if (response.ok) { location.reload(); return; }
+                        var target = mode === 'add' ? $('#addError') : null;
+                        if (target) target.text('Failed to save expense. Please try again.').show();
+                        else alert('Failed to save expense. Please try again.');
+                    })
+                    .catch(function() { alert('Failed to save expense. Please try again.'); });
+            }
+
+            function checkExpenseDuplicate(formData, excludeId, onContinue) {
+                var query = new URLSearchParams({
+                    categoryId: formData.get('CategoryId'), amount: formData.get('Amount'), date: formData.get('ExpenseDate'),
+                    accountId: formData.get('AccountId'), description: formData.get('Description') || ''
+                });
+                if (excludeId) query.set('excludeId', excludeId);
+                fetch('/Expense/CheckDuplicate?' + query.toString())
+                    .then(function(response) { return response.json(); })
+                    .then(function(result) {
+                        if (!result.duplicate) { onContinue(); return; }
+                        pendingExpenseSave = onContinue;
+                        $('#duplicateExpenseMessage').text(result.message);
+                        new bootstrap.Modal(document.getElementById('duplicateExpenseModal')).show();
+                    })
+                    .catch(function() { onContinue(); });
+            }
+
+            $('#duplicateExpenseContinue').on('click', function() {
+                var save = pendingExpenseSave;
+                pendingExpenseSave = null;
+                bootstrap.Modal.getInstance(document.getElementById('duplicateExpenseModal'))?.hide();
+                if (save) save();
+            });
+            $('#duplicateExpenseModal').on('hidden.bs.modal', function() { pendingExpenseSave = null; });
 
             $('.exp-row').on('click', function() {
                 var id = $(this).data('id');
@@ -889,6 +934,9 @@
                 $('#viewDeleteBtn').data('id', id);
                 new bootstrap.Modal(document.getElementById('viewExpenseModal')).show();
             });
+
+            var requestedExpenseId = new URLSearchParams(window.location.search).get('openId');
+            if (requestedExpenseId) $('.exp-row[data-id="' + requestedExpenseId + '"]').trigger('click');
 
             $('#viewEditBtn').on('click', function() {
                 if (isEditMode) return;
@@ -948,21 +996,7 @@
                 var token = $('input[name="__RequestVerificationToken"]').val();
                 if (token) formData.append('__RequestVerificationToken', token);
 
-                fetch('/Expense/Edit', {
-                    method: 'POST',
-                    body: formData,
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
-                }).then(function(response) {
-                    if (response.ok) {
-                        var modal = bootstrap.Modal.getInstance(document.getElementById('viewExpenseModal'));
-                        if (modal) modal.hide();
-                        location.reload();
-                    } else {
-                        alert('Failed to save changes. Please try again.');
-                    }
-                }).catch(function() {
-                    alert('Failed to save changes. Please try again.');
-                });
+                checkExpenseDuplicate(formData, id, function() { postExpenseForm(formData, '/Expense/Edit', 'edit'); });
             });
 
             $('#viewDeleteBtn').on('click', function() {
@@ -1027,21 +1061,7 @@
 
                 $('#addError').hide().text('');
 
-                fetch('/Expense/Create', {
-                    method: 'POST',
-                    body: formData,
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
-                }).then(function(response) {
-                    if (response.ok) {
-                        var modal = bootstrap.Modal.getInstance(document.getElementById('addExpenseModal'));
-                        if (modal) modal.hide();
-                        location.reload();
-                    } else {
-                        $('#addError').text('Failed to add expense. Please try again.').show();
-                    }
-                }).catch(function() {
-                    $('#addError').text('Failed to add expense. Please try again.').show();
-                });
+                checkExpenseDuplicate(formData, null, function() { postExpenseForm(formData, '/Expense/Create', 'add'); });
             });
 
             // Sorting controls

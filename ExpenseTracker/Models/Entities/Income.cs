@@ -35,5 +35,7 @@ namespace ExpenseTracker.Models.Entities
         public virtual ApplicationUser? User { get; set; }
 
         public DateTime CreatedOn { get; set; } = DateTime.Now;
+
+        public Guid? ImportBatchId { get; set; }
     }
 }

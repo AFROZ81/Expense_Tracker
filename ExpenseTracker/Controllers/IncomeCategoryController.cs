@@ -27,6 +27,7 @@ namespace ExpenseTracker.Controllers
         {
             if (ModelState.IsValid)
             {
+                category.Id = 0;
                 category.UserId = UserId;
                 _context.IncomeCategories.Add(category);
                 _context.SaveChanges();
@@ -73,6 +74,14 @@ namespace ExpenseTracker.Controllers
         {
             var category = _context.IncomeCategories.FirstOrDefault(c => c.Id == id && c.UserId == UserId);
             if (category == null) return NotFound();
+
+            if (_context.Incomes.Any(income => income.IncomeCategoryId == category.Id && income.UserId == UserId)
+                || _context.RecurringTransactions.Any(rule => rule.UserId == UserId
+                    && rule.Type == TransactionType.Income && rule.CategoryId == category.Id))
+            {
+                TempData["ErrorMessage"] = "This income category is used by existing income or recurring rules and cannot be deleted.";
+                return RedirectToAction(nameof(Index));
+            }
 
             try
             {

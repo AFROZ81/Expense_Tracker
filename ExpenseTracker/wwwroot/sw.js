@@ -10,7 +10,7 @@
 ===================================================== */
 'use strict';
 
-var VERSION = 'v4';
+var VERSION = 'v5';
 var STATIC_CACHE = 'expense-tracker-static-' + VERSION;
 var OFFLINE_URL = '/offline.html';
 
@@ -58,7 +58,12 @@ self.addEventListener('activate', function (event) {
 /* ---------- Helpers ---------- */
 function isStaticAsset(url) {
     if (/^\/(css|js|lib|icons)\//.test(url.pathname)) return true;
-    return /\.(?:css|js|png|svg|ico|webmanifest|woff2?)$/.test(url.pathname);
+    return [
+        '/manifest.webmanifest',
+        '/favicon.ico',
+        '/offline.html',
+        '/logo/expense-tracker-logo.png'
+    ].includes(url.pathname);
 }
 
 async function offlineFallback() {
@@ -81,7 +86,9 @@ async function staleWhileRevalidate(request, event) {
 
     var network = fetch(request).then(function (response) {
         // 206 partials (range requests) cannot be cached; skip them safely.
-        if (response && response.ok && response.status !== 206) {
+        var cacheControl = response && response.headers.get('Cache-Control') || '';
+        if (response && response.ok && response.status !== 206
+            && !/private|no-store/i.test(cacheControl)) {
             cache.put(request, response.clone()).catch(function () { /* ignore */ });
         }
         return response;

@@ -64,6 +64,7 @@
 </head>
 
 <body>
+    <a class="skip-link" href="#mainContent">Skip to main content</a>
     @{
         var currentController = (ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty).ToLowerInvariant();
         var currentAction = (ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty).ToLowerInvariant();
@@ -130,6 +131,10 @@
 
                 <div class="nav-section">
                     <div class="section-heading">Analysis</div>
+                    <a asp-controller="Activity" asp-action="Index" class="nav-item-new @(IsActive("Activity") ? "active" : "")">
+                        <div class="nav-icon-box"><i data-lucide="list-filter"></i></div>
+                        <span class="nav-label-text">Activity</span>
+                    </a>
                     <a asp-controller="Expense" asp-action="MonthlySummary" class="nav-item-new @(IsActive("Expense", "MonthlySummary") ? "active" : "")">
                         <div class="nav-icon-box"><i data-lucide="calendar"></i></div>
                         <span class="nav-label-text">Monthly Summary</span>
@@ -141,6 +146,14 @@
                     <a asp-controller="RecurringTransaction" asp-action="Index" class="nav-item-new @(IsActive("RecurringTransaction") ? "active" : "")">
                         <div class="nav-icon-box"><i data-lucide="refresh-cw"></i></div>
                         <span class="nav-label-text">Automations</span>
+                    </a>
+                    <a asp-controller="Planning" asp-action="Index" class="nav-item-new @(IsActive("Planning") ? "active" : "")">
+                        <div class="nav-icon-box"><i data-lucide="compass"></i></div>
+                        <span class="nav-label-text">Financial Planning</span>
+                    </a>
+                    <a asp-controller="Insights" asp-action="Index" class="nav-item-new @(IsActive("Insights") ? "active" : "")">
+                        <div class="nav-icon-box"><i data-lucide="chart-no-axes-combined"></i></div>
+                        <span class="nav-label-text">Insights &amp; Forecasts</span>
                     </a>
                 </div>
             </div>
@@ -228,7 +241,7 @@
                 </div>
             </div>
 
-            <main class="content-container">
+            <main class="content-container" id="mainContent" tabindex="-1">
                 @RenderBody()
             </main>
 
@@ -292,6 +305,11 @@
                     <i data-lucide="trending-up"></i>
                     <span>Income Log</span>
                 </a>
+                <a href="@Url.Action("Index", "Activity")"
+                   class="mobile-sheet-link @(IsActive("Activity", "Index") ? "active" : "")">
+                    <i data-lucide="list-filter"></i>
+                    <span>Activity</span>
+                </a>
                 <a href="@Url.Action("MonthlySummary", "Expense")"
                    class="mobile-sheet-link @(IsActive("Expense", "MonthlySummary") ? "active" : "")">
                     <i data-lucide="calendar"></i>
@@ -306,6 +324,16 @@
                    class="mobile-sheet-link @(IsActive("RecurringTransaction", "Index") ? "active" : "")">
                     <i data-lucide="refresh-cw"></i>
                     <span>Automations</span>
+                </a>
+                <a href="@Url.Action("Index", "Planning")"
+                   class="mobile-sheet-link @(IsActive("Planning", "Index") ? "active" : "")">
+                    <i data-lucide="compass"></i>
+                    <span>Financial Planning</span>
+                </a>
+                <a href="@Url.Action("Index", "Insights")"
+                   class="mobile-sheet-link @(IsActive("Insights", "Index") ? "active" : "")">
+                    <i data-lucide="chart-no-axes-combined"></i>
+                    <span>Insights &amp; Forecasts</span>
                 </a>
             </div>
         </div>

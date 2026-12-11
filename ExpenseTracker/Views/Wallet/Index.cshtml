@@ -92,6 +92,8 @@
     .view-actions .delete:hover { background:#dc2626; transform:translateY(-1px); box-shadow:0 8px 20px rgba(239,68,68,0.35); }
     .view-actions .close { background:var(--bg); color:var(--muted); border:1px solid var(--border); box-shadow:none; }
     .view-actions .close:hover { background:var(--border); transform:translateY(-1px); }
+    .view-account-activity { display:flex; justify-content:space-between; align-items:center; margin:0 24px 16px; padding:12px 14px; border:1px solid var(--border); border-radius:12px; color:var(--text-main); background:var(--bg); font-size:.82rem; font-weight:750; text-decoration:none; }
+    .view-account-activity:hover { border-color:var(--accent); color:var(--accent); }
 
     .view-close {
         width:32px; height:32px; border-radius:10px;
@@ -350,6 +352,7 @@
                         </div>
 
                     </div>
+                    <a id="viewAccountActivityLink" class="view-account-activity view-display" href="#">View account activity <span aria-hidden="true">→</span></a>
                     <div class="view-actions">
                         <button type="button" class="btn close" id="viewCloseBtn">Close</button>
                         <button type="button" class="btn edit" id="viewEditBtn">Edit</button>
@@ -455,6 +458,7 @@
             $('.wal-card').on('click', function() {
                 var id = $(this).data('id');
                 currentAccountId = id;
+                $('#viewAccountActivityLink').attr('href', '/Wallet/Activity/' + id);
                 isEditMode = false;
 
                 $('#viewAccountTitle').text('Account Details');
@@ -500,6 +504,7 @@
                 $('.view-edit').show();
                 $('#viewEditBtn').hide();
                 $('#viewDeleteBtn').hide();
+                $('#viewAccountActivityLink').hide();
                 $('#viewSaveBtn').show();
                 $('#viewCancelBtn').show();
             });
@@ -512,6 +517,7 @@
                 $('.view-edit').hide();
                 $('#viewEditBtn').show();
                 $('#viewDeleteBtn').show();
+                $('#viewAccountActivityLink').show();
                 $('#viewSaveBtn').hide();
                 $('#viewCancelBtn').hide();
             });
