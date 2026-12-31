@@ -148,6 +148,61 @@ public class PlanningController : BaseController
         if (item == null) return NotFound(); item.IsActive = !item.IsActive; await _db.SaveChangesAsync(); return RedirectToAction(nameof(Index), new { tab = NormalizeTab(tab, "subscriptions") });
     }
 
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteGoal(int id, string? tab)
+    {
+        var goal = await _db.SavingsGoals.FirstOrDefaultAsync(item => item.Id == id && item.UserId == UserId);
+        if (goal == null) return NotFound();
+
+        _db.SavingsGoals.Remove(goal);
+        await _db.SaveChangesAsync();
+        return RedirectToAction(nameof(Index), new { tab = NormalizeTab(tab, "goals") });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteObligation(int id, string? tab)
+    {
+        var item = await _db.TrackedObligations
+            .Include(obligation => obligation.Payments)
+            .FirstOrDefaultAsync(obligation => obligation.Id == id && obligation.UserId == UserId);
+        if (item == null) return NotFound();
+
+        await using var transaction = await _db.Database.BeginTransactionAsync();
+        try
+        {
+            if (item.OpeningAccountId.HasValue)
+                _balances.Adjust(UserId!, item.OpeningAccountId, -OpeningDelta(item.Kind, item.Principal));
+
+            foreach (var payment in item.Payments)
+            {
+                var reversePayment = item.Kind == ObligationKind.Debt ? payment.Amount : -payment.Amount;
+                _balances.Adjust(UserId!, payment.AccountId, reversePayment);
+            }
+
+            _db.TrackedObligations.Remove(item);
+            await _db.SaveChangesAsync();
+            await transaction.CommitAsync();
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
+
+        return RedirectToAction(nameof(Index), new { tab = NormalizeTab(tab, "obligations") });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteSubscription(int id, string? tab)
+    {
+        var subscription = await _db.Subscriptions.FirstOrDefaultAsync(item => item.Id == id && item.UserId == UserId);
+        if (subscription == null) return NotFound();
+
+        _db.Subscriptions.Remove(subscription);
+        await _db.SaveChangesAsync();
+        return RedirectToAction(nameof(Index), new { tab = NormalizeTab(tab, "subscriptions") });
+    }
+
     private static string NormalizeTab(string? tab, string fallback) => tab is "goals" or "obligations" or "subscriptions" ? tab : fallback;
     private static decimal OpeningDelta(ObligationKind kind, decimal principal) => kind == ObligationKind.Debt ? principal : -principal;
 

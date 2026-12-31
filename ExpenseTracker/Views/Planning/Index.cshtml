@@ -160,6 +160,23 @@
         padding: 8px 12px;
     }
 
+    .plan-actions form { margin: 0; }
+
+    .plan-delete-trigger {
+        border-color: color-mix(in srgb, var(--danger) 28%, var(--border));
+        color: var(--danger);
+    }
+
+    .plan-delete-trigger:hover {
+        border-color: var(--danger);
+        background: var(--danger-soft);
+        color: var(--danger);
+    }
+
+    .plan-delete-modal .modal-content { border-top: 4px solid var(--danger); }
+    .plan-delete-icon { display:grid; place-items:center; width:44px; height:44px; border-radius:14px; color:var(--danger); background:var(--danger-soft); }
+    .plan-delete-note { padding:11px 12px; border:1px solid var(--border); border-radius:12px; background:var(--bg); color:var(--muted); font-size:.78rem; line-height:1.5; }
+
     .plan-empty {
         text-align: center;
         padding: 42px 20px;
@@ -385,9 +402,9 @@
                         <strong>@Money(remaining)</strong>
                     </div>
 
-                    @if (!row.Goal.IsCompleted)
-                    {
-                        <div class="plan-actions">
+                    <div class="plan-actions">
+                        @if (!row.Goal.IsCompleted)
+                        {
                             <button class="btn btn-primary"
                                     data-bs-toggle="modal"
                                     data-bs-target="#contributionModal"
@@ -405,8 +422,17 @@
                                     data-notes="@row.Goal.Notes">
                                 Edit
                             </button>
-                        </div>
-                    }
+                        }
+                        <button class="btn btn-outline-secondary plan-delete-trigger"
+                                type="button"
+                                data-plan-delete
+                                data-delete-url="@Url.Action("DeleteGoal", "Planning")"
+                                data-id="@row.Goal.Id"
+                                data-name="@row.Goal.Name"
+                                data-kind="savings goal">
+                            Delete
+                        </button>
+                    </div>
 
                     @if (row.Contributions.Count > 0)
                     {
@@ -496,6 +522,16 @@
                                 data-date="@obligation.DueDate?.ToString("yyyy-MM-dd")"
                                 data-notes="@obligation.Notes">
                             Edit
+                        </button>
+                        <button class="btn btn-outline-secondary plan-delete-trigger"
+                                type="button"
+                                data-plan-delete
+                                data-delete-url="@Url.Action("DeleteObligation", "Planning")"
+                                data-id="@obligation.Id"
+                                data-name="@obligation.Counterparty"
+                                data-kind="debt or lent balance"
+                                data-reverses-balance="true">
+                            Delete
                         </button>
                     </div>
 
@@ -594,6 +630,15 @@
                                 @(subscription.IsActive ? "Pause" : "Resume")
                             </button>
                         </form>
+                        <button class="btn btn-outline-secondary plan-delete-trigger"
+                                type="button"
+                                data-plan-delete
+                                data-delete-url="@Url.Action("DeleteSubscription", "Planning")"
+                                data-id="@subscription.Id"
+                                data-name="@subscription.Name"
+                                data-kind="subscription">
+                            Delete
+                        </button>
                     </div>
                 </article>
             }
@@ -832,6 +877,31 @@
     </div>
 </div>
 
+<div class="modal fade plan-modal plan-delete-modal" id="deletePlanModal" tabindex="-1" aria-labelledby="deletePlanTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="deletePlanForm" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="delete-plan-id" />
+            <input type="hidden" name="tab" id="delete-plan-tab" value="@activePlanningTab" />
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="plan-delete-icon"><i class="bi bi-trash3"></i></span>
+                    <h2 class="modal-title" id="deletePlanTitle">Delete planning record?</h2>
+                </div>
+                <button class="btn-close" data-bs-dismiss="modal" type="button" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0" id="deletePlanDescription"></p>
+                <div class="plan-delete-note mt-3" id="deletePlanImpact" hidden></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-danger" type="submit">Delete</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
     (() => {
         const modal = id => bootstrap.Modal.getOrCreateInstance(document.getElementById(id));
@@ -849,6 +919,28 @@
             }
 
             tabField.value = initialTab;
+        });
+
+        document.querySelectorAll('[data-plan-delete]').forEach(button => {
+            button.addEventListener('click', () => {
+                const form = document.getElementById('deletePlanForm');
+                const kind = button.dataset.kind;
+                const name = button.dataset.name;
+                const description = document.getElementById('deletePlanDescription');
+                const impact = document.getElementById('deletePlanImpact');
+
+                form.action = button.dataset.deleteUrl;
+                document.getElementById('delete-plan-id').value = button.dataset.id;
+                document.getElementById('delete-plan-tab').value = document.querySelector('[data-plan-tab].active').dataset.planTab;
+                document.getElementById('deletePlanTitle').textContent = `Delete ${kind}?`;
+                description.textContent = `“${name}” and its related history will be permanently deleted.`;
+                impact.hidden = button.dataset.reversesBalance !== 'true';
+                impact.textContent = impact.hidden
+                    ? ''
+                    : 'The account balance will be adjusted to reverse the original amount and all payments recorded for this item.';
+
+                modal('deletePlanModal').show();
+            });
         });
 
         document.querySelectorAll('[data-plan-tab]').forEach(button => {
